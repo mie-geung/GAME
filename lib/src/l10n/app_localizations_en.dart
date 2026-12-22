@@ -342,4 +342,55 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get omokHintHard => 'The computer looks further ahead';
+
+  @override
+  String get sudokuHint => 'Tap a cell, then pick a number';
+
+  @override
+  String get toolUndo => 'Undo';
+
+  @override
+  String get toolErase => 'Erase';
+
+  @override
+  String get toolNotesOff => 'Notes';
+
+  @override
+  String get toolNotesOn => 'Notes on';
+
+  @override
+  String get sudokuBoard => 'Sudoku board';
+
+  @override
+  String sudokuCellLabel(int row, int col, String content) {
+    return 'Row $row, column $col, $content';
+  }
+
+  @override
+  String sudokuCellGiven(int digit) {
+    return '$digit, given';
+  }
+
+  @override
+  String sudokuCellWrong(int digit) {
+    return '$digit, wrong';
+  }
+
+  @override
+  String get sudokuCellEmpty => 'empty';
+
+  @override
+  String sudokuCellNotes(String notes) {
+    return 'empty, notes $notes';
+  }
+
+  @override
+  String sudokuEnterDigit(int digit) {
+    return 'Enter $digit';
+  }
+
+  @override
+  String sudokuNoteDigit(int digit) {
+    return 'Note $digit';
+  }
 }

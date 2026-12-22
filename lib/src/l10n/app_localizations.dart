@@ -640,6 +640,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The computer looks further ahead'**
   String get omokHintHard;
+
+  /// No description provided for @sudokuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell, then pick a number'**
+  String get sudokuHint;
+
+  /// No description provided for @toolUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get toolUndo;
+
+  /// No description provided for @toolErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase'**
+  String get toolErase;
+
+  /// No description provided for @toolNotesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get toolNotesOff;
+
+  /// No description provided for @toolNotesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes on'**
+  String get toolNotesOn;
+
+  /// No description provided for @sudokuBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Sudoku board'**
+  String get sudokuBoard;
+
+  /// No description provided for @sudokuCellLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {col}, {content}'**
+  String sudokuCellLabel(int row, int col, String content);
+
+  /// No description provided for @sudokuCellGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'{digit}, given'**
+  String sudokuCellGiven(int digit);
+
+  /// No description provided for @sudokuCellWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'{digit}, wrong'**
+  String sudokuCellWrong(int digit);
+
+  /// No description provided for @sudokuCellEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get sudokuCellEmpty;
+
+  /// No description provided for @sudokuCellNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'empty, notes {notes}'**
+  String sudokuCellNotes(String notes);
+
+  /// No description provided for @sudokuEnterDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {digit}'**
+  String sudokuEnterDigit(int digit);
+
+  /// No description provided for @sudokuNoteDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Note {digit}'**
+  String sudokuNoteDigit(int digit);
 }
 
 class _AppLocalizationsDelegate

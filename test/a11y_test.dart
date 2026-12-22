@@ -5,6 +5,7 @@ import 'dart:ui' show Tristate;
 import 'package:flutter/semantics.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/registry.dart';
+import 'package:game/src/theme/game_colors.dart';
 import 'package:game/src/widgets/tool_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -156,6 +157,56 @@ void main() {
         tester.getSemantics(find.bySemanticsLabel(label)).getSemanticsData();
     expect(data('on').flagsCollection.isEnabled, Tristate.isTrue);
     expect(data('off').flagsCollection.isEnabled, Tristate.isFalse);
+    handle.dispose();
+  });
+
+  testWidgets('도구 버튼: toggled를 주면 꺼짐도 알리고, 켜짐은 surface 바탕', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Row(
+          children: [
+            ToolButton(
+              icon: const SizedBox(),
+              label: 'notes off',
+              toggled: false,
+              onPressed: () {},
+            ),
+            ToolButton(
+              icon: const SizedBox(),
+              label: 'notes on',
+              active: true,
+              toggled: true,
+              onPressed: () {},
+            ),
+            ToolButton(
+              icon: const SizedBox(),
+              label: 'plain',
+              onPressed: () {},
+            ),
+          ],
+        ),
+      ),
+    );
+    SemanticsData data(String label) =>
+        tester.getSemantics(find.bySemanticsLabel(label)).getSemanticsData();
+    expect(data('notes off').flagsCollection.isToggled, Tristate.isFalse);
+    expect(data('notes on').flagsCollection.isToggled, Tristate.isTrue);
+    expect(data('plain').flagsCollection.isToggled, Tristate.none);
+    Material mat(String label) => tester.widget<Material>(
+      find
+          .ancestor(of: find.text(label), matching: find.byType(Material))
+          .first,
+    );
+    expect(mat('notes on').color, GameColors.surface);
+    expect(
+      tester.widget<Text>(find.text('notes on')).style!.color,
+      GameColors.ink,
+    );
+    expect(
+      tester.widget<Text>(find.text('notes off')).style!.color,
+      GameColors.sub,
+    );
     handle.dispose();
   });
 }
