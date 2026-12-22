@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import '../core/game_id.dart';
 import '../games/finale/finale_draw.dart';
+import '../games/shooter/shooter_engine.dart';
+import '../games/shooter/shooter_sprites.dart';
 import '../games/solitaire/cards.dart';
 import '../games/solitaire/solitaire_board.dart';
 import '../theme/game_colors.dart';
@@ -36,7 +38,7 @@ class HomeArt extends StatelessWidget {
 /// 그림의 기준 크기. 모든 좌표는 220×220 상자 기준이다.
 const double homeArtBase = 220;
 
-/// 게임 7개 그림을 그린다. 좌표는 Figma 그림 상자 왼쪽 위 기준.
+/// 게임 8개 그림을 그린다. 좌표는 Figma 그림 상자 왼쪽 위 기준.
 class HomeArtPainter extends CustomPainter {
   const HomeArtPainter(this.id);
 
@@ -61,6 +63,8 @@ class HomeArtPainter extends CustomPainter {
         _solitaire(canvas);
       case GameId.omok:
         _omok(canvas);
+      case GameId.shooter:
+        _shooter(canvas);
       case GameId.finale:
         _finale(canvas);
     }
@@ -95,6 +99,38 @@ class HomeArtPainter extends CustomPainter {
     )..layout();
     tp.paint(canvas, rect.center - Offset(tp.width / 2, tp.height / 2));
     tp.dispose();
+  }
+
+  // ---- 비행기 슈팅 (Figma 15:1074) ----
+  static void _shooter(Canvas canvas) {
+    // Figma 그림 높이가 242라 상자(220)에 들어오게 조금 줄인다.
+    canvas
+      ..save()
+      ..translate(homeArtBase / 2, 0)
+      ..scale(homeArtBase / 246)
+      ..translate(-109, 23);
+    ShooterSprites.foe(canvas, FoeKind.small, const Offset(39, 18), scale: 1.3);
+    ShooterSprites.foe(
+      canvas,
+      FoeKind.small,
+      const Offset(179, 34),
+      scale: 1.3,
+    );
+    ShooterSprites.foe(
+      canvas,
+      FoeKind.gunner,
+      const Offset(109, 4),
+      scale: 1.2,
+    );
+    for (final (x, y) in const [(109.0, 54.0), (55.0, 78.0), (169.0, 90.0)]) {
+      ShooterSprites.bullet(canvas, Offset(x, y));
+    }
+    for (final y in const [74.0, 100.0]) {
+      ShooterSprites.shot(canvas, Offset(103, y));
+      ShooterSprites.shot(canvas, Offset(115, y));
+    }
+    ShooterSprites.player(canvas, const Offset(109, 173), scale: 2);
+    canvas.restore();
   }
 
   // ---- 마지막 게임 (Figma 34:32): 어둠 속 빛나는 문과 주인공 ----

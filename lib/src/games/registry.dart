@@ -13,6 +13,7 @@ import 'finale/finale_text.dart';
 import 'merge/merge_page.dart';
 import 'mines/mines_page.dart';
 import 'omok/omok_page.dart';
+import 'shooter/shooter_page.dart';
 import 'solitaire/solitaire_page.dart';
 import 'sudoku/sudoku_page.dart';
 
@@ -145,7 +146,7 @@ String winsSummary(AppLocalizations l, GameRecord r) {
   return b.isEmpty ? '' : l.summaryWins(formatNumber(b.wins, l.localeName));
 }
 
-/// 앱에 들어 있는 게임 7개. 순서는 Figma 01 순서이고 마지막 게임이 맨 뒤다.
+/// 앱에 들어 있는 게임 8개. 순서는 Figma 01 순서이고 마지막 게임이 맨 뒤다.
 /// M4부터 모두 켜져 있다(`enabled: true`).
 final List<GameInfo> gameRegistry = [
   GameInfo(
@@ -243,6 +244,17 @@ final List<GameInfo> gameRegistry = [
         formatNumber(b.losses, l.localeName),
       );
     },
+  ),
+  GameInfo(
+    id: GameId.shooter,
+    name: (l) => l.shooterName,
+    tagline: (l) => l.shooterTagline,
+    rules: (l) => [l.shooterRule1, l.shooterRule2, l.shooterRule3],
+    enabled: true,
+    buildPage: (launch) => ShooterPage(launch: launch),
+    homeSummary: bestScoreSummary,
+    recordSummary: (l, r) =>
+        l.recordBestScore(_numberOrDash(l, r.bucket(null).bestScore)),
   ),
   GameInfo(
     id: GameId.finale,

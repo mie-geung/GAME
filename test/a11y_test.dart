@@ -175,10 +175,10 @@ void main() {
     testWidgets('페이지 라벨과 다음/이전 게임 동작', (tester) async {
       final handle = tester.ensureSemantics();
       await pumpGameApp(tester, storage: MemoryStorage());
-      final first = find.semantics.byLabel('7개 중 1번째 게임');
+      final first = find.semantics.byLabel('8개 중 1번째 게임');
       expect(first, findsOne);
       final data = tester
-          .getSemantics(find.bySemanticsLabel('7개 중 1번째 게임'))
+          .getSemantics(find.bySemanticsLabel('8개 중 1번째 게임'))
           .getSemanticsData();
       final labels = [
         for (final id in data.customSemanticsActionIds ?? const <int>[])
@@ -192,7 +192,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(currentHomeGame(tester), GameId.blocks);
       final second = tester
-          .getSemantics(find.bySemanticsLabel('7개 중 2번째 게임'))
+          .getSemantics(find.bySemanticsLabel('8개 중 2번째 게임'))
           .getSemanticsData();
       expect(
         [
@@ -202,14 +202,14 @@ void main() {
         ['다음 게임', '이전 게임'],
       );
       tester.semantics.customAction(
-        find.semantics.byLabel('7개 중 2번째 게임'),
+        find.semantics.byLabel('8개 중 2번째 게임'),
         const CustomSemanticsAction(label: '이전 게임'),
       );
       await tester.pumpAndSettle();
       expect(currentHomeGame(tester), GameId.sudoku);
       await showHomeGame(tester, GameId.finale);
       final last = tester
-          .getSemantics(find.bySemanticsLabel('7개 중 7번째 게임'))
+          .getSemantics(find.bySemanticsLabel('8개 중 8번째 게임'))
           .getSemanticsData();
       expect(
         [
@@ -263,7 +263,7 @@ void main() {
       expect(sent, hasLength(1));
       expect(
         ((sent.single! as Map)['data'] as Map)['message'],
-        '블록 내리기, 7개 중 2번째 게임',
+        '블록 내리기, 8개 중 2번째 게임',
       );
     });
 

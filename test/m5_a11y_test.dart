@@ -87,7 +87,7 @@ void expectGameButtons(WidgetTester tester, GameId id) {
 /// 홈에서 [id] 새 판을 연다(난이도 게임은 05에서 쉬움 → 시작하기).
 Future<void> openNew(WidgetTester tester, GameId id, bool ko) async {
   // 저절로 움직이는 게임은 pumpAndSettle을 쓰지 않는다.
-  if (id == GameId.blocks || id == GameId.finale) {
+  if (id == GameId.blocks || id == GameId.shooter || id == GameId.finale) {
     await tapHomeStart(tester, id, settle: false);
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 16));

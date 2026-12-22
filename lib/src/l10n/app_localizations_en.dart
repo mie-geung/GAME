@@ -923,4 +923,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finaleFromStart => 'Start from lap 1';
+
+  @override
+  String get shooterName => 'Plane Shooter';
+
+  @override
+  String get shooterTagline => 'Dodge shots, hit planes';
+
+  @override
+  String get shooterRule1 => 'Slide to move your plane. It shoots by itself.';
+
+  @override
+  String get shooterRule2 =>
+      'Avoid red shots and planes. Three hits and it is over.';
+
+  @override
+  String get shooterRule3 => 'In danger, tap the bomb to clear all red shots.';
+
+  @override
+  String get shooterScore => 'Score';
+
+  @override
+  String shooterStage(String stage) {
+    return 'Stage $stage';
+  }
+
+  @override
+  String shooterStageBoss(String stage) {
+    return 'Stage $stage · Boss';
+  }
+
+  @override
+  String get shooterPlanes => 'Planes left';
+
+  @override
+  String shooterPlanesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count planes left',
+      one: '1 plane left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String shooterBomb(int count) {
+    return 'Bomb $count';
+  }
+
+  @override
+  String get shooterHint => 'Slide anywhere to fly';
+
+  @override
+  String get shooterBoard => 'Sky board';
+
+  @override
+  String shooterResultDetail(String best, String stage) {
+    return 'Best $best · Stage $stage';
+  }
 }

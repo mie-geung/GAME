@@ -862,4 +862,56 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get finaleFromStart => '1바퀴부터 하기';
+
+  @override
+  String get shooterName => '비행기 슈팅';
+
+  @override
+  String get shooterTagline => '총알을 피하며 적을 맞혀요';
+
+  @override
+  String get shooterRule1 => '밀면 비행기가 움직이고 총알은 저절로 나가요.';
+
+  @override
+  String get shooterRule2 => '빨간 총알과 적을 피해요. 세 번 맞으면 끝나요.';
+
+  @override
+  String get shooterRule3 => '위험할 때 폭탄을 누르면 빨간 총알이 모두 사라져요.';
+
+  @override
+  String get shooterScore => '점수';
+
+  @override
+  String shooterStage(String stage) {
+    return '단계 $stage';
+  }
+
+  @override
+  String shooterStageBoss(String stage) {
+    return '단계 $stage · 대장';
+  }
+
+  @override
+  String get shooterPlanes => '남은 비행기';
+
+  @override
+  String shooterPlanesCount(int count) {
+    return '남은 비행기 $count대';
+  }
+
+  @override
+  String shooterBomb(int count) {
+    return '폭탄 $count';
+  }
+
+  @override
+  String get shooterHint => '화면을 밀면 움직여요';
+
+  @override
+  String get shooterBoard => '하늘 판';
+
+  @override
+  String shooterResultDetail(String best, String stage) {
+    return '최고 점수 $best · 단계 $stage';
+  }
 }

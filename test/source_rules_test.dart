@@ -172,6 +172,24 @@ void main() {
     }
   });
 
+  test('비행기 슈팅 규칙은 순수 Dart이고 화면은 Timer를 쓰지 않는다', () {
+    final engine = File('lib/src/games/shooter/shooter_engine.dart')
+        .readAsStringSync();
+    final imports = RegExp(
+      r'''^import\s+['"]([^'"]+)['"]''',
+      multiLine: true,
+    ).allMatches(engine).map((m) => m.group(1));
+    expect(imports, ['dart:math']);
+    for (final f in Directory('lib/src/games/shooter').listSync()) {
+      if (f is! File) continue;
+      expect(
+        RegExp(r'\bTimer\b').hasMatch(f.readAsStringSync()),
+        isFalse,
+        reason: f.path,
+      );
+    }
+  });
+
   test('블록 화면은 Timer를 쓰지 않는다(반복은 Ticker 안에서)', () {
     for (final f in Directory('lib/src/games/blocks').listSync()) {
       if (f is! File) continue;
@@ -275,7 +293,7 @@ void main() {
     // trademark-check.md·qa·계획 문서는 '피한 이름'을 적어야 하므로 뺀다.
     // lib 코드의 MergeEngine.target = 2048 상수는 화면 글이 아니라 뺀다.
     final banned = RegExp(
-      r'tetris|테트리스|2048|minesweeper|마인스위퍼|othello|오델로|threes|renju|렌주',
+      r'tetris|테트리스|2048|minesweeper|마인스위퍼|othello|오델로|threes|renju|렌주|raiden|라이덴|raystorm|레이스톰',
       caseSensitive: false,
     );
     for (final path in [

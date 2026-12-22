@@ -18,23 +18,23 @@
 | 개인정보 처리방침 URL | `docs/privacy.md`를 공개한 주소(`docs/release.md` 4단계) |
 | 지원 URL | (사용자가 정함) 처리방침과 같은 공개 저장소의 페이지 |
 
-> 마지막 게임(7번째)은 이름이 아직 정해지지 않아 스토어 글에는 넣지 않았다. 이름이 정해지면 '게임 6개'를 7개로 바꾸고 한 줄을 더한다.
+> 마지막 게임(8번째)은 이름이 아직 정해지지 않아 스토어 글에는 넣지 않았다. 이름이 정해지면 '게임 7개'를 8개로 바꾸고 한 줄을 더한다.
 
 ## 한국어
 
 **부제 (iOS, 30자 한도)**: `Make play easy` (14자 — MIE 브랜드 문구라 두 언어 모두 영어 그대로)
 
-**홍보 문구 (iOS, 170자 한도)** — 64자:
+**홍보 문구 (iOS, 170자 한도)** — 68자:
 
-> 광고도 가입도 없는 고전 게임 6개. 스도쿠부터 오목까지, 인터넷 없이 바로 시작하고 기록은 내 휴대폰에만 남아요.
+> 광고도 가입도 없는 고전 게임 7개. 스도쿠부터 비행기 슈팅까지, 인터넷 없이 바로 시작하고 기록은 내 휴대폰에만 남아요.
 
 **짧은 설명 (Play, 80자 한도)** — 37자:
 
-> 광고·가입 없이 바로 하는 고전 게임 6개. 기록은 내 휴대폰에만.
+> 광고·가입 없이 바로 하는 고전 게임 7개. 기록은 내 휴대폰에만.
 
 **설명 (iOS·Play 공통, 4000자 한도)**:
 
-> GAME은 오래 사랑받은 게임 6개를 조용하고 깔끔한 화면에 모았어요.
+> GAME은 오래 사랑받은 게임 7개를 조용하고 깔끔한 화면에 모았어요.
 > 옆으로 넘겨 게임을 고르고, 가운데 START를 누르면 바로 시작해요. 하던 판은 저절로 저장돼서 언제든 이어서 할 수 있어요.
 >
 > • 스도쿠 — 숫자 1~9로 칸을 채워요. 쉬움·보통·어려움, 메모와 되돌리기.
@@ -43,6 +43,7 @@
 > • 숫자 합치기 — 같은 숫자를 밀어서 합쳐요. 목표 숫자에 도전하세요.
 > • 솔리테어 — 카드를 무늬별로 모아요. 탭 한 번으로 알맞은 자리로.
 > • 오목 — 컴퓨터와 다섯 줄 만들기. 세 단계 실력.
+> • 비행기 슈팅 — 총알을 피하며 비행기를 맞혀요. 밀어서 움직이면 돼요.
 >
 > 이렇게 만들었어요
 > • 광고 없음, 가입 없음, 앱 내 구매 없음
@@ -60,17 +61,17 @@
 
 **Subtitle (iOS, 30 max)**: `Make play easy` (14)
 
-**Promotional text (iOS, 170 max)** — 116:
+**Promotional text (iOS, 170 max)** — 127:
 
-> Six classic games with no ads and no sign-up. From Sudoku to Omok, play offline and keep your records on your phone.
+> Seven classic games with no ads and no sign-up. From Sudoku to Plane Shooter, play offline and keep your records on your phone.
 
-**Short description (Play, 80 max)** — 66:
+**Short description (Play, 80 max)** — 68:
 
-> Six classic games. No ads, no sign-up. Records stay on your phone.
+> Seven classic games. No ads, no sign-up. Records stay on your phone.
 
 **Description (iOS & Play, 4000 max)**:
 
-> GAME brings six well-loved games together on one calm, clean screen.
+> GAME brings seven well-loved games together on one calm, clean screen.
 > Swipe to pick a game and tap START in the middle to play. Your game saves itself, so you can pick it up any time.
 >
 > • Sudoku — Fill the grid with 1 to 9. Easy, Normal and Hard, with notes and undo.
@@ -79,6 +80,7 @@
 > • Number Merge — Slide and merge numbers and reach the target.
 > • Solitaire — Sort the cards by suit. One tap sends a card where it fits.
 > • Omok — Five in a row vs. computer, at three levels.
+> • Plane Shooter — Dodge shots and hit planes. Just slide to fly.
 >
 > How it's made
 > • No ads, no sign-up, no in-app purchases
@@ -97,4 +99,4 @@
 - iPhone 6.9형: 1320×2868(세로). 6.5형은 6.9형으로 대신할 수 있다. iPhone 전용 앱이라 iPad 스크린샷은 필요 없다.
 - Play 휴대폰: 최소 2장, 16:9 또는 9:16, 한 변 320~3840px(예: 1080×1920 또는 1080×2400).
 - Play 대표 그림 1024×500: `store/feature-graphic.png`. Play 아이콘 512×512: `store/icon-512.png` (`python3 tool/make_icons.py`로 다시 만듦).
-- 권장 장면(6~8장): 홈(스도쿠 페이지), 스도쿠, 블록 내리기, 지뢰 찾기, 숫자 합치기, 솔리테어, 오목, 기록과 설정. 화면에 실제 개인정보가 보이지 않게.
+- 권장 장면(6~8장): 홈(스도쿠 페이지), 스도쿠, 블록 내리기, 지뢰 찾기, 숫자 합치기, 솔리테어, 오목, 비행기 슈팅, 기록과 설정. 화면에 실제 개인정보가 보이지 않게.

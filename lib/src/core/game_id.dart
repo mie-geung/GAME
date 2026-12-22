@@ -6,6 +6,7 @@ enum GameId {
   merge,
   solitaire,
   omok,
+  shooter,
 
   /// 마지막 게임(이름 미정)
   finale;
