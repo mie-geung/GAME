@@ -101,4 +101,36 @@ void main() {
       }
     }
   });
+
+  test('블록 조각·엔진·입력은 순수 Dart(flutter·화면 import 없음)', () {
+    for (final name in [
+      'blocks_pieces.dart',
+      'blocks_engine.dart',
+      'blocks_input.dart',
+    ]) {
+      final text = File('lib/src/games/blocks/$name').readAsStringSync();
+      final imports = RegExp(
+        r'''^import\s+['"]([^'"]+)['"]''',
+        multiLine: true,
+      ).allMatches(text).map((m) => m.group(1)!).toList();
+      for (final i in imports) {
+        expect(
+          i == 'dart:math' || i == 'blocks_pieces.dart',
+          isTrue,
+          reason: '$name: $i',
+        );
+      }
+    }
+  });
+
+  test('블록 화면은 Timer를 쓰지 않는다(반복은 Ticker 안에서)', () {
+    for (final f in Directory('lib/src/games/blocks').listSync()) {
+      if (f is! File) continue;
+      expect(
+        RegExp(r'\bTimer\b').hasMatch(f.readAsStringSync()),
+        isFalse,
+        reason: f.path,
+      );
+    }
+  });
 }
