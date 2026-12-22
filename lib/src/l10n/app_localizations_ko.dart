@@ -497,4 +497,81 @@ class AppLocalizationsKo extends AppLocalizations {
   String mergeResultDetail(String best, String tile) {
     return '최고 점수 $best · 가장 큰 수 $tile';
   }
+
+  @override
+  String solitaireMoves(int count) {
+    return '이동 $count';
+  }
+
+  @override
+  String get solitaireHint => '카드를 누르면 갈 수 있는 곳으로 옮겨요';
+
+  @override
+  String get solitaireAutoFinish => '자동 정리';
+
+  @override
+  String get solitaireBoard => '카드 판';
+
+  @override
+  String solitaireStock(int count) {
+    return '덱, $count장';
+  }
+
+  @override
+  String get solitaireRecycle => '덱 다시 뒤집기';
+
+  @override
+  String get solitaireWaste => '넘긴 카드';
+
+  @override
+  String solitaireFoundation(String suit, String card) {
+    return '$suit 모으는 곳, $card';
+  }
+
+  @override
+  String solitaireFoundationEmpty(String suit) {
+    return '$suit 모으는 곳, 비어 있음';
+  }
+
+  @override
+  String solitaireColumnEmpty(int col) {
+    return '$col열, 비어 있음';
+  }
+
+  @override
+  String get solitaireFaceDown => '뒷면 카드';
+
+  @override
+  String solitaireCard(String rank, String suit) {
+    return '$suit $rank';
+  }
+
+  @override
+  String get suitHeart => '하트';
+
+  @override
+  String get suitSpade => '스페이드';
+
+  @override
+  String get suitDiamond => '다이아몬드';
+
+  @override
+  String get suitClub => '클로버';
+
+  @override
+  String get rankAce => '에이스';
+
+  @override
+  String get rankJack => '잭';
+
+  @override
+  String get rankQueen => '퀸';
+
+  @override
+  String get rankKing => '킹';
+
+  @override
+  String solitaireResultDetail(String moves, String best) {
+    return '이동 $moves · 가장 빠른 $best';
+  }
 }

@@ -7,6 +7,7 @@ import 'package:game/src/games/blocks/blocks_page.dart';
 import 'package:game/src/games/merge/merge_page.dart';
 import 'package:game/src/games/mines/mines_page.dart';
 import 'package:game/src/games/registry.dart';
+import 'package:game/src/games/solitaire/solitaire_page.dart';
 import 'package:game/src/games/sudoku/sudoku_page.dart';
 import 'package:game/src/l10n/app_localizations.dart';
 import 'package:game/src/widgets/game_icons.dart';
@@ -161,7 +162,13 @@ void main() {
     final page = blocks.buildPage(const NewGame());
     expect(page, isA<BlocksPage>());
     expect((page as BlocksPage).launch, isA<NewGame>());
-    const on = {GameId.sudoku, GameId.blocks, GameId.mines, GameId.merge};
+    const on = {
+      GameId.sudoku,
+      GameId.blocks,
+      GameId.mines,
+      GameId.merge,
+      GameId.solitaire,
+    };
     for (final id in GameId.values.where((g) => !on.contains(g))) {
       expect(_g(id).enabled, isFalse, reason: id.name);
     }
@@ -182,5 +189,15 @@ void main() {
     final gp = merge.buildPage(const NewGame());
     expect(gp, isA<MergePage>());
     expect((gp as MergePage).launch, isA<NewGame>());
+  });
+
+  test('M4: 솔리테어가 켜져 있고 buildPage가 SolitairePage(난이도 없음)', () {
+    final solitaire = _g(GameId.solitaire);
+    expect(solitaire.enabled, isTrue);
+    expect(solitaire.hasDifficulty, isFalse);
+    expect(solitaire.recordsPerDifficulty, isFalse);
+    final page = solitaire.buildPage(const NewGame());
+    expect(page, isA<SolitairePage>());
+    expect((page as SolitairePage).launch, isA<NewGame>());
   });
 }

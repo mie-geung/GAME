@@ -10,6 +10,7 @@ import '../widgets/game_icons.dart';
 import 'blocks/blocks_page.dart';
 import 'merge/merge_page.dart';
 import 'mines/mines_page.dart';
+import 'solitaire/solitaire_page.dart';
 import 'sudoku/sudoku_page.dart';
 
 /// 게임 화면을 여는 방법.
@@ -206,7 +207,8 @@ final List<GameInfo> gameRegistry = [
     name: (l) => l.solitaireName,
     tagline: (l) => l.solitaireTagline,
     rules: (l) => [l.solitaireRule1, l.solitaireRule2, l.solitaireRule3],
-    buildPage: _notYet,
+    enabled: true,
+    buildPage: (launch) => SolitairePage(launch: launch),
     homeSummary: winsSummary,
     recordSummary: (l, r) {
       final b = r.bucket(null);

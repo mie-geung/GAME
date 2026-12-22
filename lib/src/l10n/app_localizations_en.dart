@@ -528,4 +528,87 @@ class AppLocalizationsEn extends AppLocalizations {
   String mergeResultDetail(String best, String tile) {
     return 'Best $best · Top tile $tile';
   }
+
+  @override
+  String solitaireMoves(int count) {
+    return 'Moves $count';
+  }
+
+  @override
+  String get solitaireHint => 'Tap a card to move it where it can go';
+
+  @override
+  String get solitaireAutoFinish => 'Auto finish';
+
+  @override
+  String get solitaireBoard => 'Card table';
+
+  @override
+  String solitaireStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '1 card',
+    );
+    return 'Stock, $_temp0';
+  }
+
+  @override
+  String get solitaireRecycle => 'Turn the stock over';
+
+  @override
+  String get solitaireWaste => 'Waste';
+
+  @override
+  String solitaireFoundation(String suit, String card) {
+    return '$suit pile, $card';
+  }
+
+  @override
+  String solitaireFoundationEmpty(String suit) {
+    return '$suit pile, empty';
+  }
+
+  @override
+  String solitaireColumnEmpty(int col) {
+    return 'Column $col, empty';
+  }
+
+  @override
+  String get solitaireFaceDown => 'Face-down card';
+
+  @override
+  String solitaireCard(String rank, String suit) {
+    return '$rank of $suit';
+  }
+
+  @override
+  String get suitHeart => 'hearts';
+
+  @override
+  String get suitSpade => 'spades';
+
+  @override
+  String get suitDiamond => 'diamonds';
+
+  @override
+  String get suitClub => 'clubs';
+
+  @override
+  String get rankAce => 'Ace';
+
+  @override
+  String get rankJack => 'Jack';
+
+  @override
+  String get rankQueen => 'Queen';
+
+  @override
+  String get rankKing => 'King';
+
+  @override
+  String solitaireResultDetail(String moves, String best) {
+    return 'Moves $moves · Fastest $best';
+  }
 }

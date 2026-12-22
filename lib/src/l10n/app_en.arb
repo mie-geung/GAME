@@ -384,5 +384,84 @@
         "type": "String"
       }
     }
+  },
+  "solitaireMoves": "Moves {count}",
+  "@solitaireMoves": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "solitaireHint": "Tap a card to move it where it can go",
+  "solitaireAutoFinish": "Auto finish",
+  "solitaireBoard": "Card table",
+  "solitaireStock": "Stock, {count, plural, =1{1 card} other{{count} cards}}",
+  "@solitaireStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "solitaireRecycle": "Turn the stock over",
+  "solitaireWaste": "Waste",
+  "solitaireFoundation": "{suit} pile, {card}",
+  "@solitaireFoundation": {
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      },
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "solitaireFoundationEmpty": "{suit} pile, empty",
+  "@solitaireFoundationEmpty": {
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      }
+    }
+  },
+  "solitaireColumnEmpty": "Column {col}, empty",
+  "@solitaireColumnEmpty": {
+    "placeholders": {
+      "col": {
+        "type": "int"
+      }
+    }
+  },
+  "solitaireFaceDown": "Face-down card",
+  "solitaireCard": "{rank} of {suit}",
+  "@solitaireCard": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "suit": {
+        "type": "String"
+      }
+    }
+  },
+  "suitHeart": "hearts",
+  "suitSpade": "spades",
+  "suitDiamond": "diamonds",
+  "suitClub": "clubs",
+  "rankAce": "Ace",
+  "rankJack": "Jack",
+  "rankQueen": "Queen",
+  "rankKing": "King",
+  "solitaireResultDetail": "Moves {moves} · Fastest {best}",
+  "@solitaireResultDetail": {
+    "placeholders": {
+      "moves": {
+        "type": "String"
+      },
+      "best": {
+        "type": "String"
+      }
+    }
   }
 }

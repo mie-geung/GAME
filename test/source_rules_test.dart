@@ -153,4 +153,51 @@ void main() {
       );
     }
   });
+
+  test('솔리테어 카드·엔진은 순수 Dart, 자리 계산은 dart:ui만', () {
+    final allowed = {
+      'lib/src/games/solitaire/cards.dart': <String>{},
+      'lib/src/games/solitaire/solitaire_engine.dart': {
+        'dart:math',
+        'cards.dart',
+      },
+      'lib/src/games/solitaire/solitaire_layout.dart': {
+        'dart:math',
+        'dart:ui',
+        'solitaire_engine.dart',
+      },
+    };
+    for (final e in allowed.entries) {
+      final text = File(e.key).readAsStringSync();
+      final imports = RegExp(
+        r'''^import\s+['"]([^'"]+)['"]''',
+        multiLine: true,
+      ).allMatches(text).map((m) => m.group(1)!).toList();
+      for (final i in imports) {
+        expect(e.value.contains(i), isTrue, reason: '${e.key}: $i');
+      }
+    }
+  });
+
+  test('lib와 번역 파일에 카드 무늬 글자(♠♥♦♣ 등)가 없다', () {
+    final suits = RegExp('[\u2660-\u2667]');
+    final files = [
+      ...libFiles,
+      File('lib/src/l10n/app_en.arb'),
+      File('lib/src/l10n/app_ko.arb'),
+    ];
+    for (final f in files) {
+      expect(suits.hasMatch(f.readAsStringSync()), isFalse, reason: rel(f));
+    }
+  });
+
+  test('솔리테어 화면 글에 다른 제품 이름(Klondike·클론다이크)이 없다', () {
+    final banned = RegExp('klondike|클론다이크', caseSensitive: false);
+    for (final f in [
+      File('lib/src/l10n/app_en.arb'),
+      File('lib/src/l10n/app_ko.arb'),
+    ]) {
+      expect(banned.hasMatch(f.readAsStringSync()), isFalse, reason: rel(f));
+    }
+  });
 }
