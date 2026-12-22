@@ -1,0 +1,289 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:game/src/core/difficulty.dart';
+import 'package:game/src/core/game_id.dart';
+import 'package:game/src/core/storage.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_game.dart';
+import 'support/harness.dart';
+
+/// 홈에서 가짜 게임을 연다.
+Future<FakeGames> _open(
+  WidgetTester tester, {
+  bool difficulty = false,
+  MemoryStorage? storage,
+}) async {
+  final fakes = FakeGames();
+  await pumpGameApp(
+    tester,
+    storage: storage ?? MemoryStorage(),
+    games: fakes.both,
+  );
+  if (difficulty) {
+    await tester.tap(find.text('스도쿠'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('시작하기'));
+  } else {
+    await tester.tap(find.text('블록 내리기'));
+  }
+  await tester.pumpAndSettle();
+  return fakes;
+}
+
+void main() {
+  testWidgets('위 막대: 이름, 정보 줄, 안내, 아이콘 라벨', (tester) async {
+    await _open(tester, difficulty: true);
+    expect(find.text('스도쿠'), findsOneWidget);
+    expect(find.text('normal'), findsOneWidget);
+    expect(find.text('00:00'), findsOneWidget);
+    expect(find.text('fake hint'), findsOneWidget);
+    expect(find.byTooltip('뒤로'), findsOneWidget);
+    expect(find.byTooltip('규칙 보기'), findsOneWidget);
+    expect(find.byTooltip('멈춤'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('? → 03 시트: 시계가 멈추고, 닫으면 다시 간다', (tester) async {
+    await _open(tester);
+    final page = fakePage(tester);
+    expect(page.clock.isRunning, isTrue);
+    await tester.tap(find.byTooltip('규칙 보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('블록 내리기 규칙'), findsOneWidget);
+    expect(find.text('가로줄이 가득 차면 사라지고 점수를 얻어요.'), findsOneWidget);
+    expect(page.clock.isRunning, isFalse);
+    expect(page.lastPaused, isTrue);
+    await tester.tap(find.text('알겠어요'));
+    await tester.pumpAndSettle();
+    expect(find.text('블록 내리기 규칙'), findsNothing);
+    expect(page.clock.isRunning, isTrue);
+    expect(page.lastPaused, isFalse);
+    await unmount(tester);
+  });
+
+  testWidgets('‖ → 04 시트 → 계속하기', (tester) async {
+    await _open(tester);
+    final page = fakePage(tester);
+    await tester.tap(find.byTooltip('멈춤'));
+    await tester.pumpAndSettle();
+    expect(find.text('잠시 멈췄어요'), findsOneWidget);
+    expect(find.text('지금 상태는 자동으로 저장돼요. 나중에 이어서 할 수 있어요.'), findsOneWidget);
+    expect(page.clock.isRunning, isFalse);
+    await tester.tap(find.text('계속하기'));
+    await tester.pumpAndSettle();
+    expect(page.clock.isRunning, isTrue);
+    await unmount(tester);
+  });
+
+  testWidgets('04 시트 바깥을 눌러도 계속한다', (tester) async {
+    await _open(tester);
+    await tester.tap(find.byTooltip('멈춤'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(200, 80));
+    await tester.pumpAndSettle();
+    expect(find.text('잠시 멈췄어요'), findsNothing);
+    expect(fakePage(tester).clock.isRunning, isTrue);
+    await unmount(tester);
+  });
+
+  testWidgets('04 → 새 게임(난이도 없음) → 바로 새 판', (tester) async {
+    await _open(tester);
+    await tester.tap(find.byKey(const ValueKey('fake-move')));
+    await tester.pump();
+    expect(fakePage(tester).moves, 1);
+    await tester.tap(find.byTooltip('멈춤'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('새 게임'));
+    await tester.pumpAndSettle();
+    expect(find.text('난이도를 골라요'), findsNothing);
+    expect(fakePage(tester).moves, 0);
+    expect(fakePage(tester).clock.isRunning, isTrue);
+    await unmount(tester);
+  });
+
+  testWidgets('04 → 새 게임(난이도 게임) → 05(현재 난이도 선택) → 시작', (tester) async {
+    await _open(tester, difficulty: true);
+    await tester.tap(find.byKey(const ValueKey('fake-move')));
+    await tester.pump();
+    await tester.tap(find.byTooltip('멈춤'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('새 게임'));
+    await tester.pumpAndSettle();
+    expect(find.text('난이도를 골라요'), findsOneWidget);
+    await tester.tap(find.text('쉬움'));
+    await tester.pump();
+    await tester.tap(find.text('시작하기'));
+    await tester.pumpAndSettle();
+    expect(fakePage(tester).difficulty, Difficulty.easy);
+    expect(fakePage(tester).moves, 0);
+    await unmount(tester);
+  });
+
+  testWidgets('05를 닫으면 04로 돌아가지 않고 다시 시작한다', (tester) async {
+    await _open(tester, difficulty: true);
+    await tester.tap(find.byTooltip('멈춤'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('새 게임'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(200, 80));
+    await tester.pumpAndSettle();
+    expect(find.text('난이도를 골라요'), findsNothing);
+    expect(find.text('잠시 멈췄어요'), findsNothing);
+    expect(fakePage(tester).clock.isRunning, isTrue);
+    expect(fakePage(tester).difficulty, Difficulty.normal);
+    await unmount(tester);
+  });
+
+  testWidgets('04 → 목록으로: 저장하고 홈으로', (tester) async {
+    final storage = MemoryStorage();
+    final fakes = await _open(tester, storage: storage);
+    await tester.tap(find.byTooltip('멈춤'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('목록으로'));
+    await tester.pumpAndSettle();
+    expect(fakes.saveCalls, 1);
+    expect(find.byType(FakeGamePage), findsNothing);
+    expect(storage.values.containsKey('save.blocks'), isTrue);
+    expect(find.text('이어 하기'), findsOneWidget);
+  });
+
+  testWidgets('뒤로 버튼 → 저장하고 홈으로', (tester) async {
+    final fakes = await _open(tester);
+    await tester.tap(find.byTooltip('뒤로'));
+    await tester.pumpAndSettle();
+    expect(fakes.saveCalls, 1);
+    expect(find.byType(FakeGamePage), findsNothing);
+  });
+
+  testWidgets('시스템 뒤로 → 저장하고 홈으로', (tester) async {
+    final fakes = await _open(tester);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(fakes.saveCalls, 1);
+    expect(find.byType(FakeGamePage), findsNothing);
+  });
+
+  testWidgets('끝난 판(isOver)은 뒤로 가도 저장하지 않는다', (tester) async {
+    final storage = MemoryStorage();
+    final fakes = await _open(tester, storage: storage);
+    await tester.tap(find.byKey(const ValueKey('fake-move')));
+    await tester.pump();
+    expect(fakes.saveCalls, 1);
+    await tester.tap(find.byKey(const ValueKey('fake-win')));
+    await tester.pumpAndSettle();
+    // 결과 카드: 저장은 지워졌다.
+    expect(find.text('Won'), findsOneWidget);
+    expect(storage.values.containsKey('save.blocks'), isFalse);
+    await tester.tap(find.text('목록으로'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FakeGamePage), findsNothing);
+    expect(fakes.saveCalls, 1);
+    expect(storage.values.containsKey('save.blocks'), isFalse);
+    expect(find.text('이어 하기'), findsNothing);
+  });
+
+  testWidgets('앱이 가려졌다 돌아오면 저장하고 04 시트를 띄운다', (tester) async {
+    final fakes = await _open(tester);
+    final page = fakePage(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(fakes.saveCalls, 1); // inactive에서 저장
+    expect(page.clock.isRunning, isTrue); // 보통 게임은 inactive에선 안 멈춤
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    expect(fakes.saveCalls, 2);
+    expect(page.clock.isRunning, isFalse);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    expect(find.text('잠시 멈췄어요'), findsNothing);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('잠시 멈췄어요'), findsOneWidget);
+    expect(page.clock.isRunning, isFalse);
+    await tester.tap(find.text('계속하기'));
+    await tester.pumpAndSettle();
+    expect(page.clock.isRunning, isTrue);
+    await unmount(tester);
+  });
+
+  testWidgets('잠깐 inactive였다 돌아오면 시트 없이 계속한다', (tester) async {
+    await _open(tester);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(find.text('잠시 멈췄어요'), findsNothing);
+    expect(fakePage(tester).clock.isRunning, isTrue);
+    await unmount(tester);
+  });
+
+  testWidgets('끝난 판은 생명주기에도 저장하지 않는다', (tester) async {
+    final fakes = await _open(tester);
+    await tester.tap(find.byKey(const ValueKey('fake-win')));
+    await tester.pumpAndSettle();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(fakes.saveCalls, 0);
+    expect(find.text('잠시 멈췄어요'), findsNothing);
+    await unmount(tester);
+  });
+
+  testWidgets('결과 카드 새 게임(난이도 게임) → 05 → 새 판, 기록이 남는다', (tester) async {
+    final storage = MemoryStorage();
+    await _open(tester, difficulty: true, storage: storage);
+    await tester.tap(find.byKey(const ValueKey('fake-win')));
+    await tester.pumpAndSettle();
+    expect(find.text('스도쿠 · 보통'), findsOneWidget);
+    expect(find.text('최고 기록'), findsOneWidget);
+    await tester.tap(find.text('새 게임'));
+    await tester.pumpAndSettle();
+    expect(find.text('난이도를 골라요'), findsOneWidget);
+    await tester.tap(find.text('어려움'));
+    await tester.pump();
+    await tester.tap(find.text('시작하기'));
+    await tester.pumpAndSettle();
+    final page = fakePage(tester);
+    expect(page.difficulty, Difficulty.hard);
+    expect(page.isOver, isFalse);
+    expect(page.clock.isRunning, isTrue);
+    expect(storage.values.containsKey('records.${GameId.sudoku.name}'), isTrue);
+    await unmount(tester);
+  });
+
+  testWidgets('결과 카드 새 게임 → 05를 닫으면 결과 카드로 돌아간다', (tester) async {
+    await _open(tester, difficulty: true);
+    await tester.tap(find.byKey(const ValueKey('fake-win')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('새 게임'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(200, 80));
+    await tester.pumpAndSettle();
+    expect(find.text('Won'), findsOneWidget);
+    await tester.tap(find.text('목록으로'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FakeGamePage), findsNothing);
+  });
+
+  testWidgets('멈춤 버튼은 끝난 판에서 꺼지고 새 판에서 다시 켜진다', (tester) async {
+    IconButton pauseButton() => tester.widget<IconButton>(
+      find.ancestor(
+        of: find.byTooltip('멈춤'),
+        matching: find.byType(IconButton),
+      ),
+    );
+    await _open(tester);
+    await tester.tap(find.byKey(const ValueKey('fake-win')));
+    await tester.pumpAndSettle();
+    expect(pauseButton().onPressed, isNull);
+    await tester.tap(find.text('새 게임'));
+    await tester.pumpAndSettle();
+    expect(pauseButton().onPressed, isNotNull);
+    await unmount(tester);
+  });
+}
