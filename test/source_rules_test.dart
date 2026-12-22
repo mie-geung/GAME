@@ -1,0 +1,85 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// 코드 규칙을 빠르게 확인하는 정적 검사(계획 B-15).
+void main() {
+  final libFiles = Directory('lib')
+      .listSync(recursive: true)
+      .whereType<File>()
+      .where((f) => f.path.endsWith('.dart'))
+      .toList();
+
+  String rel(File f) => f.path.replaceAll(r'\', '/');
+
+  test('lib 파일이 있다', () {
+    expect(libFiles, isNotEmpty);
+  });
+
+  test('package:flutter/material.dart를 쓰지 않는다', () {
+    for (final f in libFiles) {
+      expect(
+        f.readAsStringSync().contains('package:flutter/material.dart'),
+        isFalse,
+        reason: rel(f),
+      );
+    }
+  });
+
+  test('Color(0x...)는 lib/src/theme/ 안에서만 쓴다', () {
+    for (final f in libFiles) {
+      if (rel(f).startsWith('lib/src/theme/')) continue;
+      expect(
+        RegExp(r'Color\(\s*0x').hasMatch(f.readAsStringSync()),
+        isFalse,
+        reason: rel(f),
+      );
+    }
+  });
+
+  test('네트워크를 쓰지 않는다', () {
+    final banned = [
+      RegExp(r'''package:http/'''),
+      RegExp(r'\bHttpClient\b'),
+      RegExp(r'\b(Raw)?Socket\b'),
+      RegExp(r'\bWebSocket\b'),
+      RegExp(r'''import\s+['"]dart:io['"]'''),
+    ];
+    for (final f in libFiles) {
+      final text = f.readAsStringSync();
+      for (final b in banned) {
+        expect(b.hasMatch(text), isFalse, reason: '${rel(f)}: ${b.pattern}');
+      }
+    }
+  });
+
+  test('출시용 Android 매니페스트에 INTERNET 권한이 없다', () {
+    final manifest = File('android/app/src/main/AndroidManifest.xml')
+        .readAsStringSync();
+    expect(manifest.contains('android.permission.INTERNET'), isFalse);
+    expect(manifest.contains('android:label="GAME"'), isTrue);
+  });
+
+  test('허용된 패키지만 쓴다', () {
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    final deps = RegExp(
+      r'^dependencies:\n((?:[ #].*\n|\n)*)',
+      multiLine: true,
+    ).firstMatch(pubspec)!.group(1)!;
+    final names = RegExp(
+      r'^  (\w+):',
+      multiLine: true,
+    ).allMatches(deps).map((m) => m.group(1)).toSet();
+    expect(
+      names.difference({
+        'flutter',
+        'material_ui',
+        'flutter_localizations',
+        'intl',
+        'shared_preferences',
+        'package_info_plus',
+      }),
+      isEmpty,
+    );
+  });
+}
