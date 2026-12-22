@@ -260,7 +260,7 @@ void main() {
         }
         s.time = 6;
         final w = s.walking;
-        if (!s.isPlaying || w == null || !s.canStep(w.to)) continue;
+        if (w == null || w.row != s.row + 1 || !s.canStep(w.to)) continue;
         tried++;
         expect(s.isMine(w.row, w.to), isTrue);
         s.walkTo(w.to);
