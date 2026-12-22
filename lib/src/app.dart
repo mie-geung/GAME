@@ -3,6 +3,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import 'core/app_scope.dart';
 import 'core/feedback.dart';
+import 'core/home_memory.dart';
 import 'core/records.dart';
 import 'core/save_store.dart';
 import 'core/settings.dart';
@@ -42,6 +43,7 @@ class _GameAppState extends State<GameApp> {
   late final RecordsStore _records = RecordsStore(widget.storage);
   late final GameSettings _settings = GameSettings(widget.storage);
   late final GameFeedback _feedback = GameFeedback(_settings);
+  late final HomeMemory _home = HomeMemory(widget.storage);
   late final Future<String> _version = _loadVersion();
 
   Future<String> _loadVersion() async {
@@ -69,6 +71,7 @@ class _GameAppState extends State<GameApp> {
       records: _records,
       settings: _settings,
       feedback: _feedback,
+      home: _home,
       games: widget.games ?? gameRegistry,
       version: _version,
       child: MaterialApp(

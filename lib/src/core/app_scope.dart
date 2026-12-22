@@ -3,11 +3,12 @@ import 'package:flutter/widgets.dart';
 import '../games/registry.dart';
 import 'feedback.dart';
 import 'game_id.dart';
+import 'home_memory.dart';
 import 'records.dart';
 import 'save_store.dart';
 import 'settings.dart';
 
-/// 앱 전체가 함께 쓰는 것(저장·기록·설정·피드백·게임 목록)을 아래 화면에 전한다.
+/// 앱 전체가 함께 쓰는 것(저장·기록·설정·피드백·홈 기억·게임 목록)을 아래 화면에 전한다.
 /// 값이 바뀌는 것은 각 `ChangeNotifier`를 `ListenableBuilder`로 듣는다.
 class AppScope extends InheritedWidget {
   const AppScope({
@@ -16,6 +17,7 @@ class AppScope extends InheritedWidget {
     required this.records,
     required this.settings,
     required this.feedback,
+    required this.home,
     required this.games,
     required this.version,
     required super.child,
@@ -25,6 +27,9 @@ class AppScope extends InheritedWidget {
   final RecordsStore records;
   final GameSettings settings;
   final GameFeedback feedback;
+
+  /// 홈에서 마지막으로 본 게임 페이지.
+  final HomeMemory home;
 
   /// 모든 게임(꺼진 게임 포함).
   final List<GameInfo> games;
@@ -54,6 +59,7 @@ class AppScope extends InheritedWidget {
       records != oldWidget.records ||
       settings != oldWidget.settings ||
       feedback != oldWidget.feedback ||
+      home != oldWidget.home ||
       games != oldWidget.games ||
       version != oldWidget.version;
 }
