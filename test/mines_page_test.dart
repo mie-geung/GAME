@@ -682,4 +682,55 @@ void main() {
       }
     }
   });
+
+  // M5 검정 매트릭스(B-6): 칸 4종 × 모드 2 × 동작 2 = 16가지.
+  // 닫힌 칸·깃발 칸은 "화면 읽기 동작이 있다 ⟺ 실제 동작이 판을 바꾼다"를 실제로 눌러 대조한다.
+  // 열린 칸의 탭은 코드(깃발 수가 맞을 때만 열림)라 계획 B-6대로 늘 있음.
+  group('M5 검정: 지뢰 칸 화면 읽기 동작 = 실제 결과', () {
+    const kinds = {'닫힌 칸': 44, '깃발 칸': 50, '열린 숫자 칸': 10, '열린 빈칸': 80};
+    for (final kind in kinds.entries) {
+      for (final flagMode in [false, true]) {
+        for (final long in [false, true]) {
+          final name =
+              '${kind.key} · ${flagMode ? '깃발' : '열기'} 모드 · ${long ? '길게 누르기' : '탭'}';
+          testWidgets(name, (tester) async {
+            final handle = tester.ensureSemantics();
+            final storage = MemoryStorage({
+              'save.mines': easySave(
+                open: easyOpenAllBut(easyTopMines, {44, 50}),
+                flags: {50},
+                flagMode: flagMode,
+              ),
+            });
+            await pumpGameApp(tester, storage: storage, games: minesGames());
+            await resume(tester);
+            final i = kind.value;
+            final e = engineOf(tester);
+            expect(e.flagMode, flagMode);
+            final data = tester.getSemantics(cell(i)).getSemanticsData();
+            final has = data.hasAction(
+              long ? SemanticsAction.longPress : SemanticsAction.tap,
+            );
+            final before = jsonEncode(e.toJson());
+            if (long) {
+              page(tester).longPressCell(i);
+            } else {
+              page(tester).tapCell(i);
+            }
+            await tester.pump();
+            final changed = jsonEncode(engineOf(tester).toJson()) != before;
+            if (kind.key.startsWith('열린') && !long) {
+              // 열린 칸 탭(코드): 깃발 수가 모자라면 아무 일도 없지만 동작은 알림(계획 B-6).
+              expect(has, isTrue, reason: name);
+            } else {
+              expect(has, changed, reason: name);
+            }
+            handle.dispose();
+            await tester.pump(minesResultDelay);
+            await unmount(tester);
+          });
+        }
+      }
+    }
+  });
 }

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game/src/core/difficulty.dart';
 import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/widgets/game_scaffold.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/blocks_fixtures.dart';
 import 'support/harness.dart';
+import 'support/mines_fixtures.dart';
 
 /// M5 B-15: 접근성 점검. 라벨 있는 터치 영역, 44×44, 글자 대비, 넘침.
 /// 판의 칸·카드·스도쿠 숫자판은 docs/accessibility.md 의 예외라 크기 검사에서 뺀다.
@@ -145,7 +147,7 @@ void main() {
         await unmount(tester);
       });
 
-      testWidgets('05 → 03 → 04 → 06(최고 기록 알약): 라벨·44·대비', (tester) async {
+      testWidgets('05 → 03 → 04: 라벨·44·대비', (tester) async {
         final handle = tester.ensureSemantics();
         await pumpGameApp(tester, storage: MemoryStorage(), locale: locale);
         // 오목: 05(난이도 시트).
@@ -174,7 +176,7 @@ void main() {
         await unmount(tester);
       });
 
-      testWidgets('06 결과(최고 기록 알약)·16 블록 끝: 라벨·44·대비', (tester) async {
+      testWidgets('16 블록 끝(최고 기록 알약): 라벨·44·대비', (tester) async {
         final handle = tester.ensureSemantics();
         await pumpGameApp(
           tester,
@@ -194,6 +196,39 @@ void main() {
         expect(find.text(t('게임이 끝났어요', 'Game over')), findsOneWidget);
         expect(find.text(t('최고 기록', 'New best')), findsOneWidget);
         await expectFullGuidelines(tester, '16');
+        handle.dispose();
+        await unmount(tester);
+      });
+
+      // M5 검정: 위 테스트 이름에 06이 있었지만 실제로는 16(블록 끝)만 봤다.
+      // 06(이긴 판 결과 + 최고 기록 알약)을 지뢰 찾기 마지막 한 칸으로 직접 띄워 본다.
+      testWidgets('06 이긴 결과(최고 기록 알약): 라벨·44·대비', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pumpGameApp(
+          tester,
+          storage: MemoryStorage({
+            'save.mines': saveJson(
+              'mines',
+              difficulty: 'easy',
+              elapsedMs: 61000,
+              progress: {'kind': 'minesLeft', 'value': 10},
+              state: minesState(
+                Difficulty.easy,
+                mines: easyTopMines,
+                open: easyOpenAllBut(easyTopMines, {44}),
+              ),
+            ),
+          }),
+          locale: locale,
+        );
+        await tapHomeStart(tester, GameId.mines);
+        await tester.tap(find.byKey(const ValueKey('mines-cell-44')));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+        expect(find.text(t('이겼어요', 'You won')), findsOneWidget);
+        expect(find.text(t('최고 기록', 'New best')), findsOneWidget);
+        await expectFullGuidelines(tester, '06');
         handle.dispose();
         await unmount(tester);
       });
