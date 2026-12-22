@@ -282,8 +282,8 @@ class SudokuPageState extends State<SudokuPage> {
   Widget _layout(BuildContext context, BoxConstraints constraints) {
     final l = AppLocalizations.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    // 도구 버튼 높이: 아이콘 24 + 사이 6 + 글자 + 위아래 6, 최소 62.
-    final toolHeight = max(62.0, 36 + scaler.scale(14));
+    // 도구 버튼 높이: 위 6 + 아이콘 24 + 사이 6 + 글자(14) + 아래 6, 최소 62.
+    final toolHeight = max(62.0, 42 + scaler.scale(14));
     final below = _toolsGap + toolHeight + _padGap + _padHeight;
     // 한 변은 9의 배수(칸이 정수 크기라 선이 또렷하다). 393 폭에서 360.
     final fit = min(constraints.maxWidth - 32, constraints.maxHeight - below);
@@ -305,32 +305,39 @@ class SudokuPageState extends State<SudokuPage> {
           onTapCell: canPlay ? _select : null,
         ),
         const SizedBox(height: _toolsGap),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            ToolButton(
-              key: const ValueKey('sudoku-undo'),
-              icon: tool(Icons.undo, canPlay && engine.canUndo),
-              label: l.toolUndo,
-              onPressed: canPlay && engine.canUndo ? _undo : null,
-            ),
-            const SizedBox(width: 42),
-            ToolButton(
-              key: const ValueKey('sudoku-erase'),
-              icon: tool(Icons.backspace_outlined, canPlay && engine.canErase),
-              label: l.toolErase,
-              onPressed: canPlay && engine.canErase ? _erase : null,
-            ),
-            const SizedBox(width: 42),
-            ToolButton(
-              key: const ValueKey('sudoku-notes'),
-              icon: tool(Icons.edit_outlined, canPlay),
-              label: notes ? l.toolNotesOn : l.toolNotesOff,
-              active: notes,
-              toggled: notes,
-              onPressed: canPlay ? _toggleNotes : null,
-            ),
-          ],
+        // 글자가 아주 크면(예: 2배) 세 버튼이 폭을 넘지 않게 줄인다.
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ToolButton(
+                key: const ValueKey('sudoku-undo'),
+                icon: tool(Icons.undo, canPlay && engine.canUndo),
+                label: l.toolUndo,
+                onPressed: canPlay && engine.canUndo ? _undo : null,
+              ),
+              const SizedBox(width: 42),
+              ToolButton(
+                key: const ValueKey('sudoku-erase'),
+                icon: tool(
+                  Icons.backspace_outlined,
+                  canPlay && engine.canErase,
+                ),
+                label: l.toolErase,
+                onPressed: canPlay && engine.canErase ? _erase : null,
+              ),
+              const SizedBox(width: 42),
+              ToolButton(
+                key: const ValueKey('sudoku-notes'),
+                icon: tool(Icons.edit_outlined, canPlay),
+                label: notes ? l.toolNotesOn : l.toolNotesOff,
+                active: notes,
+                toggled: notes,
+                onPressed: canPlay ? _toggleNotes : null,
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: _padGap),
         NumberPad(
