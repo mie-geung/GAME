@@ -1,0 +1,677 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations_en.dart';
+import 'app_localizations_ko.dart';
+
+// ignore_for_file: type=lint
+
+/// Callers can lookup localized strings with an instance of AppLocalizations
+/// returned by `AppLocalizations.of(context)`.
+///
+/// Applications need to include `AppLocalizations.delegate()` in their app's
+/// `localizationDelegates` list, and the locales they support in the app's
+/// `supportedLocales` list. For example:
+///
+/// ```dart
+/// import 'l10n/app_localizations.dart';
+///
+/// return MaterialApp(
+///   localizationsDelegates: AppLocalizations.localizationsDelegates,
+///   supportedLocales: AppLocalizations.supportedLocales,
+///   home: MyApplicationHome(),
+/// );
+/// ```
+///
+/// ## Update pubspec.yaml
+///
+/// Please make sure to update your pubspec.yaml to include the following
+/// packages:
+///
+/// ```yaml
+/// dependencies:
+///   # Internationalization support.
+///   flutter_localizations:
+///     sdk: flutter
+///   intl: any # Use the pinned version from flutter_localizations
+///
+///   # Rest of dependencies
+/// ```
+///
+/// ## iOS Applications
+///
+/// iOS applications define key application metadata, including supported
+/// locales, in an Info.plist file that is built into the application bundle.
+/// To configure the locales supported by your app, you’ll need to edit this
+/// file.
+///
+/// First, open your project’s ios/Runner.xcworkspace Xcode workspace file.
+/// Then, in the Project Navigator, open the Info.plist file under the Runner
+/// project’s Runner folder.
+///
+/// Next, select the Information Property List item, select Add Item from the
+/// Editor menu, then select Localizations from the pop-up menu.
+///
+/// Select and expand the newly-created Localizations item then, for each
+/// locale your application supports, add a new item and select the locale
+/// you wish to add from the pop-up menu in the Value field. This list should
+/// be consistent with the languages listed in the AppLocalizations.supportedLocales
+/// property.
+abstract class AppLocalizations {
+  AppLocalizations(String locale)
+    : localeName = intl.Intl.canonicalizedLocale(locale.toString());
+
+  final String localeName;
+
+  static AppLocalizations of(BuildContext context) {
+    return Localizations.of<AppLocalizations>(context, AppLocalizations)!;
+  }
+
+  static const LocalizationsDelegate<AppLocalizations> delegate =
+      _AppLocalizationsDelegate();
+
+  /// A list of this localizations delegate along with the default localizations
+  /// delegates.
+  ///
+  /// Returns a list of localizations delegates containing this delegate along with
+  /// GlobalMaterialLocalizations.delegates.
+  ///
+  /// Additional delegates can be added by appending to this list in
+  /// MaterialApp. This list does not have to be used at all if a custom list
+  /// of delegates is preferred or required.
+  static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
+      <LocalizationsDelegate<dynamic>>[
+        delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ];
+
+  /// A list of this localizations delegate's supported locales.
+  static const List<Locale> supportedLocales = <Locale>[
+    Locale('en'),
+    Locale('ko'),
+  ];
+
+  /// App name
+  ///
+  /// In en, this message translates to:
+  /// **'GAME'**
+  String get appTitle;
+
+  /// Line under the logo
+  ///
+  /// In en, this message translates to:
+  /// **'Make play easy'**
+  String get tagline;
+
+  /// Label on the continue card
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// Screen reader label for the continue card
+  ///
+  /// In en, this message translates to:
+  /// **'Continue {game}'**
+  String continueSemantics(String game);
+
+  /// No description provided for @gamesSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get gamesSection;
+
+  /// No description provided for @recordsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Records'**
+  String get recordsSection;
+
+  /// No description provided for @settingsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsSection;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Records & settings'**
+  String get settingsTitle;
+
+  /// No description provided for @sound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound'**
+  String get sound;
+
+  /// No description provided for @haptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Vibration'**
+  String get haptics;
+
+  /// No description provided for @clearRecords.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear records'**
+  String get clearRecords;
+
+  /// No description provided for @clearRecordsConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear records?'**
+  String get clearRecordsConfirmTitle;
+
+  /// No description provided for @clearRecordsConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Records for every game will be cleared. Games in progress stay.'**
+  String get clearRecordsConfirmBody;
+
+  /// No description provided for @clearRecordsConfirmAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearRecordsConfirmAction;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @privacyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'No ads, no sign-up, no data collection. All records stay on this phone.'**
+  String get privacyNote;
+
+  /// No description provided for @versionLine.
+  ///
+  /// In en, this message translates to:
+  /// **'GAME {version} · MIE'**
+  String versionLine(String version);
+
+  /// No description provided for @homeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Games are on the way.'**
+  String get homeEmpty;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @rules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules'**
+  String get rules;
+
+  /// No description provided for @pause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pause;
+
+  /// Rules sheet title
+  ///
+  /// In en, this message translates to:
+  /// **'{game} rules'**
+  String rulesTitle(String game);
+
+  /// No description provided for @rulesOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get rulesOk;
+
+  /// No description provided for @pausedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get pausedTitle;
+
+  /// No description provided for @pausedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your game is saved automatically. You can continue later.'**
+  String get pausedBody;
+
+  /// No description provided for @resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get resume;
+
+  /// No description provided for @newGame.
+  ///
+  /// In en, this message translates to:
+  /// **'New game'**
+  String get newGame;
+
+  /// No description provided for @backToList.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to list'**
+  String get backToList;
+
+  /// No description provided for @chooseDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a level'**
+  String get chooseDifficulty;
+
+  /// No description provided for @start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get start;
+
+  /// No description provided for @difficultyEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy'**
+  String get difficultyEasy;
+
+  /// No description provided for @difficultyNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get difficultyNormal;
+
+  /// No description provided for @difficultyHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard'**
+  String get difficultyHard;
+
+  /// No description provided for @newBest.
+  ///
+  /// In en, this message translates to:
+  /// **'New best'**
+  String get newBest;
+
+  /// Shown when there is no record yet
+  ///
+  /// In en, this message translates to:
+  /// **'—'**
+  String get noRecord;
+
+  /// No description provided for @resultSolved.
+  ///
+  /// In en, this message translates to:
+  /// **'Solved!'**
+  String get resultSolved;
+
+  /// No description provided for @resultWon.
+  ///
+  /// In en, this message translates to:
+  /// **'You won'**
+  String get resultWon;
+
+  /// No description provided for @resultLost.
+  ///
+  /// In en, this message translates to:
+  /// **'You lost'**
+  String get resultLost;
+
+  /// No description provided for @resultDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get resultDraw;
+
+  /// No description provided for @resultGameOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Game over'**
+  String get resultGameOver;
+
+  /// No description provided for @progressCellsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 cell left} other{{count} cells left}}'**
+  String progressCellsLeft(int count);
+
+  /// No description provided for @progressScore.
+  ///
+  /// In en, this message translates to:
+  /// **'{score} pts'**
+  String progressScore(String score);
+
+  /// No description provided for @progressMinesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 mine left} other{{count} mines left}}'**
+  String progressMinesLeft(int count);
+
+  /// No description provided for @progressCardsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card left} other{{count} cards left}}'**
+  String progressCardsLeft(int count);
+
+  /// No description provided for @progressMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 move} other{{count} moves}}'**
+  String progressMoves(int count);
+
+  /// Home list summary
+  ///
+  /// In en, this message translates to:
+  /// **'Best {value}'**
+  String summaryBest(String value);
+
+  /// Home list summary
+  ///
+  /// In en, this message translates to:
+  /// **'Won {count}'**
+  String summaryWins(String count);
+
+  /// No description provided for @recordBestScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Best score {value}'**
+  String recordBestScore(String value);
+
+  /// No description provided for @recordBestScoreTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Best score {score} · Biggest {tile}'**
+  String recordBestScoreTile(String score, String tile);
+
+  /// One level in the records line
+  ///
+  /// In en, this message translates to:
+  /// **'{level} {time}'**
+  String recordLevelTime(String level, String time);
+
+  /// No description provided for @recordWinsFastest.
+  ///
+  /// In en, this message translates to:
+  /// **'{wins} won · Fastest {time}'**
+  String recordWinsFastest(String wins, String time);
+
+  /// No description provided for @recordWinsLosses.
+  ///
+  /// In en, this message translates to:
+  /// **'{wins} won · {losses} lost'**
+  String recordWinsLosses(String wins, String losses);
+
+  /// No description provided for @sudokuName.
+  ///
+  /// In en, this message translates to:
+  /// **'Sudoku'**
+  String get sudokuName;
+
+  /// No description provided for @sudokuTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the grid with 1 to 9'**
+  String get sudokuTagline;
+
+  /// No description provided for @sudokuRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Each row, column and bold 3×3 box holds 1 to 9 once.'**
+  String get sudokuRule1;
+
+  /// No description provided for @sudokuRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell, then pick a number below.'**
+  String get sudokuRule2;
+
+  /// No description provided for @sudokuRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on notes to write small candidate numbers.'**
+  String get sudokuRule3;
+
+  /// No description provided for @sudokuHintEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewer blanks'**
+  String get sudokuHintEasy;
+
+  /// No description provided for @sudokuHintNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes some thinking'**
+  String get sudokuHintNormal;
+
+  /// No description provided for @sudokuHintHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Takes a long think'**
+  String get sudokuHintHard;
+
+  /// No description provided for @blocksName.
+  ///
+  /// In en, this message translates to:
+  /// **'Block Drop'**
+  String get blocksName;
+
+  /// No description provided for @blocksTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill rows with falling blocks'**
+  String get blocksTagline;
+
+  /// No description provided for @blocksRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks fall from the top. Move and turn them to fill rows.'**
+  String get blocksRule1;
+
+  /// No description provided for @blocksRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'A full row disappears and gives you points.'**
+  String get blocksRule2;
+
+  /// No description provided for @blocksRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'The game ends when blocks reach the top.'**
+  String get blocksRule3;
+
+  /// No description provided for @minesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Mines'**
+  String get minesName;
+
+  /// No description provided for @minesTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the numbers, avoid the mines'**
+  String get minesTagline;
+
+  /// No description provided for @minesRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a cell to open it. A number shows how many mines touch it.'**
+  String get minesRule1;
+
+  /// No description provided for @minesRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press a cell to put a flag on a mine.'**
+  String get minesRule2;
+
+  /// No description provided for @minesRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Open every safe cell to win.'**
+  String get minesRule3;
+
+  /// No description provided for @minesHintEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'9×9, 10 mines'**
+  String get minesHintEasy;
+
+  /// No description provided for @minesHintNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'12×12, 24 mines'**
+  String get minesHintNormal;
+
+  /// No description provided for @minesHintHard.
+  ///
+  /// In en, this message translates to:
+  /// **'14×14, 36 mines'**
+  String get minesHintHard;
+
+  /// No description provided for @mergeName.
+  ///
+  /// In en, this message translates to:
+  /// **'Number Merge'**
+  String get mergeName;
+
+  /// No description provided for @mergeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide equal numbers together'**
+  String get mergeTagline;
+
+  /// No description provided for @mergeRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to move every tile that way.'**
+  String get mergeRule1;
+
+  /// No description provided for @mergeRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Two equal numbers merge into one.'**
+  String get mergeRule2;
+
+  /// No description provided for @mergeRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'The game ends when nothing can move.'**
+  String get mergeRule3;
+
+  /// No description provided for @solitaireName.
+  ///
+  /// In en, this message translates to:
+  /// **'Solitaire'**
+  String get solitaireName;
+
+  /// No description provided for @solitaireTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort the cards by suit'**
+  String get solitaireTagline;
+
+  /// No description provided for @solitaireRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Build each suit from A to K on the four piles.'**
+  String get solitaireRule1;
+
+  /// No description provided for @solitaireRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'In the columns, stack cards one lower in alternating colors.'**
+  String get solitaireRule2;
+
+  /// No description provided for @solitaireRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a card to move it where it can go.'**
+  String get solitaireRule3;
+
+  /// No description provided for @omokName.
+  ///
+  /// In en, this message translates to:
+  /// **'Omok'**
+  String get omokName;
+
+  /// No description provided for @omokTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Five in a row against the computer'**
+  String get omokTagline;
+
+  /// No description provided for @omokRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'You play black and go first.'**
+  String get omokRule1;
+
+  /// No description provided for @omokRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Line up five stones in any direction to win.'**
+  String get omokRule2;
+
+  /// No description provided for @omokRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'Block the computer before it makes five.'**
+  String get omokRule3;
+
+  /// No description provided for @omokHintEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer makes mistakes'**
+  String get omokHintEasy;
+
+  /// No description provided for @omokHintNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer looks one move ahead'**
+  String get omokHintNormal;
+
+  /// No description provided for @omokHintHard.
+  ///
+  /// In en, this message translates to:
+  /// **'The computer looks further ahead'**
+  String get omokHintHard;
+}
+
+class _AppLocalizationsDelegate
+    extends LocalizationsDelegate<AppLocalizations> {
+  const _AppLocalizationsDelegate();
+
+  @override
+  Future<AppLocalizations> load(Locale locale) {
+    return SynchronousFuture<AppLocalizations>(lookupAppLocalizations(locale));
+  }
+
+  @override
+  bool isSupported(Locale locale) =>
+      <String>['en', 'ko'].contains(locale.languageCode);
+
+  @override
+  bool shouldReload(_AppLocalizationsDelegate old) => false;
+}
+
+AppLocalizations lookupAppLocalizations(Locale locale) {
+  // Lookup logic when only language code is specified.
+  switch (locale.languageCode) {
+    case 'en':
+      return AppLocalizationsEn();
+    case 'ko':
+      return AppLocalizationsKo();
+  }
+
+  throw FlutterError(
+    'AppLocalizations.delegate failed to load unsupported locale "$locale". This is likely '
+    'an issue with the localizations generation tool. Please file an issue '
+    'on GitHub with a reproducible sample app and the gen-l10n configuration '
+    'that was used.',
+  );
+}

@@ -1,0 +1,49 @@
+import 'package:flutter/widgets.dart';
+
+/// MIE 색. 화면에서는 여기 이름만 쓴다(`Color(0x...)`를 직접 쓰지 않는다).
+/// 값은 Figma `G0 디자인`과 같다.
+abstract final class GameColors {
+  /// 먹색: 글자, 채운 버튼, 선택 테두리
+  static const ink = Color(0xFF2C2C2C);
+
+  /// 빨강: 틀린 숫자·깃발·오목 마지막 수·기록 지우기에만
+  static const red = Color(0xFFFF383C);
+
+  /// 보조 글자
+  static const sub = Color(0xFF757575);
+
+  /// 테두리(테두리 버튼, 시트 손잡이)
+  static const border = Color(0xFFD9D9D9);
+
+  /// 나눔선
+  static const divider = Color(0xFFE6E6E6);
+
+  /// 옅은 바탕(아이콘 상자, 선택된 난이도 줄)
+  static const surface = Color(0xFFF5F5F5);
+
+  /// 조금 더 짙은 옅은 바탕('최고 기록' 알약)
+  static const surface2 = Color(0xFFF0F0F0);
+
+  static const white = Color(0xFFFFFFFF);
+
+  /// 화면 바탕
+  static const background = white;
+
+  /// 스도쿠에서 내가 넣은 숫자
+  static const blue = Color(0xFF5CA2F0);
+
+  /// 블록 내리기에서 바닥에 놓인 블록
+  static const blockLanded = Color(0xFFC8C8C8);
+
+  /// 솔리테어 빨간 카드 글자
+  static const cardRed = Color(0xFFE0524F);
+
+  /// 투명
+  static const transparent = Color(0x00000000);
+
+  /// 시트·대화상자 뒤를 어둡게 하는 막
+  static const scrim = Color(0x66000000);
+
+  /// 이어 하기 카드의 작은 글자(흰색 70%)
+  static const whiteSoft = Color(0xB3FFFFFF);
+}

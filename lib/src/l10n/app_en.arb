@@ -1,0 +1,228 @@
+{
+  "@@locale": "en",
+  "appTitle": "GAME",
+  "@appTitle": {
+    "description": "App name"
+  },
+  "tagline": "Make play easy",
+  "@tagline": {
+    "description": "Line under the logo"
+  },
+  "continueLabel": "Continue",
+  "@continueLabel": {
+    "description": "Label on the continue card"
+  },
+  "continueSemantics": "Continue {game}",
+  "@continueSemantics": {
+    "description": "Screen reader label for the continue card",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "gamesSection": "Games",
+  "recordsSection": "Records",
+  "settingsSection": "Settings",
+  "settingsTitle": "Records & settings",
+  "sound": "Sound",
+  "haptics": "Vibration",
+  "clearRecords": "Clear records",
+  "clearRecordsConfirmTitle": "Clear records?",
+  "clearRecordsConfirmBody": "Records for every game will be cleared. Games in progress stay.",
+  "clearRecordsConfirmAction": "Clear",
+  "cancel": "Cancel",
+  "privacyNote": "No ads, no sign-up, no data collection. All records stay on this phone.",
+  "versionLine": "GAME {version} · MIE",
+  "@versionLine": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "homeEmpty": "Games are on the way.",
+  "back": "Back",
+  "rules": "Rules",
+  "pause": "Pause",
+  "rulesTitle": "{game} rules",
+  "@rulesTitle": {
+    "description": "Rules sheet title",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "rulesOk": "Got it",
+  "pausedTitle": "Paused",
+  "pausedBody": "Your game is saved automatically. You can continue later.",
+  "resume": "Continue",
+  "newGame": "New game",
+  "backToList": "Back to list",
+  "chooseDifficulty": "Choose a level",
+  "start": "Start",
+  "difficultyEasy": "Easy",
+  "difficultyNormal": "Normal",
+  "difficultyHard": "Hard",
+  "newBest": "New best",
+  "noRecord": "—",
+  "@noRecord": {
+    "description": "Shown when there is no record yet"
+  },
+  "resultSolved": "Solved!",
+  "resultWon": "You won",
+  "resultLost": "You lost",
+  "resultDraw": "Draw",
+  "resultGameOver": "Game over",
+  "progressCellsLeft": "{count, plural, =1{1 cell left} other{{count} cells left}}",
+  "@progressCellsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressScore": "{score} pts",
+  "@progressScore": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      }
+    }
+  },
+  "progressMinesLeft": "{count, plural, =1{1 mine left} other{{count} mines left}}",
+  "@progressMinesLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressCardsLeft": "{count, plural, =1{1 card left} other{{count} cards left}}",
+  "@progressCardsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "progressMoves": "{count, plural, =1{1 move} other{{count} moves}}",
+  "@progressMoves": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "summaryBest": "Best {value}",
+  "@summaryBest": {
+    "description": "Home list summary",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "summaryWins": "Won {count}",
+  "@summaryWins": {
+    "description": "Home list summary",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "recordBestScore": "Best score {value}",
+  "@recordBestScore": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "recordBestScoreTile": "Best score {score} · Biggest {tile}",
+  "@recordBestScoreTile": {
+    "placeholders": {
+      "score": {
+        "type": "String"
+      },
+      "tile": {
+        "type": "String"
+      }
+    }
+  },
+  "recordLevelTime": "{level} {time}",
+  "@recordLevelTime": {
+    "description": "One level in the records line",
+    "placeholders": {
+      "level": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recordWinsFastest": "{wins} won · Fastest {time}",
+  "@recordWinsFastest": {
+    "placeholders": {
+      "wins": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "recordWinsLosses": "{wins} won · {losses} lost",
+  "@recordWinsLosses": {
+    "placeholders": {
+      "wins": {
+        "type": "String"
+      },
+      "losses": {
+        "type": "String"
+      }
+    }
+  },
+  "sudokuName": "Sudoku",
+  "sudokuTagline": "Fill the grid with 1 to 9",
+  "sudokuRule1": "Each row, column and bold 3×3 box holds 1 to 9 once.",
+  "sudokuRule2": "Tap a cell, then pick a number below.",
+  "sudokuRule3": "Turn on notes to write small candidate numbers.",
+  "sudokuHintEasy": "Fewer blanks",
+  "sudokuHintNormal": "Takes some thinking",
+  "sudokuHintHard": "Takes a long think",
+  "blocksName": "Block Drop",
+  "blocksTagline": "Fill rows with falling blocks",
+  "blocksRule1": "Blocks fall from the top. Move and turn them to fill rows.",
+  "blocksRule2": "A full row disappears and gives you points.",
+  "blocksRule3": "The game ends when blocks reach the top.",
+  "minesName": "Mines",
+  "minesTagline": "Read the numbers, avoid the mines",
+  "minesRule1": "Tap a cell to open it. A number shows how many mines touch it.",
+  "minesRule2": "Long-press a cell to put a flag on a mine.",
+  "minesRule3": "Open every safe cell to win.",
+  "minesHintEasy": "9×9, 10 mines",
+  "minesHintNormal": "12×12, 24 mines",
+  "minesHintHard": "14×14, 36 mines",
+  "mergeName": "Number Merge",
+  "mergeTagline": "Slide equal numbers together",
+  "mergeRule1": "Swipe to move every tile that way.",
+  "mergeRule2": "Two equal numbers merge into one.",
+  "mergeRule3": "The game ends when nothing can move.",
+  "solitaireName": "Solitaire",
+  "solitaireTagline": "Sort the cards by suit",
+  "solitaireRule1": "Build each suit from A to K on the four piles.",
+  "solitaireRule2": "In the columns, stack cards one lower in alternating colors.",
+  "solitaireRule3": "Tap a card to move it where it can go.",
+  "omokName": "Omok",
+  "omokTagline": "Five in a row against the computer",
+  "omokRule1": "You play black and go first.",
+  "omokRule2": "Line up five stones in any direction to win.",
+  "omokRule3": "Block the computer before it makes five.",
+  "omokHintEasy": "The computer makes mistakes",
+  "omokHintNormal": "The computer looks one move ahead",
+  "omokHintHard": "The computer looks further ahead"
+}

@@ -1,0 +1,379 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../core/difficulty.dart';
+import '../core/format.dart';
+import '../core/game_clock.dart';
+import '../games/registry.dart';
+import '../l10n/app_localizations.dart';
+import '../theme/game_colors.dart';
+import '../theme/game_text.dart';
+import 'difficulty_sheet.dart';
+import 'pause_sheet.dart';
+import 'rules_sheet.dart';
+
+/// 모든 게임 화면의 공통 틀.
+///
+/// 위 막대(뒤로·이름·?·멈춤), 정보 줄(왼쪽 글·오른쪽 시간), 판, 도구, 안내 한 줄.
+/// 시트를 열면 시계를 멈추고 닫으면 다시 돌린다. 앱이 가려지면 저장하고,
+/// 돌아오면 멈춤 시트(04)를 띄운다. 끝난 판([isOver])이면 저장·멈춤을 하지 않는다.
+class GameScaffold extends StatefulWidget {
+  const GameScaffold({
+    super.key,
+    required this.game,
+    required this.clock,
+    required this.infoLeft,
+    required this.board,
+    required this.isOver,
+    required this.onSave,
+    required this.onNewGame,
+    this.tools,
+    this.hint,
+    this.difficulty,
+    this.onPausedChanged,
+    this.pauseOnInactive = false,
+  });
+
+  final GameInfo game;
+
+  /// 게임 시간(페이지가 만들고 dispose 한다).
+  final GameClock clock;
+
+  /// 정보 줄 왼쪽: 난이도 이름 또는 "점수 1,240".
+  final String infoLeft;
+
+  /// 판. Column에 바로 들어가므로 `Expanded`로 감싸도 된다.
+  final Widget board;
+
+  /// 아래 도구 줄.
+  final Widget? tools;
+
+  /// 맨 아래 안내 한 줄.
+  final String? hint;
+
+  /// 지금 난이도(새 게임 시트에서 미리 선택).
+  final Difficulty? difficulty;
+
+  /// 끝난 판이면 true: 저장·멈춤 시트를 하지 않는다.
+  final bool isOver;
+
+  /// 지금 상태 저장.
+  final Future<void> Function() onSave;
+
+  /// 새 판 시작. 시계는 페이지가 새로 시작한다.
+  final void Function(Difficulty? difficulty) onNewGame;
+
+  /// 틀이 게임을 멈추거나(true) 다시 돌릴 때(false). 블록 내리기 Ticker용.
+  final void Function(bool paused)? onPausedChanged;
+
+  /// 앱이 잠깐 가려질 때(inactive)도 멈출지. 블록 내리기만 true.
+  final bool pauseOnInactive;
+
+  @override
+  State<GameScaffold> createState() => GameScaffoldState();
+}
+
+class GameScaffoldState extends State<GameScaffold> {
+  late final AppLifecycleListener _lifecycle;
+
+  /// 시트·대화상자가 열려 있는지.
+  bool _overlayOpen = false;
+
+  /// 틀이 시계를 멈췄고, 다시 돌려야 하는지.
+  bool _shouldResume = false;
+
+  /// 앱으로 돌아오면 멈춤 시트를 띄울지.
+  bool _pauseWhenBack = false;
+
+  bool _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onInactive: _onInactive,
+      onHide: _onHide,
+      onResume: _onResume,
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  // ---- 시계 ----
+
+  void _hold() {
+    if (!widget.clock.isRunning) return;
+    widget.clock.pause();
+    _shouldResume = true;
+    widget.onPausedChanged?.call(true);
+  }
+
+  void _release() {
+    final resume = _shouldResume;
+    _shouldResume = false;
+    if (!resume || widget.isOver || !mounted) return;
+    widget.clock.start();
+    widget.onPausedChanged?.call(false);
+  }
+
+  // ---- 앱 생명주기 ----
+
+  void _onInactive() {
+    if (widget.isOver) return;
+    if (widget.pauseOnInactive && !_overlayOpen && widget.clock.isRunning) {
+      _hold();
+      _pauseWhenBack = true;
+    }
+    unawaited(widget.onSave());
+  }
+
+  void _onHide() {
+    if (widget.isOver) return;
+    if (widget.clock.isRunning) {
+      _hold();
+      if (!_overlayOpen) _pauseWhenBack = true;
+    }
+    unawaited(widget.onSave());
+  }
+
+  void _onResume() {
+    if (!_pauseWhenBack) return;
+    _pauseWhenBack = false;
+    if (widget.isOver || _overlayOpen || !mounted) return;
+    unawaited(openPause());
+  }
+
+  // ---- 버튼 ----
+
+  /// ?: 규칙 시트(03).
+  Future<void> openRules() async {
+    if (_overlayOpen) return;
+    _hold();
+    _overlayOpen = true;
+    await showRulesSheet(context, widget.game);
+    _overlayOpen = false;
+    _release();
+  }
+
+  /// ‖: 멈춤 시트(04).
+  Future<void> openPause() async {
+    if (_overlayOpen || widget.isOver) return;
+    _hold();
+    _overlayOpen = true;
+    final action = await showPauseSheet(context);
+    _overlayOpen = false;
+    if (!mounted) return;
+    switch (action) {
+      case PauseAction.resume:
+        _release();
+      case PauseAction.newGame:
+        await _newGame();
+      case PauseAction.backToList:
+        await leave();
+    }
+  }
+
+  Future<void> _newGame() async {
+    if (widget.game.hasDifficulty) {
+      _overlayOpen = true;
+      final d = await showDifficultySheet(
+        context,
+        game: widget.game,
+        initial: widget.difficulty,
+      );
+      _overlayOpen = false;
+      if (!mounted) return;
+      if (d == null) {
+        _release();
+        return;
+      }
+      _shouldResume = false;
+      widget.onNewGame(d);
+    } else {
+      _shouldResume = false;
+      widget.onNewGame(null);
+    }
+  }
+
+  /// 뒤로·목록으로: 끝나지 않은 판이면 저장하고 나간다.
+  Future<void> leave() async {
+    if (_leaving) return;
+    _leaving = true;
+    if (!widget.isOver) {
+      widget.clock.pause();
+      await widget.onSave();
+    }
+    if (!mounted) return;
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) unawaited(leave());
+      },
+      child: Scaffold(
+        backgroundColor: GameColors.background,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _TopBar(
+                title: widget.game.name(l),
+                onBack: () => unawaited(leave()),
+                onRules: () => unawaited(openRules()),
+                onPause: widget.isOver ? null : () => unawaited(openPause()),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 15),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.infoLeft,
+                        style: GameText.info,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    ListenableBuilder(
+                      listenable: widget.clock,
+                      builder: (context, _) => Text(
+                        formatClock(widget.clock.elapsedMs),
+                        style: GameText.info,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              widget.board,
+              if (widget.tools != null) widget.tools!,
+              if (widget.hint != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+                  child: Text(
+                    widget.hint!,
+                    style: GameText.hint,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              SizedBox(height: MediaQuery.viewPaddingOf(context).bottom),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 위 막대(높이 48). 아이콘 버튼은 터치 영역 44×48.
+class _TopBar extends StatelessWidget {
+  const _TopBar({
+    required this.title,
+    required this.onBack,
+    required this.onRules,
+    required this.onPause,
+  });
+
+  final String title;
+  final VoidCallback onBack;
+  final VoidCallback onRules;
+  final VoidCallback? onPause;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    return SizedBox(
+      height: 48,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 96),
+              child: Center(
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    title,
+                    style: GameText.barTitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            left: 4,
+            top: 0,
+            bottom: 0,
+            child: BarIconButton(
+              icon: Icons.arrow_back_ios_new,
+              iconSize: 20,
+              tooltip: l.back,
+              onPressed: onBack,
+            ),
+          ),
+          Positioned(
+            right: 4,
+            top: 0,
+            bottom: 0,
+            child: Row(
+              children: [
+                BarIconButton(
+                  icon: Icons.help_outline,
+                  tooltip: l.rules,
+                  onPressed: onRules,
+                ),
+                BarIconButton(
+                  icon: Icons.pause,
+                  tooltip: l.pause,
+                  onPressed: onPause,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 위 막대의 아이콘 버튼(44×48, 라벨 있음).
+class BarIconButton extends StatelessWidget {
+  const BarIconButton({
+    super.key,
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+    this.iconSize = 24,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 44,
+    height: 48,
+    child: IconButton(
+      onPressed: onPressed,
+      tooltip: tooltip,
+      padding: EdgeInsets.zero,
+      iconSize: iconSize,
+      color: GameColors.ink,
+      icon: Icon(icon),
+    ),
+  );
+}
