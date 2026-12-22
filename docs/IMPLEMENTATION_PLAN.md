@@ -101,12 +101,13 @@ lib/
 - Android: release 매니페스트에 INTERNET 권한 없음 확인(CI에서 병합된 release 매니페스트를 검사). `android:allowBackup` 은 기본 유지(기기 백업으로 기록 보존).
 
 ### M1 스도쿠 (PR 2)
-- 생성기: 무작위 완성판(백트래킹, 숫자 순서 섞기) → 칸을 대칭적으로 지우며 해가 하나인지 검사(해 개수 2에서 중단하는 풀이기). 난이도별 남길 칸 수: 쉬움 40~45, 보통 32~35, 어려움 26~29. 생성은 `compute`/isolate로 화면 멈춤 없이(목표 < 300ms, 최대 2초에서 타임아웃 시 현재 최선 사용).
-- 엔진: `givens`, `values`, `notes`(칸마다 1~9 비트마스크), `selected`, 실행 취소 스택(값·메모 변경 모두, 최대 500), `isComplete`, 충돌 검사(같은 줄·열·상자에 같은 숫자 → 빨강). '틀린 칸 표시'는 해답과 다르면 빨강(기획서: 켜기/끄기는 v1에선 항상 켬 (제안)).
-- 숫자를 넣으면 같은 줄·열·상자의 그 숫자 메모 자동 제거. 9개 다 쓴 숫자는 숫자판에서 흐리게.
-- UI: Figma 10 그대로. 선택 칸 `#E6E6E6`, 같은 줄·열·상자 `#F5F5F5`, 같은 숫자도 `#E6E6E6`. 지우기, 메모 토글(켜지면 회색 바탕), 되돌리기.
+상세 결정은 아래 'M1 계획 확인 결과'를 따른다(이 절과 다르면 그 절이 우선).
+- 생성기: 무작위 완성판(백트래킹, 숫자 순서 섞기) → 칸을 180° 회전 대칭 쌍으로 지우며 해가 하나인지 검사(해 개수 2에서 중단하는 비트마스크 풀이기). 난이도별 남길 칸 수: 쉬움 40~45, 보통 32~35, 어려움 26~29. 생성은 **메인 isolate에서 동기로**, 시간 예산 250ms(`Stopwatch`)를 넘으면 지금까지 가장 좋은(칸이 가장 적은) 유일해 퍼즐을 쓴다. 미리 재 본 값: 900판 평균 < 1ms, 최대 약 3ms(데스크톱) → `compute`/isolate 불필요(위젯 테스트에서 isolate는 가짜 시간 때문에 끝나지 않는 위험도 없앰).
+- 엔진: `givens`, `values`, `notes`(칸마다 1~9 비트마스크), `selected`, 실행 취소 스택(값·메모 변경 모두, 최대 200 — 저장 크기 제한 때문), `isSolved`. 빨강은 **해답과 다른 내 숫자만**(충돌 칸을 따로 빨갛게 하지 않음 — 맞는 숫자가 빨개지는 혼란 방지, Figma 10의 빨간 3도 충돌 없는 틀린 칸). '틀린 칸 표시'는 v1에선 항상 켬 (제안).
+- 숫자를 넣으면 같은 줄·열·상자의 그 숫자 메모 자동 제거. 맞게 9개 다 놓은 숫자는 숫자판에서 흐리게(`#D9D9D9`) + 누를 수 없음.
+- UI: Figma 10 그대로. 선택 칸 `#E6E6E6`(divider), 같은 줄·열·상자 `#F5F5F5`(surface). 같은 숫자 바탕 강조는 **하지 않는다**(Figma 10에 없음). 지우기, 메모 토글(켜지면 `#F5F5F5` 바탕 + 먹색 글자), 되돌리기.
 - 완료: 결과 대화상자, 기록(난이도별 가장 빠른 시간, 푼 판 수), 저장 삭제.
-- 테스트: 생성기 유일해(여러 seed), 난이도 칸 수, 풀이기, 엔진 동작, 직렬화 왕복, 손상 저장 무시, 위젯 테스트(숫자 넣기·메모·되돌리기·완료).
+- 테스트: 'M1 계획 확인 결과 > 테스트 목록'.
 
 ### M2 블록 내리기 (PR 3)
 - 독자 규칙·디자인: 판 9열 × 16행. 조각 세트(독자): 3칸 2종(I3, L3), 4칸 4종(O, T, S, L), 5칸 3종(플러스 +, U, 긴 L5) — 총 9종, 모두 먹색 한 가지. '7가지 4칸 조각 + 10×20 판 + 조각별 색' 조합을 쓰지 않는다.
@@ -443,3 +444,172 @@ DAY의 CI를 바탕으로:
 - M2 블록 내리기: `pauseOnInactive: true`, `onPausedChanged`로 Ticker 멈춤. 16 화면은 `finishGame(title: 게임 끝, headline: 점수)`.
 - M4 솔리테어 무늬는 CustomPainter(A-6). 오목 기록은 버킷 `all`.
 - M5: iOS 앱 PrivacyInfo.xcprivacy(추적 없음·수집 없음; UserDefaults 이유 코드는 `shared_preferences_foundation`이 자체 포함), iOS 클릭 소리 점검, iPad 방향 결정.
+
+## M1 계획 확인 결과 (계획 확인 스레드)
+
+2026-12-22. M1 글을 main의 M0 코드(`core/`, `games/registry.dart`, `widgets/game_scaffold.dart`·`result_dialog.dart`·`tool_button.dart`, `test/support/`), `docs/qa/m0-audit.md`의 NOTE, Figma 10(3:2)·03·04·05·06·01과 대조했다.
+아래 결정이 M1 개발의 기준이다. 본문 M1과 다르면 이 절을 따른다(본문의 모순은 이미 고쳤다).
+
+### A. 찾은 문제와 위험 (먼저 읽기)
+
+1. **`compute`/isolate 생성은 하지 않는다.** 시제품(같은 알고리즘, Dart AOT·JIT, seed 0~299 × 3난이도)으로 재 보니 평균 0.1~0.6ms, 최대 약 3ms. 느린 폰(10배)도 30ms 안. 반면 `testWidgets`의 가짜 시간 안에서 isolate 결과는 `tester.runAsync` 없이는 오지 않아 테스트가 멈춘다. → 동기 생성 + 시간 예산(B-2). 웹은 대상이 아니다.
+2. **Figma 10은 같은 숫자 바탕 강조가 없다.** 선택 칸(5행 5열, 9)과 같은 9가 (1,9)·(6,2)·(9,1)에 있지만 바탕은 그대로다 → 본문의 "같은 숫자도 `#E6E6E6`" 삭제.
+3. **충돌 빨강 vs 틀림 빨강이 겹친다.** 틀린 칸 표시를 항상 켜면 충돌 표시는 맞는 숫자까지 빨갛게 만든다(내가 맞게 넣은 숫자와 틀린 숫자가 충돌하면 둘 다 빨강) → 빨강은 "해답과 다른 내 숫자"만. 처음 숫자(given)는 절대 빨갛지 않다.
+4. **`ToolButton`이 Figma와 다르다.** Figma 10 '메모 켜기' 켜짐 바탕은 `#F5F5F5`(surface, 화면 픽셀 확인)이고 글자는 먹색. M0 코드는 `surface2`(#F0F0F0) + 글자 sub. 또 꺼짐일 때 `toggled`가 null이라 화면 읽기가 토글인지 모른다(M0 감사 NOTE M0-1066). → B-6에서 고친다.
+5. **M0 테스트가 깨진다.** `test/home_test.dart`의 `gameRegistry.every((g) => !g.enabled)`는 스도쿠를 켜면 실패 → "스도쿠만 enabled"로 바꾼다. 빈 목록 안내 테스트는 `GameApp(games: const [])`로 바꾼다(기본 레지스트리에 기대지 않기).
+6. **저장 크기.** `PrefsStorage`는 256KB 넘는 값을 버린다(M0 NOTE). 실행 취소 500개 × 한 수에 최대 21칸 변경이면 최악 약 100KB+. → 최대 200개, 압축된 정수 목록(B-3). 최악 상태 JSON < 64KB를 테스트로 고정.
+7. **작은 화면·글자 1.3배.** 393×852에서 판 360 + 도구 62 + 숫자판 56 + 안내를 쌓으면 남지만, 375×667이나 320×568에서는 넘친다 → 판은 남은 높이에 맞춰 줄어든다(B-5).
+8. **숫자판 터치 폭.** 9개가 한 줄이라 버튼 폭은 판 칸 폭(393에서 40)으로 48보다 작다. 높이 56으로 보완하고 M5 접근성 점검에 예외로 적는다(Figma 그대로가 우선).
+9. 메모 버튼 글자: Figma는 켜짐 상태에 "메모 켜기"를 보인다. 켜진 상태에서 "켜기"는 행동처럼 읽혀 헷갈린다 → 꺼짐 "메모 켜기" / 켜짐 "메모 켜짐"(en "Notes" / "Notes on"). 의도적인 작은 차이로 기록.
+
+### B. 결정 사항
+
+#### B-1. 파일
+
+```
+lib/src/games/sudoku/
+  sudoku_generator.dart  # countSolutions, generateSudoku (순수 Dart, flutter import 없음)
+  sudoku_engine.dart     # SudokuPuzzle, SudokuEngine, toJson/fromJson (순수 Dart)
+  sudoku_page.dart       # SudokuPage(StatefulWidget): GameScaffold + 판 + 도구 + 숫자판, 저장·완료
+  sudoku_board.dart      # SudokuBoard(81칸 + 선 그리기), NumberPad
+```
+`registry.dart`: 스도쿠 `enabled: true`, `buildPage: (launch) => SudokuPage(launch: launch)`. 다른 게임은 그대로 `false`.
+엔진 두 파일은 `dart:math`·`core/difficulty.dart`만 import(테스트 `source_rules_test`에 "sudoku_engine/generator에 flutter import 없음" 추가).
+
+#### B-2. 생성기
+
+```dart
+/// 칸 번호 i = row*9 + col (0~80). 값 0 = 빈칸.
+int countSolutions(List<int> grid, {int limit = 2}); // 잘못된 판(같은 줄 중복 등)이면 0
+typedef SudokuGenerator = SudokuPuzzle Function(Difficulty d, Random random);
+SudokuPuzzle generateSudoku(Difficulty d, Random random,
+    {Duration budget = const Duration(milliseconds: 250), Stopwatch Function()? stopwatch});
+({int min, int max}) givensRange(Difficulty d); // easy 40~45, normal 32~35, hard 26~29
+```
+- 풀이기: 줄·열·상자 비트마스크(비트 1~9) + 남은 칸 중 후보가 가장 적은 칸 먼저(MRV), `limit`개 찾으면 즉시 멈춤. 재귀 깊이 ≤ 81.
+- 완성판: 칸 0부터 숫자 순서를 `random`으로 섞어 백트래킹.
+- 지우기: 목표 칸 수 `target = min + random.nextInt(max-min+1)`. 칸 0~40을 섞은 순서로, 칸 i와 80-i 쌍(40번은 혼자)을 지운다. 지운 뒤 칸 수가 `min`보다 작아지거나 `countSolutions(…, limit: 2) != 1`이면 되돌린다. 칸 수 ≤ `target`이면 멈춘다.
+- 한 완성판으로 범위(`≤ max`)에 못 들면 새 완성판으로 다시. 예산을 넘으면 지금까지 가장 칸이 적은 퍼즐을 돌려준다(항상 유일해 — 지우는 내내 유일해를 지키므로). 결과는 항상 `min ≤ 칸 수`이고, 예산 안이면 `≤ max`.
+- 페이지는 `seed = Random().nextInt(1 << 32)`로 `Random(seed)`를 만든다. seed는 저장하지 않는다(퍼즐 자체를 저장).
+- 난이도는 남은 칸 수로만 정한다 (제안). 풀이 기법 등급은 v1 범위 밖.
+
+#### B-3. 엔진과 저장 형식
+
+```dart
+class SudokuPuzzle { final List<int> givens; final List<int> solution; } // 각 81, 불변
+class SudokuEngine {
+  SudokuEngine(SudokuPuzzle p);            // selected = 첫 빈칸
+  static SudokuEngine? fromJson(Object? json); // 틀리면 null
+  Map<String, Object?> toJson();
+  int valueAt(int i); int notesAt(int i);   // notes: 비트 (d-1), 0~511
+  bool isGiven(int i); bool isWrong(int i); // isWrong = 내 숫자 && 값 != 해답
+  int get selected; bool get notesMode; bool get canUndo; bool get canErase; bool get isSolved;
+  int get emptyCount;                       // 값이 0인 칸 수 = 이어 하기 "N칸 남음"
+  bool isDigitDone(int d);                  // 해답과 같은 d가 9개
+  void select(int i);                       // 0~80 밖이면 무시
+  void toggleNotesMode();
+  bool input(int d);                        // 1~9. 바뀐 게 있으면 true
+  bool erase(); bool undo();
+}
+```
+동작(단위 테스트로 고정):
+- `input(d)`, 메모 끔: 처음 숫자 칸·`isDigitDone(d)`면 무시. 같은 숫자가 이미 있으면 지움(토글). 아니면 값 = d, 그 칸 메모 0, 같은 줄·열·상자 20칸의 메모에서 d 제거. 모두 **한 번의 되돌리기 단위**.
+- `input(d)`, 메모 켬: 값이 있는 칸·처음 숫자 칸이면 무시. 아니면 비트 d 토글(한 단위).
+- `erase()`: 내 숫자가 있으면 값 0, 없고 메모가 있으면 메모 0, 그 밖(처음 숫자·빈칸)은 무시(`canErase=false`).
+- `undo()`: 마지막 단위의 칸들을 옛 값·메모로 되돌리고 그 칸을 선택. `selected`·`notesMode` 변경은 되돌리기 단위가 아니다. 스택 최대 200(넘으면 가장 오래된 것 버림).
+- 다 맞으면 `isSolved=true`, 이후 `input/erase/undo` 무시.
+
+`state`(SavedGame.state) JSON:
+```json
+{"givens":"530070000600195000…(81자, 0=빈칸)","solution":"534678912…(81자)",
+ "values":"534070000…(81자, 처음 숫자 포함 지금 판)","notes":[0,0,6,…(81개, 0~511)],
+ "selected":40,"notesMode":false,"undo":[[12,0,0,13,0,64],[…]]}
+```
+- `undo` 한 단위 = `[칸, 옛 값, 옛 메모]` 세 개씩 반복(최대 21칸). 오래된 것이 앞.
+- `fromJson` 검사(하나라도 틀리면 null → 페이지가 `saves.delete` 후 같은 난이도 새 게임): 문자열 길이 81·숫자만; `solution`이 올바른 완성판(모든 줄·열·상자 1~9); `givens`의 0 아닌 칸 = `solution`; `values`의 처음 숫자 칸 = givens, 나머지 0~9; `notes` 81개 정수 0~511(값 있는 칸 메모는 0으로 바로잡음); `selected` 0~80(아니면 첫 빈칸); `notesMode` bool(아니면 false); `undo`가 틀리면 **undo만 비움**(판은 살림). 이미 다 맞은 판이면 null(끝난 판이 살아나지 않게). 유일해 검사는 하지 않는다(시간 낭비, 해답이 저장돼 있음).
+- `SavedGame.progress = SaveProgress(ProgressKind.cellsLeft, emptyCount)` → 홈 카드 "12:34 · 47칸 남음"(이미 M0 홈이 `formatClock · progressLabel`로 만든다. 새 코드 없음).
+- 최악 크기(200단위 × 21칸) JSON < 64KB 테스트.
+
+#### B-4. 페이지 흐름 (`SudokuPage`)
+
+```dart
+class SudokuPage extends StatefulWidget {
+  const SudokuPage({super.key, required this.launch, this.generate = generateSudoku, this.random});
+  final GameLaunch launch; final SudokuGenerator generate; final Random? random; // 테스트 주입
+}
+```
+- `NewGame(d)`: `d ?? Difficulty.normal`로 생성 → `GameClock()..start()` → 바로 한 번 저장.
+- `ResumeGame(save)`: `SudokuEngine.fromJson(save.state)`; null이면 `saves.delete` 후 `save.difficulty`로 새 게임. 시계 `GameClock(initialMs: save.elapsedMs)..start()`.
+- 저장(`onSave` 및 값을 바꾼 매 입력 뒤 `unawaited`): `SavedGame(game: sudoku, difficulty, elapsedMs: clock.elapsedMs, progress, state: engine.toJson())`. 칸 선택·메모 모드 바꾸기만으로는 저장하지 않는다(나갈 때·숨길 때 저장됨).
+- `GameScaffold(infoLeft: difficultyLabel(l, d), difficulty: d, hint: l.sudokuHint, isOver, onSave, onNewGame)`. `onNewGame(d)`: 옛 시계 dispose, 새 엔진·시계, `isOver=false`, 바로 저장(옛 판 덮어씀 — 버린 판은 기록 안 함).
+- 완료: `isSolved`가 되면 `setState(isOver=true)` → `feedback.success()` → `finishGame(context, clock: clock, result: GameResult(game: sudoku, difficulty: d, outcome: won, elapsedMs: clock.elapsedMs), title: l.resultSolved, headline: formatClock(clock.elapsedMs))`. 순서상 `clock.stop()`이 먼저 되도록 `elapsedMs`는 `clock.pause()` 뒤 값을 쓴다. `home`이면 pop, `newGame`이면 그 난이도로 새 판(FakeGamePage `_win`과 같은 꼴).
+- 피드백: 값 넣기 `place()`, 틀린 값 `error()`, 칸 선택·메모 `tap()`.
+- 생명주기·멈춤·규칙 시트는 `GameScaffold`가 한다(새 코드 없음). 시계를 페이지가 직접 멈추는 곳은 완료뿐(M0 NOTE M0-0804와 충돌 없음).
+- 하드웨어 키보드(리눅스·태블릿): 판에 `Focus(autofocus)` + `onKeyEvent`: 1~9(숫자패드 포함) 입력, Backspace/Delete 지우기, 화살표 칸 이동(가장자리에서 멈춤). 메모 키는 없음.
+
+#### B-5. 화면 크기·색 (Figma 10 메타데이터·픽셀에서 잼, 393 폭 기준)
+
+| 부분 | 값 |
+|---|---|
+| 판 | x 16.5, y 140, 360×360, 칸 40. 바깥 테두리 1.5 먹색, 모서리 2. 3칸마다 굵은 선 1.5 먹색, 나머지 0.5 `border`(#D9D9D9) |
+| 칸 바탕 | 선택 `divider` #E6E6E6, 같은 줄·열·상자 `surface` #F5F5F5, 그 밖 흰색 |
+| 칸 숫자 | Inter Regular, 크기 = 칸×22/40(=22), 가운데. 처음 숫자 `ink`, 내 숫자 `blue`, 틀린 내 숫자 `red` |
+| 메모 | 칸을 3×3로 나눠 숫자 d를 (d-1)/3 행, (d-1)%3 열 자리에(1 왼쪽 위, 5 가운데, 9 오른쪽 아래). 크기 = 칸×9/40, 색 `sub` |
+| 도구 줄 | 판 아래 22, 되돌리기·지우기·메모 세 개 가운데 정렬, 버튼 56×62, 사이 42. 아이콘 24 `Icons.undo`·`Icons.backspace_outlined`·`Icons.edit_outlined`, 글자 11 |
+| 숫자판 | 도구 아래 29, 높이 56, 9칸 = 판 칸 폭, 숫자 Inter Regular 28 `ink`, 다 쓴 숫자 `border` #D9D9D9 |
+| 안내 | `GameScaffold.hint`(13 sub, 위 24), `maxLines: 2` |
+
+- 배치: `board`에 `Flexible(child: LayoutBuilder(...))`를 넘긴다. 판 한 변 = `min(폭 - 32, 남은 높이)`, 위 정렬. 남는 높이는 안내 아래로 간다(Figma처럼). 칸 크기 = 한 변/9(픽셀 반올림은 선 그리기에서).
+- 판 숫자·메모·숫자판 숫자는 칸 크기에 묶여 있으므로 `TextScaler.noScaling`(글자 크기 설정과 무관, 칸 크기로 커짐). 도구 글자·안내·위 막대는 시스템 글자 크기를 따른다.
+- 그리기: 81칸은 각자 위젯(Semantics·탭), 선은 판 위 `CustomPaint(foregroundPainter)` 하나, 판 전체 `RepaintBoundary`. 색은 `GameColors` 이름만.
+
+#### B-6. `ToolButton` 고침 (M0 위젯)
+
+- 켜짐 바탕 `surface`(#F5F5F5), 켜짐 글자 `ink`, 꺼짐 글자 `sub`, 못 누름 글자 `border`(지금 그대로).
+- `final bool? toggled;` 매개변수 추가 → 주면 `Semantics(toggled: toggled)`로 꺼짐도 알림(M0-1066). 메모 버튼만 `toggled: notesMode`.
+- `test/a11y_test.dart`의 기존 ToolButton 사용은 그대로 통과해야 한다.
+
+#### B-7. 접근성
+
+- 칸마다 `Semantics(button: true, selected: 선택, label: …, onTap: 선택)`. 라벨 = `sudokuCellLabel(row, col, 내용)`: 내용은 처음 숫자 "5, 처음 숫자" / 내 숫자 "5" / 틀림 "5, 틀림" / 빈칸 "빈칸" / 메모 "빈칸, 메모 1 4". 행·열은 1부터.
+- 판 전체는 `Semantics(container: true, label: l.sudokuBoard)`; 81칸은 행 순서로 읽힌다(Row/Column 구조 그대로).
+- 숫자판 버튼: `Semantics(button: true, enabled: !done, label: notesMode ? sudokuNoteDigit(d) : sudokuEnterDigit(d))`. 숫자 글자 자체는 `ExcludeSemantics`.
+- 색만으로 알리지 않음: 틀림은 라벨에, 처음 숫자/내 숫자는 라벨에, 다 쓴 숫자는 `enabled: false`로.
+- 끝난 판(`isOver`)에서는 칸·숫자판 탭 무시.
+
+#### B-8. l10n (새 키, en/ko 모두)
+
+| 키 | ko | en |
+|---|---|---|
+| `sudokuHint` | 칸을 누르고 숫자를 골라요 | Tap a cell, then pick a number |
+| `toolUndo` | 되돌리기 | Undo |
+| `toolErase` | 지우기 | Erase |
+| `toolNotesOff` | 메모 켜기 | Notes |
+| `toolNotesOn` | 메모 켜짐 | Notes on |
+| `sudokuBoard` | 스도쿠 판 | Sudoku board |
+| `sudokuCellLabel(row,col,content)` | {row}행 {col}열, {content} | Row {row}, column {col}, {content} |
+| `sudokuCellGiven(digit)` | {digit}, 처음 숫자 | {digit}, given |
+| `sudokuCellWrong(digit)` | {digit}, 틀림 | {digit}, wrong |
+| `sudokuCellEmpty` | 빈칸 | empty |
+| `sudokuCellNotes(notes)` | 빈칸, 메모 {notes} | empty, notes {notes} |
+| `sudokuEnterDigit(digit)` | {digit} 넣기 | Enter {digit} |
+| `sudokuNoteDigit(digit)` | 메모 {digit} | Note {digit} |
+
+`row, col, digit`는 int, `content, notes`는 String. 결과 제목은 기존 `resultSolved`("다 풀었어요"), 진행은 기존 `progressCellsLeft`. `toolUndo/Erase/Notes*`는 공통 이름(뒤 단계 재사용).
+
+### C. 테스트 목록 (M1 완료 기준)
+
+- `test/sudoku_generator_test.dart`: `countSolutions` — 빈 판 limit 2 → 2, 완성판 → 1, 중복 있는 판 → 0, 알려진 유일해 퍼즐 → 1, 해 2개 퍼즐 → 2; 느린 단순 풀이기와 무작위 200판 비교 일치. `generateSudoku` — 난이도마다 seed 0~29: 유일해, givens ⊂ solution, solution 올바름, 칸 수 범위 안, 180° 대칭(`givens[i]==0 ⇔ givens[80-i]==0`), 같은 seed 같은 결과; 예산 0(가짜 Stopwatch)이어도 유일해 퍼즐을 돌려줌; 난이도마다 30판 총 시간 < 3초(느린 CI 여유).
+- `test/sudoku_engine_test.dart`: 첫 선택 = 첫 빈칸; 처음 숫자 칸 입력·지우기 무시; 입력·같은 숫자 다시 = 지움; 메모 토글, 값 있는 칸 메모 무시; 값 넣으면 20칸 메모에서 제거 + 한 번 undo로 모두 복구; erase 우선순위(값 → 메모); undo가 선택을 되돌린 칸으로; 스택 200 상한; isWrong(내 틀린 값만, given 아님); isDigitDone; emptyCount; 마지막 칸 → isSolved, 이후 입력 무시.
+- 직렬화: 왕복 같음(undo 포함); 손상 사례 각각 null — 길이 80, 글자 섞임, 올바르지 않은 solution, givens ≠ solution, values가 given 칸 바꿈, notes 512·음수·개수 틀림, 다 맞은 판; undo만 깨지면 판은 살고 undo 빔; selected 범위 밖 → 첫 빈칸; 최악 크기 JSON < 64KB.
+- `test/sudoku_page_test.dart`(고정 퍼즐을 `generate`로 주입, `AppScope`는 `test/support/harness.dart`): 칸 탭 → 선택 시맨틱; 숫자판 → 파란 숫자; 틀린 숫자 → 빨강 + 라벨 "틀림"; 메모 켜기 → 작은 숫자 + `toggled`; 되돌리기; 지우기; 다 쓴 숫자 흐림·누를 수 없음; 마지막 칸 → 06 "다 풀었어요" + 기록 `bestMs`(보통 버킷) + 저장 삭제; 결과 '새 게임' → 05 → 새 판; 뒤로 → 저장(progress cellsLeft) → 홈 카드 "· N칸 남음"; `ResumeGame`으로 같은 판 복원(값·메모·선택·시간); 손상 저장 → 새 게임 + 옛 키 삭제; 키보드 숫자·Backspace·화살표.
+- 접근성·크기: 393×852 / 375×667 / 320×568 × 글자 1.0·1.3에서 넘침 없음; 칸 81개 라벨 존재; 아이콘 도구 버튼 라벨.
+- `home_test` 고침(A-5), `registry_test`에 "스도쿠 enabled + buildPage가 SudokuPage" 추가, `l10n_test`는 그대로(새 키 en/ko 같음), `source_rules_test`에 엔진 flutter import 금지 추가.
+- 통합 테스트(`integration_test/app_flow_test.dart`에 추가 또는 새 파일): 홈 → 스도쿠 → 05 시작 → 숫자 하나 → 뒤로 → 앱 다시 띄움 → 이어 하기 카드에 스도쿠 → 눌러서 같은 값 확인. (CI는 결제 문제로 못 돌므로 로컬에서 `xvfb-run` 가능하면 돌리고, 아니면 점검 기록에 적는다.)
+
+### D. 검정 스레드에 넘기는 메모
+
+- 생성기 시간 예산과 무한 루프 없음(백트래킹 완성판은 항상 성공, 지우기 루프는 41번 이하).
+- `fromJson`의 모든 `as`/인덱스 접근이 `try`/형 검사 안에 있는지, 256KB·64KB 크기.
+- 처음 숫자 덮어쓰기 불가, 끝난 판 저장 부활 없음(`isOver`), 결과 뒤 뒤로 버튼.
+- Figma 10과 화면 비교(get_screenshot 3:2), 상표 없음('스도쿠'는 일반 이름).

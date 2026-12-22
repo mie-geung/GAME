@@ -85,6 +85,7 @@ void main() {
     await pumpGameApp(
       tester,
       storage: MemoryStorage(),
+      games: const [],
       locale: const Locale('en'),
     );
     expect(find.text('Games'), findsOneWidget);

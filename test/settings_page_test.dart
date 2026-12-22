@@ -66,8 +66,8 @@ void main() {
     expect(find.text('최고 점수 —'), findsOneWidget);
   });
 
-  testWidgets('M0: 켜진 게임이 없으면 기록 자리에 안내', (tester) async {
-    await pumpGameApp(tester, storage: MemoryStorage());
+  testWidgets('켜진 게임이 없으면 기록 자리에 안내', (tester) async {
+    await pumpGameApp(tester, storage: MemoryStorage(), games: const []);
     await _openSettings(tester);
     expect(find.text('게임을 준비하고 있어요.'), findsOneWidget);
   });

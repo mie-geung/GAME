@@ -280,6 +280,8 @@ class GameScaffoldState extends State<GameScaffold> {
                     widget.hint!,
                     style: GameText.hint,
                     textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               SizedBox(height: MediaQuery.viewPaddingOf(context).bottom),

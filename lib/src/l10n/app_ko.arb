@@ -90,5 +90,18 @@
   "omokRule3": "컴퓨터가 다섯 개를 만들기 전에 막아요.",
   "omokHintEasy": "컴퓨터가 실수를 해요",
   "omokHintNormal": "한 수 앞을 봐요",
-  "omokHintHard": "두 수 앞을 봐요"
+  "omokHintHard": "두 수 앞을 봐요",
+  "sudokuHint": "칸을 누르고 숫자를 골라요",
+  "toolUndo": "되돌리기",
+  "toolErase": "지우기",
+  "toolNotesOff": "메모 켜기",
+  "toolNotesOn": "메모 켜짐",
+  "sudokuBoard": "스도쿠 판",
+  "sudokuCellLabel": "{row}행 {col}열, {content}",
+  "sudokuCellGiven": "{digit}, 처음 숫자",
+  "sudokuCellWrong": "{digit}, 틀림",
+  "sudokuCellEmpty": "빈칸",
+  "sudokuCellNotes": "빈칸, 메모 {notes}",
+  "sudokuEnterDigit": "{digit} 넣기",
+  "sudokuNoteDigit": "메모 {digit}"
 }

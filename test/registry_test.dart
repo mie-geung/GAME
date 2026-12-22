@@ -4,6 +4,7 @@ import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/records.dart';
 import 'package:game/src/core/save_store.dart';
 import 'package:game/src/games/registry.dart';
+import 'package:game/src/games/sudoku/sudoku_page.dart';
 import 'package:game/src/l10n/app_localizations.dart';
 import 'package:game/src/widgets/game_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -139,6 +140,17 @@ void main() {
     for (final id in GameId.values) {
       expect(iconOf(id).name, id.name);
       expect(_g(id).icon(const Color(0xFF000000)), isA<LineIconPainter>());
+    }
+  });
+
+  test('M1: 스도쿠는 켜져 있고 buildPage가 SudokuPage', () {
+    final sudoku = _g(GameId.sudoku);
+    expect(sudoku.enabled, isTrue);
+    final page = sudoku.buildPage(const NewGame(Difficulty.hard));
+    expect(page, isA<SudokuPage>());
+    expect((page as SudokuPage).launch, isA<NewGame>());
+    for (final id in GameId.values.where((g) => g != GameId.sudoku)) {
+      expect(_g(id).enabled, isFalse, reason: id.name);
     }
   });
 }

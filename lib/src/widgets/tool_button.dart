@@ -2,7 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/game_colors.dart';
 
-/// 게임 화면 아래 도구 버튼(아이콘 + 작은 글자). 켜진 상태면 회색 바탕.
+/// 게임 화면 아래 도구 버튼(아이콘 + 작은 글자).
+/// 켜진 상태면 옅은 바탕(surface) + 먹색 글자(Figma 10 '메모 켜기').
 class ToolButton extends StatelessWidget {
   const ToolButton({
     super.key,
@@ -10,6 +11,7 @@ class ToolButton extends StatelessWidget {
     required this.label,
     required this.onPressed,
     this.active = false,
+    this.toggled,
   });
 
   final Widget icon;
@@ -19,15 +21,18 @@ class ToolButton extends StatelessWidget {
   /// 켜짐(예: 메모 켜기).
   final bool active;
 
+  /// 켜고 끄는 도구면 지금 상태. 주면 꺼짐(false)도 화면 읽기에 알린다.
+  final bool? toggled;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
       // 눌 수 없는 도구는 화면 읽기에 '사용할 수 없음'으로 알린다.
       enabled: onPressed != null,
-      toggled: active ? true : null,
+      toggled: toggled ?? (active ? true : null),
       child: Material(
-        color: active ? GameColors.surface2 : GameColors.transparent,
+        color: active ? GameColors.surface : GameColors.transparent,
         borderRadius: BorderRadius.circular(12),
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
@@ -48,7 +53,7 @@ class ToolButton extends StatelessWidget {
                       height: 14 / 11,
                       color: onPressed == null
                           ? GameColors.border
-                          : GameColors.sub,
+                          : (active ? GameColors.ink : GameColors.sub),
                     ),
                   ),
                 ],

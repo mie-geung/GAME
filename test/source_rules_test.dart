@@ -82,4 +82,23 @@ void main() {
       isEmpty,
     );
   });
+
+  test('스도쿠 엔진·생성기는 순수 Dart(flutter·화면 import 없음)', () {
+    for (final name in ['sudoku_engine.dart', 'sudoku_generator.dart']) {
+      final text = File('lib/src/games/sudoku/$name').readAsStringSync();
+      final imports = RegExp(
+        r'''^import\s+['"]([^'"]+)['"]''',
+        multiLine: true,
+      ).allMatches(text).map((m) => m.group(1)!).toList();
+      for (final i in imports) {
+        expect(
+          i == 'dart:math' ||
+              i == '../../core/difficulty.dart' ||
+              i == 'sudoku_engine.dart',
+          isTrue,
+          reason: '$name: $i',
+        );
+      }
+    }
+  });
 }

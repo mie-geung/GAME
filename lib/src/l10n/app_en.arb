@@ -224,5 +224,66 @@
   "omokRule3": "Block the computer before it makes five.",
   "omokHintEasy": "The computer makes mistakes",
   "omokHintNormal": "The computer looks one move ahead",
-  "omokHintHard": "The computer looks further ahead"
+  "omokHintHard": "The computer looks further ahead",
+  "sudokuHint": "Tap a cell, then pick a number",
+  "toolUndo": "Undo",
+  "toolErase": "Erase",
+  "toolNotesOff": "Notes",
+  "toolNotesOn": "Notes on",
+  "sudokuBoard": "Sudoku board",
+  "sudokuCellLabel": "Row {row}, column {col}, {content}",
+  "@sudokuCellLabel": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "col": {
+        "type": "int"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "sudokuCellGiven": "{digit}, given",
+  "@sudokuCellGiven": {
+    "placeholders": {
+      "digit": {
+        "type": "int"
+      }
+    }
+  },
+  "sudokuCellWrong": "{digit}, wrong",
+  "@sudokuCellWrong": {
+    "placeholders": {
+      "digit": {
+        "type": "int"
+      }
+    }
+  },
+  "sudokuCellEmpty": "empty",
+  "sudokuCellNotes": "empty, notes {notes}",
+  "@sudokuCellNotes": {
+    "placeholders": {
+      "notes": {
+        "type": "String"
+      }
+    }
+  },
+  "sudokuEnterDigit": "Enter {digit}",
+  "@sudokuEnterDigit": {
+    "placeholders": {
+      "digit": {
+        "type": "int"
+      }
+    }
+  },
+  "sudokuNoteDigit": "Note {digit}",
+  "@sudokuNoteDigit": {
+    "placeholders": {
+      "digit": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -311,4 +311,55 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get omokHintHard => '두 수 앞을 봐요';
+
+  @override
+  String get sudokuHint => '칸을 누르고 숫자를 골라요';
+
+  @override
+  String get toolUndo => '되돌리기';
+
+  @override
+  String get toolErase => '지우기';
+
+  @override
+  String get toolNotesOff => '메모 켜기';
+
+  @override
+  String get toolNotesOn => '메모 켜짐';
+
+  @override
+  String get sudokuBoard => '스도쿠 판';
+
+  @override
+  String sudokuCellLabel(int row, int col, String content) {
+    return '$row행 $col열, $content';
+  }
+
+  @override
+  String sudokuCellGiven(int digit) {
+    return '$digit, 처음 숫자';
+  }
+
+  @override
+  String sudokuCellWrong(int digit) {
+    return '$digit, 틀림';
+  }
+
+  @override
+  String get sudokuCellEmpty => '빈칸';
+
+  @override
+  String sudokuCellNotes(String notes) {
+    return '빈칸, 메모 $notes';
+  }
+
+  @override
+  String sudokuEnterDigit(int digit) {
+    return '$digit 넣기';
+  }
+
+  @override
+  String sudokuNoteDigit(int digit) {
+    return '메모 $digit';
+  }
 }
