@@ -434,4 +434,98 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playAgain => 'Play again';
+
+  @override
+  String minesLeftInfo(int count) {
+    return 'Mines left $count';
+  }
+
+  @override
+  String get minesModeOpen => 'Open';
+
+  @override
+  String get minesModeFlag => 'Flag';
+
+  @override
+  String get minesHint => 'Long-press to flag. Your first tap is always safe.';
+
+  @override
+  String get minesHintFlag => 'Tap to flag, long-press to open.';
+
+  @override
+  String get minesBoard => 'Mine board';
+
+  @override
+  String minesCellLabel(int row, int col, String content) {
+    return 'Row $row, column $col, $content';
+  }
+
+  @override
+  String get minesCellClosed => 'closed';
+
+  @override
+  String get minesCellFlagged => 'flagged';
+
+  @override
+  String get minesCellEmpty => 'empty';
+
+  @override
+  String minesCellNumber(int count) {
+    return '$count';
+  }
+
+  @override
+  String get minesCellMine => 'mine';
+
+  @override
+  String get minesCellExploded => 'exploded mine';
+
+  @override
+  String get minesCellWrongFlag => 'wrong flag';
+
+  @override
+  String get mergeScore => 'Score';
+
+  @override
+  String get mergeBest => 'Best';
+
+  @override
+  String get mergeHint => 'Swipe to merge equal numbers';
+
+  @override
+  String get mergeBoard => 'Number board';
+
+  @override
+  String get mergeEmpty => 'empty';
+
+  @override
+  String mergeRowValue(int row, String cells) {
+    return 'Row $row: $cells';
+  }
+
+  @override
+  String get mergeSlideLeft => 'Slide left';
+
+  @override
+  String get mergeSlideRight => 'Slide right';
+
+  @override
+  String get mergeSlideUp => 'Slide up';
+
+  @override
+  String get mergeSlideDown => 'Slide down';
+
+  @override
+  String get mergeTargetTitle => 'Target number reached';
+
+  @override
+  String get mergeTargetDetail => 'Keep going for a bigger number';
+
+  @override
+  String get mergeEndHere => 'End here';
+
+  @override
+  String mergeResultDetail(String best, String tile) {
+    return 'Best $best · Top tile $tile';
+  }
 }

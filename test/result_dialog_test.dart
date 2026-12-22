@@ -13,6 +13,8 @@ Future<List<ResultAction>> _pump(
   String subtitle = '스도쿠 · 보통',
   String? detail,
   String? newGameLabel,
+  String? homeLabel,
+  ResultAction backAction = ResultAction.home,
 }) async {
   usePhoneSize(tester);
   final results = <ResultAction>[];
@@ -36,6 +38,8 @@ Future<List<ResultAction>> _pump(
                     isNewBest: isNewBest,
                     detail: detail,
                     newGameLabel: newGameLabel,
+                    homeLabel: homeLabel,
+                    backAction: backAction,
                   ),
                 );
               },
@@ -128,5 +132,36 @@ void main() {
       tester.getTopLeft(find.text('detail line')).dy,
       lessThan(tester.getTopLeft(find.text('최고 기록')).dy),
     );
+  });
+
+  testWidgets('homeLabel: 아래 글자 버튼 글이 바뀌고 home을 돌려준다', (tester) async {
+    final results = await _pump(
+      tester,
+      isNewBest: false,
+      newGameLabel: '계속하기',
+      homeLabel: '여기서 끝내기',
+    );
+    expect(find.text('목록으로'), findsNothing);
+    await tester.tap(find.text('여기서 끝내기'));
+    await tester.pumpAndSettle();
+    expect(results, [ResultAction.home]);
+  });
+
+  testWidgets('backAction: 시스템 뒤로가 그 값을 돌려준다', (tester) async {
+    final results = await _pump(
+      tester,
+      isNewBest: false,
+      backAction: ResultAction.newGame,
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(results, [ResultAction.newGame]);
+  });
+
+  testWidgets('backAction 기본값: 시스템 뒤로 = home', (tester) async {
+    final results = await _pump(tester, isNewBest: false);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(results, [ResultAction.home]);
   });
 }

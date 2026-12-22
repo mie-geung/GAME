@@ -15,8 +15,11 @@ Future<FakeGames> _open(
   bool difficulty = false,
   MemoryStorage? storage,
   bool showInfo = true,
+  Widget? infoLeading,
 }) async {
-  final fakes = FakeGames()..showInfo = showInfo;
+  final fakes = FakeGames()
+    ..showInfo = showInfo
+    ..infoLeading = infoLeading;
   await pumpGameApp(
     tester,
     storage: storage ?? MemoryStorage(),
@@ -44,6 +47,21 @@ void main() {
     expect(find.byTooltip('규칙 보기'), findsOneWidget);
     expect(find.byTooltip('멈춤'), findsOneWidget);
     await unmount(tester);
+  });
+
+  testWidgets('infoLeading: 정보 줄 왼쪽 글 앞에 4 띄워 놓고, 화면 읽기에서는 뺀다', (tester) async {
+    final handle = tester.ensureSemantics();
+    const lead = Tooltip(
+      message: 'lead-tip',
+      child: SizedBox(key: ValueKey('lead'), width: 18, height: 18),
+    );
+    await _open(tester, infoLeading: lead);
+    expect(find.byKey(const ValueKey('lead')), findsOneWidget);
+    final leadRight = tester.getTopRight(find.byKey(const ValueKey('lead'))).dx;
+    final textLeft = tester.getTopLeft(find.text('score 0')).dx;
+    expect(textLeft - leadRight, 4);
+    expect(find.bySemanticsLabel('lead-tip'), findsNothing);
+    handle.dispose();
   });
 
   testWidgets('showInfo: false면 정보 줄(왼쪽 글·시간) 대신 빈칸 20', (tester) async {

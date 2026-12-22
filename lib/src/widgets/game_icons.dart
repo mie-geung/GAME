@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/widgets.dart';
 
 import '../core/game_id.dart';
@@ -24,6 +26,9 @@ enum LineIcon {
 
   /// 블록 떨어뜨리기(아래 꺾쇠 + 밑줄)
   drop,
+
+  /// 지뢰 찾기 정보 줄의 선 깃발(Figma 12)
+  flag,
 }
 
 /// 게임 → 아이콘.
@@ -74,6 +79,7 @@ class LineIconPainter extends CustomPainter {
         canvas.drawRRect(box(4.5, 13, 6.5, 6.5, 1.5), stroke);
         canvas.drawRRect(box(13, 13, 6.5, 6.5, 1.5), stroke);
       case LineIcon.mines:
+      case LineIcon.flag:
         // 깃발
         canvas.drawLine(const Offset(6.5, 4), const Offset(6.5, 20), stroke);
         final flag = Path()
@@ -173,4 +179,66 @@ class GameIcon extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// 지뢰 판의 깃발: 깃대(먹색 선) + 삼각 깃발(빨강 채움).
+class FlagPainter extends CustomPainter {
+  const FlagPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 22, size.height / 22);
+    final pole = Paint()
+      ..color = GameColors.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.75
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(const Offset(6, 3.5), const Offset(6, 18.5), pole);
+    final flag = Path()
+      ..moveTo(6.5, 3.5)
+      ..lineTo(17, 7.5)
+      ..lineTo(6.5, 11.5)
+      ..close();
+    canvas.drawPath(
+      flag,
+      Paint()
+        ..color = GameColors.red
+        ..style = PaintingStyle.fill,
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(FlagPainter oldDelegate) => false;
+}
+
+/// 지뢰: 채운 원 + 짧은 가시 8개.
+class MinePainter extends CustomPainter {
+  const MinePainter({this.color = GameColors.ink});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide * 0.21;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(c, r, paint);
+    final spike = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = max(1, size.shortestSide * 0.06)
+      ..strokeCap = StrokeCap.round;
+    for (var k = 0; k < 8; k++) {
+      final a = k * pi / 4;
+      final d = Offset(cos(a), sin(a));
+      canvas.drawLine(c + d * r * 0.9, c + d * r * 1.45, spike);
+    }
+  }
+
+  @override
+  bool shouldRepaint(MinePainter oldDelegate) => oldDelegate.color != color;
 }
