@@ -30,11 +30,10 @@ Future<FakeGames> _open(
     games: fakes.both,
   );
   if (difficulty) {
-    await tester.tap(find.text('스도쿠'));
-    await tester.pumpAndSettle();
+    await tapHomeStart(tester, GameId.sudoku);
     await tester.tap(find.text('시작하기'));
   } else {
-    await tester.tap(find.text('블록 내리기'));
+    await tapHomeStart(tester, GameId.blocks);
   }
   await tester.pumpAndSettle();
   return fakes;
@@ -223,7 +222,7 @@ void main() {
     expect(fakes.saveCalls, 1);
     expect(find.byType(FakeGamePage), findsNothing);
     expect(storage.values.containsKey('save.blocks'), isTrue);
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsOneWidget);
   });
 
   testWidgets('뒤로 버튼 → 저장하고 홈으로', (tester) async {
@@ -258,7 +257,7 @@ void main() {
     expect(find.byType(FakeGamePage), findsNothing);
     expect(fakes.saveCalls, 1);
     expect(storage.values.containsKey('save.blocks'), isFalse);
-    expect(find.text('이어 하기'), findsNothing);
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsNothing);
   });
 
   testWidgets('앱이 가려졌다 돌아오면 저장하고 04 시트를 띄운다', (tester) async {
@@ -374,7 +373,9 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(fakes.saveCalls, greaterThan(0));
     expect(find.byType(FakeGamePage), findsNothing);
-    expect(find.text('게임'), findsOneWidget);
+    // 홈(가로로 넘기는 페이지)으로 돌아왔다.
+    expect(find.byKey(const ValueKey('home-pager')), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-start-blocks')), findsOneWidget);
   });
 
   testWidgets('저장이 실패(예외)해도 앱 숨김·돌아오기는 오류 없이 멈춤 시트를 띄운다', (tester) async {

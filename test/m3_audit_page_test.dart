@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/merge/merge_engine.dart';
 import 'package:game/src/games/merge/merge_page.dart';
@@ -91,7 +92,7 @@ void main() {
       expect(find.byType(MergePage), findsNothing);
       expect(find.text('목표 숫자를 만들었어요'), findsNothing);
       expect(mp.savedState(storage)!['target'], isTrue);
-      await mn.resume(tester);
+      await tapHomeResume(tester, GameId.merge);
       await mp.waitCard(tester);
       expect(find.byType(MergePage), findsOneWidget);
       expect(find.text('목표 숫자를 만들었어요'), findsNothing);
@@ -181,7 +182,7 @@ void main() {
       expect(all['played'], 1);
       expect(all['bestScore'], 50);
       expect(storage.values.containsKey('save.merge'), isFalse);
-      expect(find.text('이어 하기'), findsNothing);
+      expect(find.byKey(const ValueKey('home-resume-merge')), findsNothing);
     });
 
     testWidgets('끝 직후 가려졌다 돌아와도 멈춤 시트 없이 결과 카드 하나, 기록 한 번', (tester) async {
@@ -242,7 +243,7 @@ void main() {
       expect(easy['wins'], 1);
       expect(easy['bestMs'], greaterThanOrEqualTo(61000));
       expect(storage.values.containsKey('save.mines'), isFalse);
-      expect(find.text('이어 하기'), findsNothing);
+      expect(find.byKey(const ValueKey('home-resume-mines')), findsNothing);
     });
 
     testWidgets('결과 카드 "목록으로" 뒤에도 기록은 두 번 들어가지 않는다', (tester) async {

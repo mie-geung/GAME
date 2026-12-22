@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/registry.dart';
 import 'package:game/src/theme/game_colors.dart';
@@ -20,18 +22,29 @@ void main() {
     String t(String k, String e) => ko ? k : e;
 
     group('글자 1.3배 (${locale.languageCode})', () {
-      testWidgets('홈(이어 하기 카드 포함)', (tester) async {
+      testWidgets('홈(이어서 줄 포함) 6페이지 각각', (tester) async {
         await pumpGameApp(
           tester,
           storage: MemoryStorage({
-            'save.sudoku': saveJson('sudoku', difficulty: 'normal'),
+            for (final id in GameId.values)
+              'save.${id.name}': saveJson(
+                id.name,
+                difficulty: id.hasDifficulty ? 'normal' : null,
+              ),
           }),
-          games: FakeGames().both,
           locale: locale,
           textScale: 1.3,
         );
-        expect(tester.takeException(), isNull);
-        expect(find.byTooltip(t('기록과 설정', 'Records & settings')), findsOne);
+        for (final id in GameId.values) {
+          await showHomeGame(tester, id);
+          expect(tester.takeException(), isNull, reason: id.name);
+          expect(
+            find.byKey(ValueKey('home-resume-${id.name}')),
+            findsOneWidget,
+          );
+          expect(find.byTooltip(t('기록과 설정', 'Records & settings')), findsOne);
+        }
+        await unmount(tester);
       });
 
       testWidgets('기록과 설정', (tester) async {
@@ -59,8 +72,7 @@ void main() {
           locale: locale,
           textScale: 1.3,
         );
-        await tester.tap(find.byKey(const ValueKey('game-sudoku')));
-        await tester.pumpAndSettle();
+        await tapHomeStart(tester, GameId.sudoku);
         expect(tester.takeException(), isNull); // 05
         await tester.tap(find.text(t('시작하기', 'Start')));
         await tester.pumpAndSettle();
@@ -94,51 +106,185 @@ void main() {
     });
   }
 
-  testWidgets('홈 목록 줄은 한 번에 읽힌다', (tester) async {
-    final handle = tester.ensureSemantics();
-    await pumpGameApp(
-      tester,
-      storage: MemoryStorage(),
-      games: FakeGames().both,
-    );
-    expect(
-      find.bySemanticsLabel(RegExp('^스도쿠\n숫자 1~9로 칸을 채워요')),
-      findsOneWidget,
-    );
-    handle.dispose();
-  });
+  group('홈 화면 읽기', () {
+    testWidgets('START 라벨: 저장 없으면 "스도쿠 시작", 글자 START만 읽히지 않는다', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpGameApp(
+        tester,
+        storage: MemoryStorage(),
+        games: FakeGames().both,
+      );
+      expect(find.bySemanticsLabel('스도쿠 시작'), findsOneWidget);
+      expect(find.bySemanticsLabel('START'), findsNothing);
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('스도쿠 시작'))
+          .getSemanticsData();
+      expect(data.flagsCollection.isButton, isTrue);
+      expect(data.hasAction(SemanticsAction.tap), isTrue);
+      // 이름은 제목(header)으로 읽힌다.
+      final name = tester
+          .getSemantics(find.bySemanticsLabel('스도쿠'))
+          .getSemanticsData();
+      expect(name.flagsCollection.isHeader, isTrue);
+      handle.dispose();
+    });
 
-  testWidgets('이어 하기 카드는 버튼 하나로 읽힌다', (tester) async {
-    final handle = tester.ensureSemantics();
-    await pumpGameApp(
-      tester,
-      storage: MemoryStorage({
-        'save.sudoku': saveJson('sudoku', difficulty: 'normal'),
-      }),
-      games: FakeGames().both,
-    );
-    expect(find.bySemanticsLabel('스도쿠 · 보통 이어 하기'), findsOneWidget);
-    handle.dispose();
-  });
+    testWidgets('저장이 있으면 START 라벨은 "스도쿠 · 보통 이어 하기"', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpGameApp(
+        tester,
+        storage: MemoryStorage({
+          'save.sudoku': saveJson('sudoku', difficulty: 'normal'),
+        }),
+        games: FakeGames().both,
+      );
+      expect(find.bySemanticsLabel('스도쿠 · 보통 이어 하기'), findsOneWidget);
+      expect(find.bySemanticsLabel('스도쿠 시작'), findsNothing);
+      // 이어서 줄은 따로 글자로 읽힌다.
+      expect(
+        find.bySemanticsLabel(RegExp('^이어서 해요 · 보통 · 12:34')),
+        findsOneWidget,
+      );
+      handle.dispose();
+    });
 
-  testWidgets('이어 하기 카드는 화면 읽기의 누르기 동작으로 열린다', (tester) async {
-    final handle = tester.ensureSemantics();
-    final fakes = FakeGames();
-    await pumpGameApp(
-      tester,
-      storage: MemoryStorage({
-        'save.sudoku': saveJson('sudoku', difficulty: 'normal'),
-      }),
-      games: fakes.both,
-    );
-    final node = tester.getSemantics(find.bySemanticsLabel('스도쿠 · 보통 이어 하기'));
-    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
-    tester.semantics.tap(find.semantics.byLabel('스도쿠 · 보통 이어 하기'));
-    await tester.pumpAndSettle();
-    expect(fakes.launches.single, isA<ResumeGame>());
-    expect(find.byType(FakeGamePage), findsOneWidget);
-    handle.dispose();
-    await unmount(tester);
+    testWidgets('START는 화면 읽기의 누르기 동작으로 열린다(저장 있음·없음)', (tester) async {
+      final handle = tester.ensureSemantics();
+      final fakes = FakeGames();
+      await pumpGameApp(
+        tester,
+        storage: MemoryStorage({
+          'save.sudoku': saveJson('sudoku', difficulty: 'normal'),
+        }),
+        games: fakes.both,
+      );
+      tester.semantics.tap(find.semantics.byLabel('스도쿠 · 보통 이어 하기'));
+      await tester.pumpAndSettle();
+      expect(fakes.launches.single, isA<ResumeGame>());
+      expect(find.byType(FakeGamePage), findsOneWidget);
+      await tester.tap(find.byTooltip('뒤로'));
+      await tester.pumpAndSettle();
+      await showHomeGame(tester, GameId.blocks);
+      tester.semantics.tap(find.semantics.byLabel('블록 내리기 시작'));
+      await tester.pumpAndSettle();
+      expect(fakes.launches.last, isA<NewGame>());
+      handle.dispose();
+      await unmount(tester);
+    });
+
+    testWidgets('페이지 라벨과 다음/이전 게임 동작', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpGameApp(tester, storage: MemoryStorage());
+      final first = find.semantics.byLabel('6개 중 1번째 게임');
+      expect(first, findsOne);
+      final data = tester
+          .getSemantics(find.bySemanticsLabel('6개 중 1번째 게임'))
+          .getSemanticsData();
+      final labels = [
+        for (final id in data.customSemanticsActionIds ?? const <int>[])
+          CustomSemanticsAction.getAction(id)!.label,
+      ];
+      expect(labels, ['다음 게임']);
+      tester.semantics.customAction(
+        first,
+        const CustomSemanticsAction(label: '다음 게임'),
+      );
+      await tester.pumpAndSettle();
+      expect(currentHomeGame(tester), GameId.blocks);
+      final second = tester
+          .getSemantics(find.bySemanticsLabel('6개 중 2번째 게임'))
+          .getSemanticsData();
+      expect(
+        [
+          for (final id in second.customSemanticsActionIds ?? const <int>[])
+            CustomSemanticsAction.getAction(id)!.label,
+        ]..sort(),
+        ['다음 게임', '이전 게임'],
+      );
+      tester.semantics.customAction(
+        find.semantics.byLabel('6개 중 2번째 게임'),
+        const CustomSemanticsAction(label: '이전 게임'),
+      );
+      await tester.pumpAndSettle();
+      expect(currentHomeGame(tester), GameId.sudoku);
+      await showHomeGame(tester, GameId.omok);
+      final last = tester
+          .getSemantics(find.bySemanticsLabel('6개 중 6번째 게임'))
+          .getSemanticsData();
+      expect(
+        [
+          for (final id in last.customSemanticsActionIds ?? const <int>[])
+            CustomSemanticsAction.getAction(id)!.label,
+        ],
+        ['이전 게임'],
+      );
+      handle.dispose();
+    });
+
+    Future<List<Object?>> announcements(
+      WidgetTester tester, {
+      required bool screenReader,
+    }) async {
+      final sent = <Object?>[];
+      tester.binding.defaultBinaryMessenger
+          .setMockDecodedMessageHandler<Object?>(SystemChannels.accessibility, (
+            message,
+          ) async {
+            sent.add(message);
+            return null;
+          });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger
+            .setMockDecodedMessageHandler<Object?>(
+              SystemChannels.accessibility,
+              null,
+            ),
+      );
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(accessibleNavigation: screenReader);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await pumpGameApp(tester, storage: MemoryStorage());
+      await tester.drag(
+        find.byKey(const ValueKey('home-pager')),
+        const Offset(-300, 0),
+      );
+      await tester.pumpAndSettle();
+      expect(currentHomeGame(tester), GameId.blocks);
+      return [
+        for (final m in sent)
+          if (m is Map && m['type'] == 'announce') m,
+      ];
+    }
+
+    testWidgets('화면 읽기가 켜져 있으면 넘긴 뒤 알림 하나', (tester) async {
+      final sent = await announcements(tester, screenReader: true);
+      expect(sent, hasLength(1));
+      expect(
+        ((sent.single! as Map)['data'] as Map)['message'],
+        '블록 내리기, 6개 중 2번째 게임',
+      );
+    });
+
+    testWidgets('화면 읽기가 꺼져 있으면 알림이 없다', (tester) async {
+      final sent = await announcements(tester, screenReader: false);
+      expect(sent, isEmpty);
+    });
+
+    testWidgets('START 터치 영역 ≥ 48, 설정 48×48', (tester) async {
+      await pumpGameApp(tester, storage: MemoryStorage());
+      final start = tester.getSize(
+        find.byKey(const ValueKey('home-start-sudoku')),
+      );
+      expect(start.width, greaterThanOrEqualTo(48));
+      expect(start.height, greaterThanOrEqualTo(48));
+      expect(start, const Size(200, 60));
+      expect(
+        tester.getSize(find.byKey(const ValueKey('home-settings'))),
+        const Size(48, 48),
+      );
+    });
   });
 
   testWidgets('도구 버튼: 눌 수 없으면 화면 읽기에 꺼짐으로 알린다', (tester) async {

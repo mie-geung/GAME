@@ -415,7 +415,10 @@ void main() {
               }),
             );
             expect(tester.takeException(), isNull);
-            _log('layout', '01 홈(이어 하기·긴 요약)', tag, '넘침 없음');
+            // 두 페이지(이어서 줄 있는 스도쿠, 긴 요약의 블록)를 모두 본다.
+            await showHomeGame(tester, GameId.blocks);
+            expect(tester.takeException(), isNull);
+            _log('layout', '01 홈 v2(이어서 줄·긴 요약)', tag, '넘침 없음');
           });
           testWidgets('설정 $tag', (tester) async {
             await pump(tester, MemoryStorage());
@@ -429,8 +432,7 @@ void main() {
           });
           testWidgets('시트·결과 $tag', (tester) async {
             await pump(tester, MemoryStorage());
-            await tester.tap(find.byKey(const ValueKey('game-sudoku')));
-            await tester.pumpAndSettle();
+            await tapHomeStart(tester, GameId.sudoku);
             expect(tester.takeException(), isNull);
             _log('layout', '05 난이도 시트', tag, '넘침 없음');
             await tester.tap(find.text(t('시작하기', 'Start')));

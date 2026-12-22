@@ -63,7 +63,7 @@ Future<MemoryStorage> startNew(WidgetTester tester, {int seed = 1}) async {
     storage: storage,
     games: solitaireGames(seed: seed),
   );
-  await tester.tap(find.text('솔리테어').first);
+  await tapHomeStart(tester, GameId.solitaire);
   await tester.pumpAndSettle();
   return storage;
 }
@@ -88,7 +88,7 @@ Future<MemoryStorage> startSaved(
     games: solitaireGames(),
     textScale: textScale,
   );
-  await tester.tap(find.byKey(const ValueKey('continue-card')));
+  await tapHomeResume(tester, GameId.solitaire);
   await tester.pumpAndSettle();
   return storage;
 }
@@ -133,7 +133,7 @@ void main() {
 
   testWidgets('실제 레지스트리로도 열린다(난이도 시트 없음)', (tester) async {
     await pumpGameApp(tester, storage: MemoryStorage());
-    await tester.tap(find.text('솔리테어').first);
+    await tapHomeStart(tester, GameId.solitaire);
     await tester.pumpAndSettle();
     expect(find.byType(SolitairePage), findsOneWidget);
     expect(find.text('시작하기'), findsNothing);
@@ -352,7 +352,7 @@ void main() {
     await tester.tap(find.text('목록으로'));
     await tester.pumpAndSettle();
     expect(find.byType(SolitairePage), findsNothing);
-    expect(find.text('이어 하기'), findsNothing);
+    expect(find.byKey(const ValueKey('home-resume-solitaire')), findsNothing);
     await unmount(tester);
   });
 
@@ -398,9 +398,9 @@ void main() {
     final cols = jsonEncode(engineOf(tester).toJson());
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-solitaire')), findsOneWidget);
     expect(find.textContaining('남은 카드 52장'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
+    await tapHomeResume(tester, GameId.solitaire);
     await tester.pumpAndSettle();
     expect(jsonEncode(engineOf(tester).toJson()), cols);
     expect(find.text('이동 1'), findsOneWidget);
@@ -450,7 +450,7 @@ void main() {
       );
       tester.view.physicalSize = Size(w * 3, h * 3);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('continue-card')));
+      await tapHomeResume(tester, GameId.solitaire);
       await tester.pumpAndSettle();
       final board = tester.getRect(find.byType(SolitaireBoard));
       final last = tester.getRect(cardFinder(card('Ah')));
@@ -517,7 +517,7 @@ void main() {
       games: solitaireGames(),
       locale: const Locale('en'),
     );
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
+    await tapHomeResume(tester, GameId.solitaire);
     await tester.pumpAndSettle();
     expect(find.text('Moves 0'), findsOneWidget);
     expect(find.bySemanticsLabel('9 of clubs'), findsOneWidget);
@@ -598,7 +598,7 @@ void main() {
               );
               tester.view.physicalSize = size * 3;
               await tester.pumpAndSettle();
-              await tester.tap(find.byKey(const ValueKey('continue-card')));
+              await tapHomeResume(tester, GameId.solitaire);
               await tester.pumpAndSettle();
               expect(tester.takeException(), isNull);
               final board = tester.getRect(find.byType(SolitaireBoard));

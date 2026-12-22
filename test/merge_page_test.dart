@@ -46,9 +46,12 @@ Future<MemoryStorage> startGame(
     games: mergeGames(seed: seed),
     locale: locale,
   );
-  await tester.tap(
-    find.text(locale.languageCode == 'ko' ? '숫자 합치기' : 'Number Merge').first,
+  await showHomeGame(tester, GameId.merge);
+  expect(
+    find.text(locale.languageCode == 'ko' ? '숫자 합치기' : 'Number Merge'),
+    findsWidgets,
   );
+  await tapHomeStart(tester, GameId.merge);
   await tester.pumpAndSettle();
   return s;
 }
@@ -98,7 +101,7 @@ Future<MemoryStorage> resumeWith(
     games: mergeGames(seed: seed),
     locale: locale,
   );
-  await tester.tap(find.byKey(const ValueKey('continue-card')));
+  await tapHomeResume(tester, GameId.merge);
   await tester.pumpAndSettle();
   return storage;
 }
@@ -171,7 +174,7 @@ void main() {
 
   testWidgets('실제 레지스트리로도 열린다', (tester) async {
     await pumpGameApp(tester, storage: MemoryStorage());
-    await tester.tap(find.text('숫자 합치기'));
+    await tapHomeStart(tester, GameId.merge);
     await tester.pumpAndSettle();
     expect(find.byType(MergePage), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -455,7 +458,7 @@ void main() {
     expect(all['played'], 1);
     await tester.tap(find.text('목록으로'));
     await tester.pumpAndSettle();
-    expect(find.text('이어 하기'), findsNothing);
+    expect(find.byKey(const ValueKey('home-resume-merge')), findsNothing);
     expect(find.text('최고 2,148'), findsOneWidget);
   });
 
@@ -531,7 +534,7 @@ void main() {
     expect(find.byType(MergePage), findsNothing);
     expect(savedState(storage), state);
     expect(find.textContaining('22점'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
+    await tapHomeResume(tester, GameId.merge);
     await tester.pumpAndSettle();
     expect(engineOf(tester).toJson(), state);
     expect(find.text('잠시 멈췄어요'), findsNothing);
@@ -643,11 +646,7 @@ void main() {
               );
               tester.view.physicalSize = size * 3;
               await tester.pumpAndSettle();
-              await tester.ensureVisible(
-                find.byKey(const ValueKey('continue-card')),
-              );
-              await tester.pumpAndSettle();
-              await tester.tap(find.byKey(const ValueKey('continue-card')));
+              await tapHomeResume(tester, GameId.merge);
               await tester.pumpAndSettle();
               expect(tester.takeException(), isNull);
               final b = tester.getRect(board);

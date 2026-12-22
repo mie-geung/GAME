@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/omok/omok_engine.dart';
 import 'package:game/src/games/omok/omok_page.dart';
@@ -185,7 +186,7 @@ void main() {
         storage: s,
         games: om.omokGames(chooser: chooser.call),
       );
-      await tester.tap(find.byKey(const ValueKey('continue-card')));
+      await tapHomeResume(tester, GameId.omok, settle: false);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(om.page(tester).thinking, isTrue);
@@ -334,11 +335,12 @@ void main() {
             expect(find.text('이겼어요'), findsOneWidget);
             expect(find.text('잠시 멈췄어요'), findsNothing);
             checkEnd(s);
-            // 카드에서 '목록으로' → 기록은 그대로 1번, 저장 없음, 이어 하기 카드 없음.
+            // 카드에서 '목록으로' → 기록은 그대로 1번, 저장 없음, 홈에 이어서 줄 없음.
             await tester.tap(find.text('목록으로'));
             await tester.pumpAndSettle();
             checkEnd(s);
-            expect(find.text('이어 하기'), findsNothing);
+            expect(find.byKey(ValueKey('home-resume-$game')), findsNothing);
+            expect(find.textContaining('이어서 해요'), findsNothing);
             await unmount(tester);
             checkEnd(s);
           });

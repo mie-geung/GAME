@@ -45,7 +45,14 @@ Future<void> advance(WidgetTester tester, int ms) async {
 
 /// 홈 → 블록 내리기(새 판 또는 이어 하기).
 Future<void> openBlocks(WidgetTester tester, {String name = '블록 내리기'}) async {
-  await tester.tap(find.text(name).first);
+  // 이름은 그 언어로 보이고, 가운데 START로 연다.
+  await showHomeGame(tester, GameId.blocks);
+  expect(find.text(name), findsWidgets);
+  // 새 판은 바로 시간이 흐르므로 pumpAndSettle 없이 START만 누른다.
+  final start = find.byKey(const ValueKey('home-start-blocks'));
+  await tester.ensureVisible(start);
+  await tester.pumpAndSettle();
+  await tester.tap(start);
   await tester.pump();
   await advance(tester, 600);
 }
@@ -114,7 +121,7 @@ String overSave() => saveJson(
 
 /// 이어 하기 → 04 시트 → 계속하기.
 Future<void> resumeAndContinue(WidgetTester tester) async {
-  await tester.tap(find.text('블록 내리기').first);
+  await tapHomeStart(tester, GameId.blocks);
   await tester.pumpAndSettle();
   expect(find.text('잠시 멈췄어요'), findsOneWidget);
   await tester.tap(find.text('계속하기'));
@@ -430,10 +437,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(BlocksPage), findsNothing);
     expect(savedState(storage), before);
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsOneWidget);
     expect(find.textContaining('$score점'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
+    await tapHomeResume(tester, GameId.blocks);
     await tester.pumpAndSettle();
     expect(find.text('잠시 멈췄어요'), findsOneWidget);
     expect(engineOf(tester).toJson(), before);
@@ -456,7 +463,7 @@ void main() {
       ),
     });
     await pumpGameApp(tester, storage: storage, games: blocksGames());
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsOneWidget);
     await openBlocks(tester);
     expect(find.text('잠시 멈췄어요'), findsNothing);
     final e = engineOf(tester);
@@ -526,7 +533,7 @@ void main() {
     await tester.tap(find.text('목록으로'));
     await tester.pumpAndSettle();
     expect(find.byType(BlocksPage), findsNothing);
-    expect(find.text('이어 하기'), findsNothing);
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsNothing);
     expect(find.text('최고 $score'), findsOneWidget);
     expect(storage.values.containsKey('save.blocks'), isFalse);
   });

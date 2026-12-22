@@ -1,13 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/app.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/solitaire/solitaire_page.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../test/support/harness.dart';
+
 /// 실제 앱(Linux)에서: 솔리테어를 시작해 덱을 두 번 넘기고 나간 뒤,
-/// 앱을 다시 띄워 이어 하기 카드로 같은 판·이동 수가 돌아오는지 본다.
+/// 앱을 다시 띄워 홈의 START(이어서 줄)로 같은 판·이동 수가 돌아오는지 본다.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -27,9 +30,8 @@ void main() {
     await prefs.clear();
 
     await launch(tester);
-    expect(find.text('이어 하기'), findsNothing);
-    await tester.tap(find.text('솔리테어'));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('home-resume-solitaire')), findsNothing);
+    await tapHomeStart(tester, GameId.solitaire);
     expect(find.byType(SolitairePage), findsOneWidget);
 
     for (var i = 0; i < 2; i++) {
@@ -45,7 +47,7 @@ void main() {
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
     expect(find.byType(SolitairePage), findsNothing);
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-solitaire')), findsOneWidget);
 
     // 앱을 다시 띄운다.
     await tester.pumpWidget(const SizedBox());
@@ -53,10 +55,11 @@ void main() {
     await prefs.reload();
     await launch(tester);
 
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-solitaire')), findsOneWidget);
     expect(find.textContaining('남은 카드 52장'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
-    await tester.pumpAndSettle();
+    // 다시 띄우면 그 게임 페이지가 처음 → START로 같은 판.
+    expect(currentHomeGame(tester), GameId.solitaire);
+    await tapHomeResume(tester, GameId.solitaire);
     expect(page(tester).engine.moves, 2);
     expect(find.text('이동 2'), findsOneWidget);
     expect(page(tester).engine.toJson().toString(), state);

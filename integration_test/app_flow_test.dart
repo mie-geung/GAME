@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/app.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/screens/settings_page.dart';
 import 'package:integration_test/integration_test.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/support/fake_game.dart';
+import '../test/support/harness.dart';
 
 /// 실제 앱(Linux 데스크톱)에서: 설정을 바꾸고, 가짜 게임을 몇 수 두고,
 /// 앱을 다시 띄우면(저장소를 다시 열면) 그대로 남아 있는지 본다.
@@ -32,7 +34,7 @@ void main() {
 
     final fakes = FakeGames();
     await launch(tester, fakes);
-    expect(find.text('이어 하기'), findsNothing);
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsNothing);
 
     // 설정에서 소리를 끈다.
     await tester.tap(find.byTooltip('기록과 설정'));
@@ -43,15 +45,14 @@ void main() {
     await tester.pumpAndSettle();
 
     // 가짜 게임(블록 내리기 자리)을 열고 두 수를 둔 뒤 뒤로.
-    await tester.tap(find.text('블록 내리기'));
-    await tester.pumpAndSettle();
+    await tapHomeStart(tester, GameId.blocks);
     await tester.tap(find.byKey(const ValueKey('fake-move')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('fake-move')));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsOneWidget);
 
     // 앱을 다시 띄운다.
     await tester.pumpWidget(const SizedBox());
@@ -60,11 +61,12 @@ void main() {
     final again = FakeGames();
     await launch(tester, again);
 
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsOneWidget);
     expect(find.textContaining('2수'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
-    await tester.pumpAndSettle();
+    // 다시 띄우면 그 게임 페이지가 처음 → START로 같은 판.
+    expect(currentHomeGame(tester), GameId.blocks);
+    await tapHomeResume(tester, GameId.blocks);
     expect(find.text('moves 2'), findsOneWidget);
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
