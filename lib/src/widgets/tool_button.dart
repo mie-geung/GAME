@@ -23,6 +23,8 @@ class ToolButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
+      // 눌 수 없는 도구는 화면 읽기에 '사용할 수 없음'으로 알린다.
+      enabled: onPressed != null,
       toggled: active ? true : null,
       child: Material(
         color: active ? GameColors.surface2 : GameColors.transparent,

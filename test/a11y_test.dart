@@ -1,5 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import 'dart:ui' show Tristate;
+
+import 'package:flutter/semantics.dart';
 import 'package:game/src/core/storage.dart';
+import 'package:game/src/games/registry.dart';
+import 'package:game/src/widgets/tool_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_game.dart';
@@ -111,6 +117,45 @@ void main() {
       games: FakeGames().both,
     );
     expect(find.bySemanticsLabel('스도쿠 · 보통 이어 하기'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('이어 하기 카드는 화면 읽기의 누르기 동작으로 열린다', (tester) async {
+    final handle = tester.ensureSemantics();
+    final fakes = FakeGames();
+    await pumpGameApp(
+      tester,
+      storage: MemoryStorage({
+        'save.sudoku': saveJson('sudoku', difficulty: 'normal'),
+      }),
+      games: fakes.both,
+    );
+    final node = tester.getSemantics(find.bySemanticsLabel('스도쿠 · 보통 이어 하기'));
+    expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    tester.semantics.tap(find.semantics.byLabel('스도쿠 · 보통 이어 하기'));
+    await tester.pumpAndSettle();
+    expect(fakes.launches.single, isA<ResumeGame>());
+    expect(find.byType(FakeGamePage), findsOneWidget);
+    handle.dispose();
+    await unmount(tester);
+  });
+
+  testWidgets('도구 버튼: 눌 수 없으면 화면 읽기에 꺼짐으로 알린다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Row(
+          children: [
+            ToolButton(icon: const SizedBox(), label: 'on', onPressed: () {}),
+            const ToolButton(icon: SizedBox(), label: 'off', onPressed: null),
+          ],
+        ),
+      ),
+    );
+    SemanticsData data(String label) =>
+        tester.getSemantics(find.bySemanticsLabel(label)).getSemanticsData();
+    expect(data('on').flagsCollection.isEnabled, Tristate.isTrue);
+    expect(data('off').flagsCollection.isEnabled, Tristate.isFalse);
     handle.dispose();
   });
 }

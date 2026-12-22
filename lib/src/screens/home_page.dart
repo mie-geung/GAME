@@ -123,6 +123,7 @@ class _Header extends StatelessWidget {
             child: IconButton(
               tooltip: l.settingsTitle,
               padding: EdgeInsets.zero,
+              color: GameColors.ink,
               onPressed: () {
                 AppScope.of(context).feedback.tap();
                 unawaited(
@@ -158,22 +159,27 @@ class _ContinueCard extends StatelessWidget {
         ? null
         : progressLabel(l, save.progress!);
     final detail = [formatClock(save.elapsedMs), ?progress].join(dotSeparator);
+    void open() {
+      scope.feedback.tap();
+      unawaited(openGame(context, game, ResumeGame(save)));
+    }
+
     return MergeSemantics(
       child: Semantics(
         button: true,
         label: l.continueSemantics(title),
         excludeSemantics: true,
         value: detail,
+        // 아래 InkWell의 누르기 동작이 excludeSemantics로 빠지므로
+        // 화면 읽기(TalkBack·VoiceOver)가 누를 수 있게 여기서 다시 준다.
+        onTap: open,
         child: Material(
           color: GameColors.ink,
           borderRadius: BorderRadius.circular(12),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             key: const ValueKey('continue-card'),
-            onTap: () {
-              scope.feedback.tap();
-              unawaited(openGame(context, game, ResumeGame(save)));
-            },
+            onTap: open,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
               child: Row(
