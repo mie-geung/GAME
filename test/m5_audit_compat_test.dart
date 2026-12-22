@@ -43,7 +43,7 @@ Map<String, String> _fixture() => {
 /// M5까지 있던 게임 6개.
 final List<GameId> _oldGames = [
   for (final id in GameId.values)
-    if (id != GameId.finale) id,
+    if (id != GameId.shooter && id != GameId.finale) id,
 ];
 
 Map<String, Object?> _stateOf(Map<String, String> f, GameId id) =>
@@ -64,8 +64,8 @@ Map<String, Object?>? _restore(GameId id, Object? state, Difficulty? d) {
     GameId.merge => MergeEngine.fromJson(state, random: r)?.toJson(),
     GameId.solitaire => SolitaireEngine.fromJson(state)?.toJson(),
     GameId.omok => OmokEngine.fromJson(state)?.toJson(),
-    // 마지막 게임(M6)은 이 옛 저장에 없다.
-    GameId.finale => throw StateError('옛 저장에 없음'),
+    // 비행기 슈팅(M7)과 마지막 게임(M6)은 이 옛 저장에 없다.
+    GameId.shooter || GameId.finale => throw StateError('옛 저장에 없음'),
   };
 }
 
@@ -86,7 +86,7 @@ Map<String, Object?> _pageState(WidgetTester tester, GameId id) => switch (id) {
         .toJson(),
   GameId.omok =>
     tester.state<OmokPageState>(find.byType(OmokPage)).engine.toJson(),
-  GameId.finale => throw StateError('옛 저장에 없음'),
+  GameId.shooter || GameId.finale => throw StateError('옛 저장에 없음'),
 };
 
 /// 이상한 값 모음(타입 틀림·범위 밖·빈 것).

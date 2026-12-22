@@ -15,6 +15,9 @@ enum LineIcon {
   solitaire,
   omok,
 
+  /// 비행기 슈팅(위에서 본 비행기)
+  shooter,
+
   /// 마지막 게임(빛이 새는 문)
   finale,
 
@@ -32,6 +35,9 @@ enum LineIcon {
 
   /// 지뢰 찾기 정보 줄의 선 깃발(Figma 12)
   flag,
+
+  /// 비행기 슈팅의 폭탄 버튼(Figma 41)
+  bomb,
 }
 
 /// 게임 → 아이콘.
@@ -42,6 +48,7 @@ LineIcon iconOf(GameId id) => switch (id) {
   GameId.merge => LineIcon.merge,
   GameId.solitaire => LineIcon.solitaire,
   GameId.omok => LineIcon.omok,
+  GameId.shooter => LineIcon.shooter,
   GameId.finale => LineIcon.finale,
 };
 
@@ -120,11 +127,37 @@ class LineIconPainter extends CustomPainter {
           canvas.drawLine(Offset(3.5, p), Offset(20.5, p), stroke);
         }
         canvas.drawCircle(const Offset(15.5, 15.5), 3.2, fill);
+      case LineIcon.shooter:
+        // 위에서 본 비행기 한 대
+        final plane = Path()
+          ..moveTo(12, 3.5)
+          ..lineTo(13.5, 9)
+          ..lineTo(20.5, 13.5)
+          ..lineTo(20.5, 15.5)
+          ..lineTo(13.5, 14)
+          ..lineTo(13.5, 17.5)
+          ..lineTo(16, 20.5)
+          ..lineTo(8, 20.5)
+          ..lineTo(10.5, 17.5)
+          ..lineTo(10.5, 14)
+          ..lineTo(3.5, 15.5)
+          ..lineTo(3.5, 13.5)
+          ..lineTo(10.5, 9)
+          ..close();
+        canvas.drawPath(plane, stroke);
       case LineIcon.finale:
         // 문과 바닥으로 퍼지는 빛
         canvas.drawRRect(box(8, 3.5, 8, 11.5, 1), stroke);
         canvas.drawLine(const Offset(8, 15), const Offset(4.5, 20.5), stroke);
         canvas.drawLine(const Offset(16, 15), const Offset(19.5, 20.5), stroke);
+      case LineIcon.bomb:
+        // 동그란 몸과 짧은 심지(26 칸 기준 Figma 좌표를 24로 줄임)
+        canvas.drawCircle(const Offset(10.2, 14.8), 6.5, stroke);
+        final fuse = Path()
+          ..moveTo(14.8, 10.2)
+          ..lineTo(17.5, 7.4)
+          ..cubicTo(18.5, 4.6, 20.3, 4.6, 21.2, 5.5);
+        canvas.drawPath(fuse, stroke);
       case LineIcon.settings:
         // 슬라이더 두 줄
         canvas.drawLine(const Offset(3.5, 8), const Offset(20.5, 8), stroke);

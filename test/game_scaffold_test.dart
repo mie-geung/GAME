@@ -439,4 +439,17 @@ void main() {
     expect(pauseColor().a, lessThan(1));
     await unmount(tester);
   });
+
+  testWidgets('나가려고 저장하는 사이 멈춤·규칙을 눌러도 화면에 갇히지 않는다', (tester) async {
+    for (final button in ['멈춤', '규칙 보기']) {
+      await _open(tester, storage: SlowStorage());
+      await tester.tap(find.byTooltip('뒤로'));
+      await tester.tap(find.byTooltip(button));
+      await tester.pumpAndSettle();
+      expect(find.text('잠시 멈췄어요'), findsNothing, reason: button);
+      expect(find.byType(FakeGamePage), findsNothing, reason: button);
+      expect(find.byKey(const ValueKey('home-pager')), findsOneWidget);
+      await unmount(tester);
+    }
+  });
 }

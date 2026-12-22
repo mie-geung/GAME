@@ -11,6 +11,7 @@ import 'package:game/src/games/mines/mines_page.dart';
 import 'package:game/src/games/omok/omok_board.dart';
 import 'package:game/src/games/omok/omok_engine.dart';
 import 'package:game/src/games/omok/omok_page.dart';
+import 'package:game/src/games/shooter/shooter_page.dart';
 import 'package:game/src/games/solitaire/solitaire_page.dart';
 import 'package:game/src/games/sudoku/sudoku_page.dart';
 import 'package:game/src/screens/settings_page.dart';
@@ -20,9 +21,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/support/harness.dart';
 
-/// M5: 실제 앱(Linux)에서 새 홈의 7개 게임을 차례로 다 해 본다.
-/// 빈 저장 → 손가락으로 밀며 7게임을 홈 순서대로 한 판씩 시작해 몇 수 → 뒤로
-/// → 앱 다시 띄움 → 처음 페이지는 가장 최근 저장(마지막 게임) → 거꾸로 6페이지 모두
+/// M5: 실제 앱(Linux)에서 새 홈의 8개 게임을 차례로 다 해 본다.
+/// 빈 저장 → 손가락으로 밀며 8게임을 홈 순서대로 한 판씩 시작해 몇 수 → 뒤로
+/// → 앱 다시 띄움 → 처음 페이지는 가장 최근 저장(마지막 게임) → 거꾸로 7페이지 모두
 /// "이어서 해요" 줄이 있고 START가 같은 판으로 들어감 → 마지막에 기록과 설정.
 /// 블록 내리기 화면에 있는 동안은 Ticker 때문에 pumpAndSettle을 쓰지 않는다.
 void main() {
@@ -88,7 +89,7 @@ void main() {
   T stateOf<T extends State>(WidgetTester tester, Type page) =>
       tester.state<T>(find.byType(page));
 
-  testWidgets('7게임을 홈에서 차례로 → 앱 다시 띄움 → 거꾸로 모두 이어 하기 → 기록과 설정', (tester) async {
+  testWidgets('8게임을 홈에서 차례로 → 앱 다시 띄움 → 거꾸로 모두 이어 하기 → 기록과 설정', (tester) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     final saved = <GameId, String>{};
@@ -201,7 +202,25 @@ void main() {
     saved[GameId.omok] = omok.toJson().toString();
     await backHome(tester, GameId.omok);
 
-    // ---- 7. 마지막 게임: START → 첫 문 통과 → 둘째 스테이지에서 뒤로 ----
+    // ---- 7. 비행기 슈팅: START → 밀어서 움직이기 → 폭탄 → 뒤로 ----
+    await swipe(tester, next: true);
+    await pressStart(tester, GameId.shooter);
+    await run(tester, 800);
+    final shooter = stateOf<ShooterPageState>(tester, ShooterPage).engine;
+    final planeX = shooter.x;
+    await tester.drag(
+      find.byKey(const ValueKey('shooter-sky')),
+      const Offset(60, -40),
+    );
+    await run(tester, 300);
+    expect(shooter.x, greaterThan(planeX + 20));
+    await tester.tap(find.byKey(const ValueKey('shooter-bomb')));
+    await run(tester, 100);
+    expect(shooter.bombs, 1);
+    await backHome(tester, GameId.shooter);
+    final shooterX = shooter.x;
+
+    // ---- 8. 마지막 게임: START → 첫 문 통과 → 둘째 스테이지에서 뒤로 ----
     await swipe(tester, next: true);
     await pressStart(tester, GameId.finale);
     await run(tester, 800);
@@ -229,7 +248,7 @@ void main() {
     await backHome(tester, GameId.finale);
     await swipe(tester, next: false);
 
-    // ---- 거꾸로: 오목 → 솔리테어 → 합치기 → 지뢰 → 블록 → 스도쿠 ----
+    // ---- 거꾸로: 슈팅 → 오목 → 솔리테어 → 합치기 → 지뢰 → 블록 → 스도쿠 ----
     Future<void> resume(GameId id) async {
       expect(currentHomeGame(tester), id);
       expect(
@@ -239,6 +258,19 @@ void main() {
       );
       await pressStart(tester, id);
     }
+
+    await resume(GameId.shooter);
+    await run(tester, 800);
+    expect(find.byKey(const ValueKey('shooter-sky')), findsOneWidget);
+    final shooter2 = stateOf<ShooterPageState>(tester, ShooterPage).engine;
+    expect(shooter2.bombs, 1);
+    expect(shooter2.x, closeTo(shooterX, 0.01));
+    // 실시간 게임은 멈춤 시트부터 뜬다.
+    expect(find.text('잠시 멈췄어요'), findsOneWidget);
+    await tester.tap(find.text('계속하기'));
+    await run(tester, 500);
+    await backHome(tester, GameId.shooter);
+    await swipe(tester, next: false);
 
     await resume(GameId.omok);
     await tester.pumpAndSettle();

@@ -48,7 +48,7 @@ void main() {
       expect(find.text('Make play easy'), findsNothing);
     });
 
-    testWidgets('7개 게임이 정한 순서이고(마지막 게임이 맨 뒤) 모두 켜져 있으며, 페이지·점이 7개', (
+    testWidgets('8개 게임이 정한 순서이고(마지막 게임이 맨 뒤) 모두 켜져 있으며, 페이지·점이 8개', (
       tester,
     ) async {
       const all = [
@@ -58,12 +58,22 @@ void main() {
         'merge',
         'solitaire',
         'omok',
+        'shooter',
         'finale',
       ];
       expect(gameRegistry.map((g) => g.id.name), all);
       expect(gameRegistry.where((g) => g.enabled).map((g) => g.id.name), all);
       await pumpGameApp(tester, storage: MemoryStorage());
-      const names = ['스도쿠', '블록 내리기', '지뢰 찾기', '숫자 합치기', '솔리테어', '오목', '이름 미정'];
+      const names = [
+        '스도쿠',
+        '블록 내리기',
+        '지뢰 찾기',
+        '숫자 합치기',
+        '솔리테어',
+        '오목',
+        '비행기 슈팅',
+        '이름 미정',
+      ];
       const taglines = [
         '숫자 1~9로 칸을 채워요',
         '떨어지는 블록으로 줄을 채워요',
@@ -71,6 +81,7 @@ void main() {
         '같은 숫자를 밀어서 합쳐요',
         '카드를 무늬별로 모아요',
         '컴퓨터와 다섯 줄 만들기',
+        '총알을 피하며 적을 맞혀요',
         '문을 지날 때마다 다른 게임이 돼요',
       ];
       for (final (i, id) in GameId.values.indexed) {
@@ -91,10 +102,10 @@ void main() {
         expect(_start(id), findsOneWidget);
         expect(_dotWidth(tester, i), 18);
       }
-      for (var i = 0; i < 7; i++) {
+      for (var i = 0; i < 8; i++) {
         expect(find.byKey(ValueKey('home-dot-$i')), findsOneWidget);
       }
-      expect(find.byKey(const ValueKey('home-dot-7')), findsNothing);
+      expect(find.byKey(const ValueKey('home-dot-8')), findsNothing);
       expect(find.text('게임을 준비하고 있어요.'), findsNothing);
     });
 
@@ -687,10 +698,10 @@ void main() {
       expect(dots.top, closeTo(790, 4));
       expect(dots.height, 6);
       final first = tester.getRect(find.byKey(const ValueKey('home-dot-0')));
-      final last = tester.getRect(find.byKey(const ValueKey('home-dot-6')));
-      // 점 7개: 18 + 6×6 + 사이 8×6 = 102, 가운데 정렬.
-      expect(first.left, closeTo(145.5, 1));
-      expect(last.right, closeTo(247.5, 1));
+      final last = tester.getRect(find.byKey(const ValueKey('home-dot-7')));
+      // 점 8개: 18 + 6×7 + 사이 8×7 = 116, 가운데 정렬.
+      expect(first.left, closeTo(138.5, 1));
+      expect(last.right, closeTo(254.5, 1));
     }
     // 이어서 줄은 START 아래 16(Figma y 688).
     await showHomeGame(tester, GameId.sudoku);

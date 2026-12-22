@@ -749,5 +749,57 @@
       }
     }
   },
-  "finaleFromStart": "Start from lap 1"
+  "finaleFromStart": "Start from lap 1",
+  "shooterName": "Plane Shooter",
+  "shooterTagline": "Dodge shots, hit planes",
+  "shooterRule1": "Slide to move your plane. It shoots by itself.",
+  "shooterRule2": "Avoid red shots and planes. Three hits and it is over.",
+  "shooterRule3": "In danger, tap the bomb to clear all red shots.",
+  "shooterScore": "Score",
+  "shooterStage": "Stage {stage}",
+  "@shooterStage": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "shooterStageBoss": "Stage {stage} · Boss",
+  "@shooterStageBoss": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "shooterPlanes": "Planes left",
+  "shooterPlanesCount": "{count, plural, =1{1 plane left} other{{count} planes left}}",
+  "@shooterPlanesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shooterBomb": "Bomb {count}",
+  "@shooterBomb": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "shooterHint": "Slide anywhere to fly",
+  "shooterBoard": "Sky board",
+  "shooterResultDetail": "Best {best} · Stage {stage}",
+  "@shooterResultDetail": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "stage": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -1570,6 +1570,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Start from lap 1'**
   String get finaleFromStart;
+
+  /// No description provided for @shooterName.
+  ///
+  /// In en, this message translates to:
+  /// **'Plane Shooter'**
+  String get shooterName;
+
+  /// No description provided for @shooterTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Dodge shots, hit planes'**
+  String get shooterTagline;
+
+  /// No description provided for @shooterRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to move your plane. It shoots by itself.'**
+  String get shooterRule1;
+
+  /// No description provided for @shooterRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Avoid red shots and planes. Three hits and it is over.'**
+  String get shooterRule2;
+
+  /// No description provided for @shooterRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'In danger, tap the bomb to clear all red shots.'**
+  String get shooterRule3;
+
+  /// No description provided for @shooterScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get shooterScore;
+
+  /// No description provided for @shooterStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage}'**
+  String shooterStage(String stage);
+
+  /// No description provided for @shooterStageBoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage} · Boss'**
+  String shooterStageBoss(String stage);
+
+  /// No description provided for @shooterPlanes.
+  ///
+  /// In en, this message translates to:
+  /// **'Planes left'**
+  String get shooterPlanes;
+
+  /// No description provided for @shooterPlanesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 plane left} other{{count} planes left}}'**
+  String shooterPlanesCount(int count);
+
+  /// No description provided for @shooterBomb.
+  ///
+  /// In en, this message translates to:
+  /// **'Bomb {count}'**
+  String shooterBomb(int count);
+
+  /// No description provided for @shooterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide anywhere to fly'**
+  String get shooterHint;
+
+  /// No description provided for @shooterBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky board'**
+  String get shooterBoard;
+
+  /// No description provided for @shooterResultDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {best} · Stage {stage}'**
+  String shooterResultDetail(String best, String stage);
 }
 
 class _AppLocalizationsDelegate

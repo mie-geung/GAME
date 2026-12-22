@@ -57,6 +57,12 @@ abstract final class GameColors {
   /// 오목 화점(Figma 15 픽셀)
   static const omokStar = Color(0xFFBDBDBD);
 
+  /// 비행기 슈팅의 작은 적, 보호받는 내 비행기(Figma 41)
+  static const foeSmall = Color(0xFF8F8F8F);
+
+  /// 비행기 슈팅의 구름(Figma 41)
+  static const cloud = Color(0xFFEBEBEB);
+
   /// 투명
   static const transparent = Color(0x00000000);
 

@@ -57,6 +57,7 @@ class GameScaffold extends StatefulWidget {
     this.difficulty,
     this.onPausedChanged,
     this.pauseOnInactive = false,
+    this.rulesWhenOver = true,
     this.showInfo = true,
     this.infoLeading,
     this.infoBar,
@@ -100,6 +101,11 @@ class GameScaffold extends StatefulWidget {
 
   /// 앱이 잠깐 가려질 때(inactive)도 멈출지. 블록 내리기만 true.
   final bool pauseOnInactive;
+
+  /// 끝난 판([isOver])에서도 규칙 시트를 열 수 있는지.
+  /// 끝나자마자 결과 카드가 뜨는 실시간 게임은 false: 카드가 뜨기 직전에 연
+  /// 시트가 카드 밑에 남으면, '다시 하기'를 눌렀을 때 시트에 가린 채 판이 흐른다.
+  final bool rulesWhenOver;
 
   /// 정보 줄(왼쪽 글·시간)을 보일지. false면 높이 20 빈칸(Figma 11 블록 내리기).
   /// 시계는 보이지 않아도 그대로 잰다(저장·이어 하기 카드).
@@ -207,7 +213,8 @@ class GameScaffoldState extends State<GameScaffold> {
 
   /// ?: 규칙 시트(03).
   Future<void> openRules() async {
-    if (_overlayOpen) return;
+    if (_overlayOpen || _leaving) return;
+    if (widget.isOver && !widget.rulesWhenOver) return;
     _hold();
     _overlayOpen = true;
     await showRulesSheet(context, widget.game, rules: widget.fullScreen?.rules);
@@ -217,7 +224,9 @@ class GameScaffoldState extends State<GameScaffold> {
 
   /// ‖: 멈춤 시트(04).
   Future<void> openPause() async {
-    if (_overlayOpen || widget.isOver) return;
+    // 나가려고 저장하는 사이에 시트를 열면, 화면 대신 시트가 닫히고
+    // 뒤로도 듣지 않는 화면에 갇힌다.
+    if (_overlayOpen || _leaving || widget.isOver) return;
     _hold();
     _overlayOpen = true;
     final action = await showPauseSheet(context);

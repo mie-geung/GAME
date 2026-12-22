@@ -19,6 +19,25 @@ void usePhoneSize(WidgetTester tester, {double textScale = 1.0}) {
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 }
 
+/// 쓰고 지우는 데 60ms 걸리는 저장소(느린 휴대폰, 저장 중의 경쟁 확인용).
+class SlowStorage extends MemoryStorage {
+  SlowStorage([super.initial]);
+
+  static const _wait = Duration(milliseconds: 60);
+
+  @override
+  Future<void> setString(String key, String value) async {
+    await Future<void>.delayed(_wait);
+    await super.setString(key, value);
+  }
+
+  @override
+  Future<void> remove(String key) async {
+    await Future<void>.delayed(_wait);
+    await super.remove(key);
+  }
+}
+
 /// 앱을 띄운다. 기본은 가짜 게임 2개, 한국어.
 Future<void> pumpGameApp(
   WidgetTester tester, {

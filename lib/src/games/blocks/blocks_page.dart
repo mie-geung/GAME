@@ -385,6 +385,7 @@ class BlocksPageState extends State<BlocksPage>
         hint: l.blocksHint,
         isOver: isOver,
         pauseOnInactive: true,
+        rulesWhenOver: false,
         onPausedChanged: _onPaused,
         onSave: _save,
         onNewGame: _newGame,

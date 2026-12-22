@@ -64,6 +64,12 @@ void main() {
     );
     expect(_g(GameId.merge).homeSummary(ko, merge), '최고 8,420');
 
+    final shooter = _rec({
+      'all': const RecordBucket(played: 2, bestScore: 18750),
+    });
+    expect(_g(GameId.shooter).recordSummary(ko, shooter), '최고 점수 18,750');
+    expect(_g(GameId.shooter).homeSummary(ko, shooter), '최고 18,750');
+
     final solitaire = _rec({
       'all': const RecordBucket(played: 9, wins: 7, bestMs: 238000),
     });

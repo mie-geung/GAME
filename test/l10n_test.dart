@@ -47,7 +47,7 @@ void main() {
     }
   });
 
-  test('6개 게임의 이름·설명·규칙 세 줄이 모두 있다', () async {
+  test('모든 게임의 이름·설명·규칙 세 줄이 모두 있다', () async {
     for (final locale in AppLocalizations.supportedLocales) {
       final l = await AppLocalizations.delegate.load(locale);
       for (final g in gameRegistry) {
@@ -89,7 +89,7 @@ void main() {
     await pumpGameApp(tester, storage: MemoryStorage());
     expect(find.text('START'), findsWidgets);
     expect(find.bySemanticsLabel('스도쿠 시작'), findsOneWidget);
-    expect(find.bySemanticsLabel('7개 중 1번째 게임'), findsOneWidget);
+    expect(find.bySemanticsLabel('8개 중 1번째 게임'), findsOneWidget);
     handle.dispose();
   });
 
@@ -103,7 +103,7 @@ void main() {
     expect(find.text('START'), findsWidgets);
     expect(find.text('Sudoku'), findsOneWidget);
     expect(find.bySemanticsLabel('Start Sudoku'), findsOneWidget);
-    expect(find.bySemanticsLabel('Game 1 of 7'), findsOneWidget);
+    expect(find.bySemanticsLabel('Game 1 of 8'), findsOneWidget);
     handle.dispose();
   });
 

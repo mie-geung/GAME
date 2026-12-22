@@ -245,5 +245,19 @@
   "finaleAllDone": "이제 스테이지를 골라서 할 수 있어요",
   "finalePick": "스테이지 고르기",
   "finalePickLap": "{lap}바퀴",
-  "finaleFromStart": "1바퀴부터 하기"
+  "finaleFromStart": "1바퀴부터 하기",
+  "shooterName": "비행기 슈팅",
+  "shooterTagline": "총알을 피하며 적을 맞혀요",
+  "shooterRule1": "밀면 비행기가 움직이고 총알은 저절로 나가요.",
+  "shooterRule2": "빨간 총알과 적을 피해요. 세 번 맞으면 끝나요.",
+  "shooterRule3": "위험할 때 폭탄을 누르면 빨간 총알이 모두 사라져요.",
+  "shooterScore": "점수",
+  "shooterStage": "단계 {stage}",
+  "shooterStageBoss": "단계 {stage} · 대장",
+  "shooterPlanes": "남은 비행기",
+  "shooterPlanesCount": "남은 비행기 {count}대",
+  "shooterBomb": "폭탄 {count}",
+  "shooterHint": "화면을 밀면 움직여요",
+  "shooterBoard": "하늘 판",
+  "shooterResultDetail": "최고 점수 {best} · 단계 {stage}"
 }
