@@ -38,6 +38,12 @@ abstract final class GameColors {
   /// 솔리테어 빨간 카드 글자
   static const cardRed = Color(0xFFE0524F);
 
+  /// 솔리테어 카드 뒷면 안쪽 선(Figma 14 픽셀)
+  static const cardBackLine = Color(0xFF474747);
+
+  /// 오목 화점(Figma 15 픽셀)
+  static const omokStar = Color(0xFFBDBDBD);
+
   /// 투명
   static const transparent = Color(0x00000000);
 

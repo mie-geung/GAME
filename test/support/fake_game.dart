@@ -29,6 +29,12 @@ class FakeGames {
   /// GameScaffold.infoLeading으로 넘길 값.
   Widget? infoLeading;
 
+  /// GameScaffold.infoBar로 넘길 값.
+  Widget? infoBar;
+
+  /// finishGame.showNewBest로 넘길 값.
+  bool showNewBest = true;
+
   /// 난이도 있는 가짜 게임(스도쿠 자리).
   late final GameInfo withDifficulty = _info(GameId.sudoku);
 
@@ -133,6 +139,7 @@ class FakeGamePageState extends State<FakeGamePage> {
       ),
       title: 'Won',
       headline: '00:42',
+      showNewBest: widget.games.showNewBest,
     );
     if (!mounted) return;
     if (choice.action == ResultAction.home) {
@@ -157,6 +164,7 @@ class FakeGamePageState extends State<FakeGamePage> {
       onPausedChanged: (p) => lastPaused = p,
       showInfo: widget.games.showInfo,
       infoLeading: widget.games.infoLeading,
+      infoBar: widget.games.infoBar,
       onNewGame: (d) {
         final old = clock;
         setState(() => _reset(d));
