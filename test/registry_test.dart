@@ -3,6 +3,7 @@ import 'package:game/src/core/difficulty.dart';
 import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/records.dart';
 import 'package:game/src/core/save_store.dart';
+import 'package:game/src/games/blocks/blocks_page.dart';
 import 'package:game/src/games/registry.dart';
 import 'package:game/src/games/sudoku/sudoku_page.dart';
 import 'package:game/src/l10n/app_localizations.dart';
@@ -149,7 +150,17 @@ void main() {
     final page = sudoku.buildPage(const NewGame(Difficulty.hard));
     expect(page, isA<SudokuPage>());
     expect((page as SudokuPage).launch, isA<NewGame>());
-    for (final id in GameId.values.where((g) => g != GameId.sudoku)) {
+  });
+
+  test('M2: 블록 내리기는 켜져 있고 buildPage가 BlocksPage, 나머지는 꺼짐', () {
+    final blocks = _g(GameId.blocks);
+    expect(blocks.enabled, isTrue);
+    expect(blocks.hasDifficulty, isFalse);
+    final page = blocks.buildPage(const NewGame());
+    expect(page, isA<BlocksPage>());
+    expect((page as BlocksPage).launch, isA<NewGame>());
+    const on = {GameId.sudoku, GameId.blocks};
+    for (final id in GameId.values.where((g) => !on.contains(g))) {
       expect(_g(id).enabled, isFalse, reason: id.name);
     }
   });
