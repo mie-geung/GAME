@@ -267,10 +267,17 @@ class _GameRow extends StatelessWidget {
                     ),
                     if (summary.isNotEmpty) ...[
                       const SizedBox(width: 8),
-                      Text(
-                        summary,
-                        style: GameText.small.copyWith(
-                          fontFeatures: GameText.tabular,
+                      // 큰 점수·작은 화면·큰 글자에서도 줄이 넘치지 않게
+                      // 남은 폭의 절반까지만 쓰고 넘으면 줄임표로 자른다.
+                      Flexible(
+                        child: Text(
+                          summary,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.end,
+                          style: GameText.small.copyWith(
+                            fontFeatures: GameText.tabular,
+                          ),
                         ),
                       ),
                     ],

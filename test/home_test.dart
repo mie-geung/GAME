@@ -257,4 +257,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(SettingsPage), findsNothing);
   });
+
+  testWidgets('아주 큰 기록 요약도 작은 화면·큰 글자에서 줄을 넘치지 않는다', (tester) async {
+    await pumpGameApp(
+      tester,
+      storage: MemoryStorage({
+        'records.blocks':
+            '{"v":1,"b":{"all":{"wins":0,"losses":0,"draws":0,"played":1,'
+            '"bestScore":2147483647}}}',
+      }),
+      games: FakeGames().both,
+      textScale: 1.3,
+    );
+    tester.view.physicalSize = const Size(320 * 3, 568 * 3);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.textContaining('2,147,483,647'), findsOneWidget);
+  });
 }
