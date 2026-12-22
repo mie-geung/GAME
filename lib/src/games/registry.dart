@@ -10,6 +10,8 @@ import '../widgets/game_icons.dart';
 import 'blocks/blocks_page.dart';
 import 'merge/merge_page.dart';
 import 'mines/mines_page.dart';
+import 'omok/omok_page.dart';
+import 'solitaire/solitaire_page.dart';
 import 'sudoku/sudoku_page.dart';
 
 /// 게임 화면을 여는 방법.
@@ -142,7 +144,7 @@ String winsSummary(AppLocalizations l, GameRecord r) {
 }
 
 /// 앱에 들어 있는 게임 6개. 순서는 Figma 01 순서.
-/// 아직 만들지 않은 게임은 `enabled: false`이고, 각 단계에서 켠다.
+/// M4부터 모두 켜져 있다(`enabled: true`).
 final List<GameInfo> gameRegistry = [
   GameInfo(
     id: GameId.sudoku,
@@ -206,7 +208,8 @@ final List<GameInfo> gameRegistry = [
     name: (l) => l.solitaireName,
     tagline: (l) => l.solitaireTagline,
     rules: (l) => [l.solitaireRule1, l.solitaireRule2, l.solitaireRule3],
-    buildPage: _notYet,
+    enabled: true,
+    buildPage: (launch) => SolitairePage(launch: launch),
     homeSummary: winsSummary,
     recordSummary: (l, r) {
       final b = r.bucket(null);
@@ -227,7 +230,8 @@ final List<GameInfo> gameRegistry = [
       Difficulty.normal => l.omokHintNormal,
       Difficulty.hard => l.omokHintHard,
     },
-    buildPage: _notYet,
+    enabled: true,
+    buildPage: (launch) => OmokPage(launch: launch),
     homeSummary: winsSummary,
     recordSummary: (l, r) {
       final b = r.bucket(null);
@@ -239,9 +243,6 @@ final List<GameInfo> gameRegistry = [
     },
   ),
 ];
-
-/// 아직 만들지 않은 게임의 화면. `enabled: false`라 불리지 않는다.
-Widget _notYet(GameLaunch launch) => const SizedBox.shrink();
 
 /// 이어 하기 카드 둘째 줄의 진행 글자("47칸 남음").
 String progressLabel(AppLocalizations l, SaveProgress p) => switch (p.kind) {

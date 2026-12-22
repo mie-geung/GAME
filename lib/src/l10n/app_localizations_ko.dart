@@ -497,4 +497,123 @@ class AppLocalizationsKo extends AppLocalizations {
   String mergeResultDetail(String best, String tile) {
     return '최고 점수 $best · 가장 큰 수 $tile';
   }
+
+  @override
+  String solitaireMoves(int count) {
+    return '이동 $count';
+  }
+
+  @override
+  String get solitaireHint => '카드를 누르면 갈 수 있는 곳으로 옮겨요';
+
+  @override
+  String get solitaireAutoFinish => '자동 정리';
+
+  @override
+  String get solitaireBoard => '카드 판';
+
+  @override
+  String solitaireStock(int count) {
+    return '덱, $count장';
+  }
+
+  @override
+  String get solitaireRecycle => '덱 다시 뒤집기';
+
+  @override
+  String get solitaireWaste => '넘긴 카드';
+
+  @override
+  String solitaireFoundation(String suit, String card) {
+    return '$suit 모으는 곳, $card';
+  }
+
+  @override
+  String solitaireFoundationEmpty(String suit) {
+    return '$suit 모으는 곳, 비어 있음';
+  }
+
+  @override
+  String solitaireColumnEmpty(int col) {
+    return '$col열, 비어 있음';
+  }
+
+  @override
+  String get solitaireFaceDown => '뒷면 카드';
+
+  @override
+  String solitaireCard(String rank, String suit) {
+    return '$suit $rank';
+  }
+
+  @override
+  String get suitHeart => '하트';
+
+  @override
+  String get suitSpade => '스페이드';
+
+  @override
+  String get suitDiamond => '다이아몬드';
+
+  @override
+  String get suitClub => '클로버';
+
+  @override
+  String get rankAce => '에이스';
+
+  @override
+  String get rankJack => '잭';
+
+  @override
+  String get rankQueen => '퀸';
+
+  @override
+  String get rankKing => '킹';
+
+  @override
+  String solitaireResultDetail(String moves, String best) {
+    return '이동 $moves · 가장 빠른 $best';
+  }
+
+  @override
+  String get omokMe => '나';
+
+  @override
+  String omokComputer(String level) {
+    return '컴퓨터 · $level';
+  }
+
+  @override
+  String get omokYourTurn => '내 차례';
+
+  @override
+  String get omokThinking => '생각 중';
+
+  @override
+  String get omokHint => '다섯 개를 먼저 한 줄로 이으면 이겨요';
+
+  @override
+  String get omokHintConfirm => '한 번 더 누르면 돌을 놓아요';
+
+  @override
+  String get omokBoard => '오목 판';
+
+  @override
+  String omokPointLabel(int row, int col, String content) {
+    return '$row행 $col열, $content';
+  }
+
+  @override
+  String get omokPointEmpty => '빈칸';
+
+  @override
+  String get omokPointBlack => '흑돌';
+
+  @override
+  String get omokPointWhite => '백돌';
+
+  @override
+  String omokPointLast(String content) {
+    return '$content, 마지막 수';
+  }
 }

@@ -28,6 +28,8 @@ typedef ResultChoice = ({ResultAction action, Difficulty? difficulty});
 /// - [subtitle]: 주면 "게임 이름 · 난이도" 대신 이 글("점수").
 /// - [detail]: 큰 숫자 아래 한 줄. 기록을 넣은 뒤 그 결과로 만든다.
 /// - [newGameLabel]: 먹색 버튼 글자("다시 하기"). 없으면 "새 게임".
+/// - [showNewBest]: false면 기록이 좋아져도 '최고 기록' 알약을 숨긴다(오목).
+///   기록은 그대로 넣는다.
 Future<ResultChoice> finishGame(
   BuildContext context, {
   required GameResult result,
@@ -37,6 +39,7 @@ Future<ResultChoice> finishGame(
   String? subtitle,
   String Function(RecordUpdate update)? detail,
   String? newGameLabel,
+  bool showNewBest = true,
 }) async {
   clock?.stop();
   final scope = AppScope.of(context);
@@ -57,7 +60,7 @@ Future<ResultChoice> finishGame(
       title: title,
       subtitle: sub,
       headline: headline,
-      isNewBest: update.isNewBest,
+      isNewBest: showNewBest && update.isNewBest,
       detail: detailText,
       newGameLabel: newGameLabel,
     );

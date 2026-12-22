@@ -16,10 +16,14 @@ Future<FakeGames> _open(
   MemoryStorage? storage,
   bool showInfo = true,
   Widget? infoLeading,
+  Widget? infoBar,
+  bool showNewBest = true,
 }) async {
   final fakes = FakeGames()
     ..showInfo = showInfo
-    ..infoLeading = infoLeading;
+    ..infoLeading = infoLeading
+    ..infoBar = infoBar
+    ..showNewBest = showNewBest;
   await pumpGameApp(
     tester,
     storage: storage ?? MemoryStorage(),
@@ -74,6 +78,48 @@ void main() {
     // 시계는 보이지 않아도 잰다.
     expect(fakePage(tester).clock.isRunning, isTrue);
     await unmount(tester);
+  });
+
+  testWidgets('infoBar: 정보 줄을 통째로 바꾸고(시간 글자 없음), 여백 위 4·아래 16', (tester) async {
+    const bar = SizedBox(key: ValueKey('bar'), height: 30);
+    await _open(tester, difficulty: true, infoBar: bar);
+    expect(find.byKey(const ValueKey('bar')), findsOneWidget);
+    expect(find.text('normal'), findsNothing);
+    expect(find.text('00:00'), findsNothing);
+    final barRect = tester.getRect(find.byKey(const ValueKey('bar')));
+    expect(barRect.top, 48 + 4);
+    expect(barRect.left, 16);
+    expect(
+      tester.getTopLeft(find.byKey(const ValueKey('fake-moves'))).dy,
+      barRect.bottom + 16,
+    );
+    // 시계는 보이지 않아도 잰다.
+    expect(fakePage(tester).clock.isRunning, isTrue);
+    await unmount(tester);
+  });
+
+  testWidgets('finishGame showNewBest: false면 첫 이김에도 최고 기록 알약이 없다', (
+    tester,
+  ) async {
+    final storage = MemoryStorage();
+    await _open(tester, storage: storage, showNewBest: false);
+    await tester.tap(find.byKey(const ValueKey('fake-win')));
+    await tester.pumpAndSettle();
+    expect(find.text('Won'), findsOneWidget);
+    expect(find.text('최고 기록'), findsNothing);
+    // 기록은 그대로 들어갔다.
+    expect(storage.values['records.blocks'], contains('"wins":1'));
+    await tester.tap(find.text('목록으로'));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('finishGame showNewBest 기본값(true)이면 첫 이김에 알약', (tester) async {
+    await _open(tester);
+    await tester.tap(find.byKey(const ValueKey('fake-win')));
+    await tester.pumpAndSettle();
+    expect(find.text('최고 기록'), findsOneWidget);
+    await tester.tap(find.text('목록으로'));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('? → 03 시트: 시계가 멈추고, 닫으면 다시 간다', (tester) async {

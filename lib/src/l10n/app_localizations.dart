@@ -638,7 +638,7 @@ abstract class AppLocalizations {
   /// No description provided for @omokHintHard.
   ///
   /// In en, this message translates to:
-  /// **'The computer looks further ahead'**
+  /// **'The computer looks two moves ahead'**
   String get omokHintHard;
 
   /// No description provided for @sudokuHint.
@@ -964,6 +964,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Best {best} · Top tile {tile}'**
   String mergeResultDetail(String best, String tile);
+
+  /// No description provided for @solitaireMoves.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves {count}'**
+  String solitaireMoves(int count);
+
+  /// No description provided for @solitaireHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a card to move it where it can go'**
+  String get solitaireHint;
+
+  /// No description provided for @solitaireAutoFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto finish'**
+  String get solitaireAutoFinish;
+
+  /// No description provided for @solitaireBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Card table'**
+  String get solitaireBoard;
+
+  /// No description provided for @solitaireStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock, {count, plural, =1{1 card} other{{count} cards}}'**
+  String solitaireStock(int count);
+
+  /// No description provided for @solitaireRecycle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the stock over'**
+  String get solitaireRecycle;
+
+  /// No description provided for @solitaireWaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Waste'**
+  String get solitaireWaste;
+
+  /// No description provided for @solitaireFoundation.
+  ///
+  /// In en, this message translates to:
+  /// **'{suit} pile, {card}'**
+  String solitaireFoundation(String suit, String card);
+
+  /// No description provided for @solitaireFoundationEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'{suit} pile, empty'**
+  String solitaireFoundationEmpty(String suit);
+
+  /// No description provided for @solitaireColumnEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Column {col}, empty'**
+  String solitaireColumnEmpty(int col);
+
+  /// No description provided for @solitaireFaceDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Face-down card'**
+  String get solitaireFaceDown;
+
+  /// No description provided for @solitaireCard.
+  ///
+  /// In en, this message translates to:
+  /// **'{rank} of {suit}'**
+  String solitaireCard(String rank, String suit);
+
+  /// No description provided for @suitHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'hearts'**
+  String get suitHeart;
+
+  /// No description provided for @suitSpade.
+  ///
+  /// In en, this message translates to:
+  /// **'spades'**
+  String get suitSpade;
+
+  /// No description provided for @suitDiamond.
+  ///
+  /// In en, this message translates to:
+  /// **'diamonds'**
+  String get suitDiamond;
+
+  /// No description provided for @suitClub.
+  ///
+  /// In en, this message translates to:
+  /// **'clubs'**
+  String get suitClub;
+
+  /// No description provided for @rankAce.
+  ///
+  /// In en, this message translates to:
+  /// **'Ace'**
+  String get rankAce;
+
+  /// No description provided for @rankJack.
+  ///
+  /// In en, this message translates to:
+  /// **'Jack'**
+  String get rankJack;
+
+  /// No description provided for @rankQueen.
+  ///
+  /// In en, this message translates to:
+  /// **'Queen'**
+  String get rankQueen;
+
+  /// No description provided for @rankKing.
+  ///
+  /// In en, this message translates to:
+  /// **'King'**
+  String get rankKing;
+
+  /// No description provided for @solitaireResultDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves {moves} · Fastest {best}'**
+  String solitaireResultDetail(String moves, String best);
+
+  /// No description provided for @omokMe.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get omokMe;
+
+  /// No description provided for @omokComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer · {level}'**
+  String omokComputer(String level);
+
+  /// No description provided for @omokYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get omokYourTurn;
+
+  /// No description provided for @omokThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get omokThinking;
+
+  /// No description provided for @omokHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Get five in a row first to win'**
+  String get omokHint;
+
+  /// No description provided for @omokHintConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to place'**
+  String get omokHintConfirm;
+
+  /// No description provided for @omokBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Omok board'**
+  String get omokBoard;
+
+  /// No description provided for @omokPointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {col}, {content}'**
+  String omokPointLabel(int row, int col, String content);
+
+  /// No description provided for @omokPointEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get omokPointEmpty;
+
+  /// No description provided for @omokPointBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'black stone'**
+  String get omokPointBlack;
+
+  /// No description provided for @omokPointWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'white stone'**
+  String get omokPointWhite;
+
+  /// No description provided for @omokPointLast.
+  ///
+  /// In en, this message translates to:
+  /// **'{content}, last move'**
+  String omokPointLast(String content);
 }
 
 class _AppLocalizationsDelegate

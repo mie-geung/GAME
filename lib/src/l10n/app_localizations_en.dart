@@ -341,7 +341,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get omokHintNormal => 'The computer looks one move ahead';
 
   @override
-  String get omokHintHard => 'The computer looks further ahead';
+  String get omokHintHard => 'The computer looks two moves ahead';
 
   @override
   String get sudokuHint => 'Tap a cell, then pick a number';
@@ -527,5 +527,130 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String mergeResultDetail(String best, String tile) {
     return 'Best $best · Top tile $tile';
+  }
+
+  @override
+  String solitaireMoves(int count) {
+    return 'Moves $count';
+  }
+
+  @override
+  String get solitaireHint => 'Tap a card to move it where it can go';
+
+  @override
+  String get solitaireAutoFinish => 'Auto finish';
+
+  @override
+  String get solitaireBoard => 'Card table';
+
+  @override
+  String solitaireStock(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards',
+      one: '1 card',
+    );
+    return 'Stock, $_temp0';
+  }
+
+  @override
+  String get solitaireRecycle => 'Turn the stock over';
+
+  @override
+  String get solitaireWaste => 'Waste';
+
+  @override
+  String solitaireFoundation(String suit, String card) {
+    return '$suit pile, $card';
+  }
+
+  @override
+  String solitaireFoundationEmpty(String suit) {
+    return '$suit pile, empty';
+  }
+
+  @override
+  String solitaireColumnEmpty(int col) {
+    return 'Column $col, empty';
+  }
+
+  @override
+  String get solitaireFaceDown => 'Face-down card';
+
+  @override
+  String solitaireCard(String rank, String suit) {
+    return '$rank of $suit';
+  }
+
+  @override
+  String get suitHeart => 'hearts';
+
+  @override
+  String get suitSpade => 'spades';
+
+  @override
+  String get suitDiamond => 'diamonds';
+
+  @override
+  String get suitClub => 'clubs';
+
+  @override
+  String get rankAce => 'Ace';
+
+  @override
+  String get rankJack => 'Jack';
+
+  @override
+  String get rankQueen => 'Queen';
+
+  @override
+  String get rankKing => 'King';
+
+  @override
+  String solitaireResultDetail(String moves, String best) {
+    return 'Moves $moves · Fastest $best';
+  }
+
+  @override
+  String get omokMe => 'You';
+
+  @override
+  String omokComputer(String level) {
+    return 'Computer · $level';
+  }
+
+  @override
+  String get omokYourTurn => 'Your turn';
+
+  @override
+  String get omokThinking => 'Thinking';
+
+  @override
+  String get omokHint => 'Get five in a row first to win';
+
+  @override
+  String get omokHintConfirm => 'Tap again to place';
+
+  @override
+  String get omokBoard => 'Omok board';
+
+  @override
+  String omokPointLabel(int row, int col, String content) {
+    return 'Row $row, column $col, $content';
+  }
+
+  @override
+  String get omokPointEmpty => 'empty';
+
+  @override
+  String get omokPointBlack => 'black stone';
+
+  @override
+  String get omokPointWhite => 'white stone';
+
+  @override
+  String omokPointLast(String content) {
+    return '$content, last move';
   }
 }

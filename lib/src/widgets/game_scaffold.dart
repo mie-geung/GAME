@@ -36,7 +36,11 @@ class GameScaffold extends StatefulWidget {
     this.pauseOnInactive = false,
     this.showInfo = true,
     this.infoLeading,
-  });
+    this.infoBar,
+  }) : assert(
+         infoBar == null || (showInfo && infoLeading == null),
+         'infoBar는 showInfo·infoLeading과 함께 쓰지 않는다',
+       );
 
   final GameInfo game;
 
@@ -80,6 +84,10 @@ class GameScaffold extends StatefulWidget {
   /// 정보 줄 왼쪽 글 앞에 놓을 작은 위젯(지뢰 찾기 깃발 아이콘).
   /// 글과 뜻이 같으므로 화면 읽기에서는 뺀다.
   final Widget? infoLeading;
+
+  /// 정보 줄 안을 통째로 바꿀 위젯(오목: 돌 표시 + 차례 알약).
+  /// 주면 왼쪽 글·시간 글자를 그리지 않는다(시계는 그대로 잰다).
+  final Widget? infoBar;
 
   @override
   State<GameScaffold> createState() => GameScaffoldState();
@@ -261,6 +269,11 @@ class GameScaffoldState extends State<GameScaffold> {
               ),
               if (!widget.showInfo)
                 const SizedBox(height: 20)
+              else if (widget.infoBar != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  child: widget.infoBar,
+                )
               else
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 15),

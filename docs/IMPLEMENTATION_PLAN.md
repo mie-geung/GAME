@@ -130,9 +130,10 @@ lib/
 - 테스트: 지뢰 배치 안전성, 퍼짐, 승패 판정, 합치기 규칙 표준 사례 전부, 게임 끝 판정, 직렬화.
 
 ### M4 솔리테어 + 오목 (PR 5)
-- 솔리테어(클론다이크, 한 장 뒤집기): 52장, 7열, 덱/버림/모으는 곳 4. 카드를 탭하면 갈 수 있는 곳으로 자동 이동(우선순위: 모으는 곳 → 다른 열(뒤집힌 카드가 드러나는 곳 우선)). 끌어서 옮기기도 지원. 덱을 다 넘기면 다시 뒤집기(무제한). 되돌리기(무제한). 모든 카드가 앞면이면 '자동 정리'로 한 번에 끝. 이기면 기록(이긴 판, 가장 빠른 시간, 이동 수). 카드 그림은 직접 그린 단순한 글자 + 무늬(무늬는 CustomPainter로 그림 — ♠♥♦♣ 글자는 Inter에 없고 iOS에서 그림 문자로 바뀔 수 있음).
-- 오목: 15×15, 나는 흑(먼저), 컴퓨터 백. 규칙: 정확히 다섯(장목은 승리 아님 — (제안) 단순화: 다섯 이상이면 승리). 컴퓨터: 점수표 평가(열린 넷·막힌 넷·열린 셋…) + 쉬움(무작위성 큼)/보통(1수 평가)/어려움(2수 탐색 + 위협 우선). 컴퓨터 생각은 isolate나 프레임 분할로 화면 멈춤 없이(< 500ms). 마지막 수 빨간 점. 되돌리기 = 내 수와 컴퓨터 수 한 쌍. 무승부(판이 가득 참) 처리. 기록: 이긴/진 판.
-- 테스트: 솔리테어 이동 규칙 전부, 자동 이동 우선순위, 승리 판정, 직렬화. 오목 승리 판정(가로·세로·대각 둘), AI가 즉시 이기는 수/막아야 할 수를 고르는지.
+상세 결정은 아래 'M4 계획 확인 결과'를 따른다(이 절과 다르면 그 절이 우선).
+- 솔리테어(클론다이크, 한 장 뒤집기): 52장, 7열, 덱/버림/모으는 곳 4(무늬마다 자리 고정, Figma 14 순서 하트·스페이드·다이아몬드·클로버). 카드를 탭하면 갈 수 있는 곳으로 자동 이동(우선순위: 모으는 곳 → 카드가 있는 다른 열(왼쪽부터) → 빈 열(K일 때만)). 끌어서 옮기기도 지원. 덱을 다 넘기면 다시 뒤집기(무제한). 되돌리기(최근 1000번 — 저장 크기 때문, 사실상 무제한). 열에 뒷면 카드가 하나도 없으면 '자동 정리' 버튼으로 한 번에 끝(덱에 카드가 남아 있어도 됨). 이기면 기록(이긴 판, 가장 빠른 시간, 이동 수). 카드 그림은 직접 그린 단순한 글자 + 무늬(무늬는 CustomPainter로 그림 — ♠♥♦♣ 글자는 Inter에 없고 iOS에서 그림 문자로 바뀔 수 있음).
+- 오목: 15×15, 나는 흑(먼저), 컴퓨터 백. 규칙: 다섯 이상 이으면 승리(장목 포함, 금수 없음 — (제안) 단순화). 컴퓨터: 점수표 평가(열린 넷·막힌 넷·열린 셋…) + 쉬움(위 3수 중 무작위, 막기 50%)/보통(1수 평가)/어려움(위 12수 × 상대 최선 응수 2수 탐색 + 위협 우선). 컴퓨터 생각은 **메인 isolate에서 동기로**, 후보 수를 고정 개수로 묶어(시간이 아니라 개수 예산) 몇 ms 안에 끝낸다. '생각 중'을 보이려고 350ms `Timer` 뒤에 계산한다(isolate 없음 — 위젯 테스트 가짜 시간 문제, M1과 같은 이유). 마지막 수 빨간 점. 되돌리기 = 내 수와 컴퓨터 수 한 쌍(무제한, 수 목록이 곧 기록). 무승부(판이 가득 참) 처리. 기록: 이긴/진/비긴 판(버킷 all).
+- 테스트: 'M4 계획 확인 결과 > 테스트 목록'.
 
 ### M5 점검·출시 준비 (PR 6)
 - 통합 테스트(Linux): 각 게임 시작 → 몇 수 → 앱 재시작(저장 유지) → 이어 하기.
@@ -294,7 +295,7 @@ class RecordUpdate { final RecordBucket before, after; final bool isNewBest; }
 | 블록 내리기 | all | ended(score) | "최고 점수 12,480" | "최고 12,480" |
 | 지뢰 찾기 | 난이도별 | won/lost | 스도쿠와 같은 꼴 | "최고 01:36" |
 | 숫자 합치기 | all | ended(score, maxTile) — 2048 이후 '계속하기'해도 결과는 끝날 때 한 번 | "최고 점수 8,420 · 가장 큰 수 512" | "최고 8,420" |
-| 솔리테어 | all | won(moves)/lost(포기는 기록 안 함) | "7판 이김 · 가장 빠른 03:58" | "이긴 판 7" |
+| 솔리테어 | all | won(moves)만(진 판·포기는 기록 안 함, M4 확인) | "7판 이김 · 가장 빠른 03:58" | "이긴 판 7" |
 | 오목 | all | won/lost/draw | "3판 이김 · 2판 짐" | "이긴 판 3" |
 
 기록이 없으면 홈 요약은 빈칸, 기록 화면 값은 "—". 중간에 그만둔(새 게임으로 버린) 판은 기록하지 않는다.
@@ -1081,3 +1082,291 @@ class MergePageState extends State<MergePage> with SingleTickerProviderStateMixi
 - `fromJson`의 모든 접근이 형 검사 안, 끝난 판(지뢰 이긴 판·합치기 막힌 판) 부활 없음.
 - 결과 지연 `Timer`가 dispose·새 게임에서 취소되는지, 그 사이 입력·저장이 막히는지.
 - 상표(A-5): '2048'·'마인스위퍼' 글자 없음, 숫자 색 한 가지, 회색 타일.
+
+## M4 계획 확인 결과 (계획 확인 스레드)
+
+2026-12-22. M4 글을 main의 코드(M0 `core/`·`widgets/game_scaffold.dart`·`result_dialog.dart`·`tool_button.dart`·`game_icons.dart`, M1~M3 페이지·엔진·테스트 패턴, `registry.dart`의 솔리테어·오목 항목과 기존 l10n 키), `docs/qa/m0~m3-audit.md` NOTE, Figma 14(4:199)·15(4:330)의 `get_metadata`와 화면 픽셀에 대조했다.
+아래 결정이 M4 개발의 기준이다. 본문 M4와 다르면 이 절을 따른다(본문의 모순은 이미 고쳤다: 되돌리기 상한, 오목 AI를 isolate 대신 동기, 솔리테어 결과는 이긴 판만).
+
+### A. 찾은 문제와 위험 (먼저 읽기)
+
+1. **오목 AI는 isolate·`compute`를 쓰지 않는다.** `testWidgets`의 가짜 시간 안에서 isolate 결과는 `runAsync` 없이 오지 않아 테스트가 멈춘다(M1 A-1과 같은 이유). `Stopwatch` 시간 예산도 쓰지 않는다(가짜 시간에서도 진짜로 흐르고, 같은 판에서 결과가 달라져 테스트가 흔들림). 대신 **개수 예산**: 후보 수를 '돌 둘레 2칸 안 빈칸'으로 좁히고(최대 225), 어려움도 위 12수 × 상대 응수 전부 1번 평가만 한다 → 한 수에 평가 약 12×225×4방향 = 1만 번 남짓, 데스크톱 디버그에서도 수 ms. 같은 판·같은 seed면 늘 같은 수(결정적). M5의 'AI 시간 측정 테스트'를 이번에 앞당겨 넣는다(C).
+2. **'생각 중'이 보이게 350ms 기다린다.** 내 수 → `setState(thinking)` → `Timer(350ms)` → 콜백에서 동기 계산 + 둠. 이 `Timer`는 멈춤 시트·규칙 시트·앱 숨김(`onPausedChanged(true)`)에서 취소하고, 다시 돌 때(`false`) 컴퓨터 차례면 새로 건다. `GameScaffold.leave()`는 `onPausedChanged`를 부르지 않으므로 콜백 첫 줄에서 `!mounted || isOver || !clock.isRunning`이면 아무것도 안 한다(M2 A-5와 같은 문지기). `dispose`에서 취소.
+3. **Figma 15에는 시간 표시가 없다.** 정보 줄 자리에 "● 나 ○ 컴퓨터 · 보통"과 오른쪽 "내 차례" 알약(76×30)이 있다 → `GameScaffold`에 `infoBar` 위젯 매개변수 추가(B-9). 시간은 보이지 않아도 재고 저장한다(홈 카드 "12:34 · 23수").
+4. **오목 결과 카드의 '최고 기록' 알약.** M0 기록 규칙상 이긴 판은 `bestMs`를 갱신하므로 가장 빨리 이긴 판에 '최고 기록'이 뜬다. 오목 기록 화면은 이긴/진 판만 보이므로 헷갈린다 → `finishGame`에 `bool showNewBest = true` 추가, 오목은 false(B-9).
+5. **작은 화면 오목 터치.** 393 폭에서 줄 간격 24(Figma). 375 폭에서 좌우 여백 16을 그대로 두면 22.9로 24보다 작다 → 판 한 변을 360까지 키우되 좌우 여백은 최소 4(375 → 여백 7.5, 판 360, 줄 간격 24). 320 폭은 판 312, 줄 간격 20.8 → **줄 간격이 24보다 작을 때만 '두 번 눌러 두기'**(첫 탭 = 흐린 미리보기 돌, 같은 점 다시 탭 = 둠, 다른 점 탭 = 미리보기 옮김). 393·375에서는 한 번 탭으로 둔다. 점검 기록에 M5 예외로 적는다.
+6. **솔리테어 긴 열이 화면을 넘는다.** 한 열 최대 19장(뒷면 6 + 앞면 K~A 13). Figma 간격(뒷면 12, 앞면 24, 카드 66)이면 393×852에서 426px로 맞지만, 375×667·320×568·글자 1.3/2.0에서는 넘친다 → 열마다 간격을 줄이는 규칙(B-4). 카드 크기는 폭으로만 정하고 판 중간에 바뀌지 않는다. 아주 낮은 화면에서는 앞면 간격이 카드 높이의 20%보다 작아질 수 있다(숫자 일부 가림) → M5 예외로 기록.
+7. **'뒤집힌 카드가 드러나는 곳 우선'은 대상 고르기와 무관하다**(드러남은 출발 열이 정한다). 그래서 탭 우선순위를 "모으는 곳 → 카드 있는 다른 열(왼쪽부터) → 빈 열(K로 시작하는 묶음이고, 이미 열 맨 아래(0번)인 K가 아닐 때만)"으로 확정. 쓸모없는 K 왕복을 막는다.
+8. **솔리테어 '짐'은 없다.** 더 둘 수 없는 판을 알아내기는 덱 무제한 반복 때문에 어렵고 v1 범위 밖. 결과는 이긴 판만 기록하고, 새 게임으로 버린 판은 기록하지 않는다(M0 B-7 표 고침). "더 옮길 카드 없음" 안내도 v1에서 하지 않는다(NOTE).
+9. **자동 정리 조건 = 열에 뒷면 카드가 없음**(덱·버림에 카드가 남아도 됨). 한 장 뒤집기·무제한 반복이면 이때 늘 이길 수 있다: 남은 카드 중 가장 낮은 카드 m은, 열에 있으면 그 열의 맨 끝(앞면 묶음은 아래로 갈수록 낮음)이고 덱·버림에 있으면 넘기다 보면 나온다. m보다 낮은 카드는 모두 모으는 곳에 있으므로 m의 무늬 자리는 m−1이다. 귀납으로 끝까지 간다 → 엔진 `autoFinish()`가 이 순서대로 둔다(B-2).
+10. **되돌리기 '무제한' vs 저장 256KB.** 덱을 계속 넘기면 동작 수가 수천이 될 수 있다 → 되돌리기 스택(메모리·저장 모두) 최근 **1000개**, 한 개 = 작은 정수 1개(B-2) → 저장 < 12KB. 오목은 수 목록 자체가 기록이라 상한 없음(최대 225개).
+11. **카드 무늬 글자(♠♥♦♣) 금지**(M0 A-6) → `SuitPainter`로 그림. `source_rules_test`에 "lib/에 ♠♥♦♣ 글자 없음" 추가.
+12. **`pumpAndSettle` 사용 가능**(두 게임 모두 Ticker 고리 없음). 다만 결과 지연 `Timer`(600ms)·오목 생각 `Timer`(350ms)는 `pump(Duration)`으로 밀어야 하고, `dispose`·새 게임에서 꼭 취소한다. 솔리테어 카드 움직임은 `AnimatedPositioned`(끝나면 멈춤).
+13. 상표 거리: '클론다이크'·'Klondike' 글자는 화면에 쓰지 않는다(이름은 '솔리테어'). 초록 펠트 바탕·특정 OS 카드 뒷면 그림 없음(흰 바탕, 먹색 뒷면 + 안쪽 선, Figma 14). 오목은 일반 이름, '렌주'·'Gomoku Pro' 등 다른 제품 이름 없음.
+14. `omokHintHard` en/ko 뜻 맞추기(M0 NOTE): en "The computer looks two moves ahead".
+
+### B. 결정 사항
+
+#### B-1. 파일
+
+```
+lib/src/games/solitaire/
+  cards.dart              # Suit, 카드 번호 도우미(순수 Dart)
+  solitaire_engine.dart   # SolitaireEngine, 되돌리기 코드, toJson/fromJson (순수 Dart, dart:math만)
+  solitaire_layout.dart   # SolitaireLayout: 카드 크기·자리·열 간격 계산, 위치 → 대상 찾기 (flutter의 dart:ui Rect/Offset만)
+  solitaire_page.dart     # SolitairePage: GameScaffold + 판 + 도구, 저장·끝
+  solitaire_board.dart    # SolitaireBoard(카드 Stack + 판 전체 제스처), CardView, CardBackPainter, SuitPainter
+lib/src/games/omok/
+  omok_engine.dart        # Stone, OmokStatus, OmokEngine, toJson/fromJson (순수 Dart)
+  omok_ai.dart            # chooseOmokMove(엔진, 난이도, Random) (순수 Dart)
+  omok_page.dart          # OmokPage: GameScaffold(infoBar) + 판 + 되돌리기, 생각 Timer, 저장·끝
+  omok_board.dart         # OmokBoard(CustomPainter + 판 전체 제스처), OmokInfoBar, TurnPill
+```
+`registry.dart`: 솔리테어 `enabled: true`, `buildPage: (l) => SolitairePage(launch: l)`; 오목 `enabled: true`, `buildPage: (l) => OmokPage(launch: l)`. 이제 6개 모두 켜진다. `source_rules_test`에 "cards·solitaire_engine·omok_engine·omok_ai에 flutter import 없음"과 A-11 추가.
+
+#### B-2. 솔리테어 엔진
+
+```dart
+enum Suit { heart, spade, diamond, club }   // 순서 = 모으는 곳 자리(Figma 14), 이름이 저장·라벨용
+// 카드 번호 id 0~51: suit = Suit.values[id ~/ 13], rank = id % 13 + 1 (1=A, 11=J, 12=Q, 13=K)
+bool isRed(int id);  // heart, diamond
+
+/// 더미 번호: 0 덱(stock), 1 버림(waste), 2~5 모으는 곳(Suit.index + 2), 6~12 열 0~6.
+class SolitaireEngine {
+  static const stock = 0, waste = 1, foundation0 = 2, column0 = 6, undoLimit = 1000;
+  SolitaireEngine.deal(Random random);
+  static SolitaireEngine? fromJson(Object? json);
+  Map<String, Object?> toJson();
+
+  List<int> get stockCards;            // 마지막이 맨 위(다음에 넘길 카드)
+  List<int> get wasteCards;            // 마지막이 맨 위(앞면)
+  int foundationCount(Suit s);         // 0~13 (그 무늬 A부터 차례로)
+  List<int> column(int c);             // 0번이 맨 아래(가장 먼저 놓인 카드)
+  int faceDownCount(int c);            // 열 아래쪽 뒷면 장수
+  int get moves;                       // 이동 수(정보 줄 "이동 34")
+  int get cardsLeft;                   // 52 - 모으는 곳 합 (이어 하기 "남은 카드 N장")
+  bool get canUndo; bool get isWon; bool get canAutoFinish;
+
+  bool drawOrRecycle();                // 덱 탭
+  bool canMove(int from, int index, int to);
+  bool move(int from, int index, int to); // index: 열이면 옮길 묶음의 첫 카드 자리, 덱·버림·모으는 곳이면 맨 위만
+  int? autoTarget(int from, int index);   // 탭 자동 이동 대상(없으면 null)
+  bool tap(int from, int index);          // autoTarget이 있으면 move
+  List<({int card, int from, int to})> autoFinish(); // 둔 카드들(화면 애니메이션용). 끝나면 isWon
+  bool undo();
+}
+```
+규칙(단위 테스트로 고정):
+- **섞기·나누기**: `deck = [0..51]`, Fisher–Yates를 직접 쓴다(`for i = 51 downTo 1: j = random.nextInt(i + 1); swap(i, j)` — `List.shuffle`은 SDK가 바뀌면 순서가 달라질 수 있음). 나누기: `k = 0; for row 0..6: for col row..6: column[col].add(deck[k++])` → 열 c에 c+1장, 각 열 맨 위 1장만 앞면(`faceDown[c] = c`). 남은 24장 `deck[28..51]`이 덱(리스트 순서 그대로, 마지막이 맨 위). seed는 저장하지 않는다(배치를 저장).
+- **덱 탭** `drawOrRecycle()`: 덱에 카드가 있으면 맨 위 1장을 버림 맨 위로(앞면). 덱이 비고 버림이 있으면 **다시 뒤집기**: 덱 = 버림을 뒤집은 순서(버림 맨 아래 카드가 덱 맨 위 → 처음과 같은 순서로 다시 나옴), 버림 비움. 둘 다 비면 false. 횟수 무제한. 둘 다 `moves + 1`.
+- **놓을 수 있음**:
+  - 모으는 곳 s: 한 장만. 카드 무늬 = s이고 `rank == foundationCount(s) + 1`.
+  - 열: 비었으면 K로 시작하는 묶음만. 아니면 맨 위 카드와 색이 다르고 `rank == 맨 위 rank − 1`.
+  - 출발: 열(앞면인 아무 카드부터 끝까지 묶음), 버림 맨 위, 모으는 곳 맨 위(끌기로만, 탭은 B-5). 덱에서 직접 옮기기 없음. 같은 더미로는 false.
+- **열의 앞면 묶음은 늘 '번갈아 색 + 하나씩 내려감'**(놓는 규칙이 지켜 줌, `fromJson`에서도 검사). 그래서 앞면인 어느 카드부터든 묶음으로 옮길 수 있다.
+- **자동 뒤집기**: 열에서 카드를 빼서 맨 위가 뒷면이 되면 바로 앞면으로(같은 동작의 일부, 되돌리면 다시 뒷면).
+- **이동 수**: 성공한 `move`·`drawOrRecycle`마다 +1. `undo`는 이동 수를 바꾸지 않는다(늘지도 줄지도 않음). `autoFinish`는 모으는 곳에 놓은 카드 수만큼 +1(그 안의 덱 넘기기는 세지 않음). `0..2³¹−1`로 자름.
+- **탭 자동 이동** `autoTarget(from, index)`:
+  1. 옮길 것이 한 장(열 맨 위·버림 맨 위)이고 그 무늬 모으는 곳에 놓을 수 있으면 → 모으는 곳.
+  2. 열 0→6 순서로(출발 열 빼고) **카드가 있는** 열 중 놓을 수 있는 첫 열.
+  3. 묶음 첫 카드가 K이고, 출발이 열 0번 자리(이미 맨 아래 K)가 아니면 → 첫 빈 열.
+  4. 없으면 null(아무 일 없음, 피드백 없음).
+  - 모으는 곳·덱·뒷면 카드를 탭하면 자동 이동 없음(덱은 `drawOrRecycle`).
+- **이김** `isWon`: 네 모으는 곳 모두 13. 그 뒤 모든 입력 false.
+- **자동 정리** `canAutoFinish`: 안 끝났고 모든 열 `faceDownCount == 0`. `autoFinish()`: 반복 — 남은 카드 중 (rank, suit.index)가 가장 작은 카드 m을 찾음 → 열 맨 위나 버림 맨 위면 모으는 곳으로, 덱·버림 안쪽이면 m이 버림 맨 위가 될 때까지 `drawOrRecycle`(이동 수 세지 않음). 안전 상한 52 × 26번 반복. 되돌리기 스택은 비운다(이긴 판).
+- **되돌리기 코드**(동작 하나 = 정수 하나): `kind | from << 2 | to << 6 | count << 10 | flipped << 15`. kind 0 덱 넘김, 1 다시 뒤집기, 2 옮기기. `count` 1~13, `flipped`은 옮긴 뒤 출발 열 맨 위를 앞면으로 바꿨는지. 되돌리기: 0 → 버림 맨 위를 덱 맨 위로; 1 → 버림 = 덱을 뒤집은 순서, 덱 비움; 2 → (flipped면 출발 열 맨 위를 뒷면으로 먼저) `to` 맨 위 count장을 `from`으로. 스택 1000 넘으면 가장 오래된 것 버림.
+
+`state`(SavedGame.state) JSON:
+```json
+{"stock":[12,40,…],"waste":[7,…],"found":[1,2,0,0],
+ "cols":[[51,38,…],…7개],"down":[0,1,2,3,4,4,5],"moves":34,"undo":[2114,1,0,…]}
+```
+- `fromJson` 검사(하나라도 틀리면 null → 페이지가 `saves.delete` 후 새 판): 모두 정수 목록; `found` 4개 0~13; `cols` 7개; `down` 7개, `0 ≤ down[c] ≤ len`, 카드가 있으면 `down[c] < len`(맨 위는 늘 앞면); 덱·버림·열 카드 + 모으는 곳이 뜻하는 카드(무늬 s의 rank 1..found[s])가 **0~51을 정확히 한 번씩**; 각 열 앞면 묶음이 번갈아 색·하나씩 내려감; 이긴 판(found 모두 13)이면 null; `moves` 0..2³¹−1(아니면 0). `undo`는 모양이 틀리거나 **복사본에서 끝까지 되돌려 보니 안 맞으면 undo만 비움**(판은 살림), 1000개 넘으면 뒤쪽 1000개만.
+- `SavedGame(game: solitaire, difficulty: null, elapsedMs, progress: SaveProgress(ProgressKind.cardsLeft, cardsLeft), state)`. 최악 크기 < 16KB 테스트.
+
+#### B-3. 솔리테어 페이지 흐름 (`SolitairePage`)
+
+```dart
+class SolitairePage extends StatefulWidget {
+  const SolitairePage({super.key, required this.launch, this.random});
+}
+```
+- `NewGame` → `SolitaireEngine.deal(random)`, `GameClock()..start()`, 첫 프레임 뒤 저장. `ResumeGame` → `fromJson`(null이면 삭제 + 새 판), `GameClock(initialMs)..start()`(멈춤 시트 없이 바로 — 턴제, 스도쿠와 같음).
+- 상태가 바뀐 동작마다 `setState` + `unawaited(_save())`. `_save`: `isOver`면 무시.
+- 피드백: 카드 옮김 `place()`, 덱 넘김 `tap()`, 이김 `success()`. 자동 이동 대상이 없으면 아무것도 안 함.
+- 이김(`isWon`): 즉시 `clock.pause()` + `setState(isOver = true)` + `saves.delete` + 결과를 들고 있다가 **600ms 뒤**(`Timer`, M3 지뢰 `_end/_finish`와 같은 꼴 — 위에 시트가 있으면 닫힌 뒤, 나가면 `dispose`에서 기록만) `finishGame(result: GameResult(game: solitaire, outcome: won, elapsedMs, moves: engine.moves), title: l.resultWon, headline: formatClock(elapsedMs), detail: (u) => l.solitaireResultDetail(formatNumber(moves), u.after.bestMs == null ? l.noRecord : formatClock(u.after.bestMs!)))`. '새 게임' → 바로 새 판(난이도 없음).
+- 자동 정리 버튼: `engine.autoFinish()` → 카드가 250ms 동안 모으는 곳으로 날아감(`AnimatedPositioned`) → 위 이김 흐름(600ms 뒤 결과).
+- `onNewGame(_)`: 옛 시계 dispose, 새 판·시계 시작, `isOver=false`, 끌기·타이머 취소, 저장.
+- `GameScaffold(infoLeft: l.solitaireMoves(moves), hint: l.solitaireHint, tools: 도구 줄, board: Expanded(LayoutBuilder))`.
+- 도구 줄: `ToolButton(되돌리기, onPressed: canUndo && !isOver ? _undo : null)` + `engine.canAutoFinish`일 때만 그 오른쪽에 `ToolButton(icon: Icons.done_all, label: l.solitaireAutoFinish)`(사이 42). 되돌리기 피드백 `tap()`, 저장.
+- 키보드(`Focus(autofocus)`): Space·D 덱 넘김, Backspace·U·Ctrl/⌘+Z 되돌리기, A 자동 정리(가능할 때), Esc/P 멈춤 시트.
+
+#### B-4. 솔리테어 화면 (Figma 14, 393 폭 `get_metadata`·픽셀)
+
+| 부분 | 값 |
+|---|---|
+| 정보 줄 | 왼쪽 "이동 34"(기존 `infoLeft`), 오른쪽 시간 |
+| 카드 | 393에서 46×66, 열 간격 6.33(피치 52.33), x 16.5. 일반식: `cardW = (W − 32) / (7 + 6 × 0.1377)`, `gap = cardW × 0.1377`, `cardH = cardW × 66/46`, 모서리 `cardW × 6/46`(393에서 6) |
+| 윗줄 | 정보 줄 아래(y 140). 자리 0 덱, 1 버림, 2 비움, 3~6 모으는 곳(하트·스페이드·다이아몬드·클로버) |
+| 열 | 윗줄 카드 아래 `cardH × 24/66`(393에서 24, y 230). 뒷면 간격 `cardH × 12/66`(12), 앞면 간격 `cardH × 24/66`(24) |
+| 앞면 | 흰색 + 1px `border` #D9D9D9. 왼쪽 위(안쪽 5, 3) 숫자 Inter SemiBold `cardW × 13/46`, 오른쪽 위 작은 무늬 `cardW × 12/46` 상자(카드 오른쪽에서 5). **맨 위 카드(열 끝·버림·모으는 곳)만** 가운데 아래쪽(y + cardH × 30/66)에 큰 무늬 `cardW × 26/46`. 빨강 무늬 `cardRed` #E0524F, 검정 `ink`. 숫자 글자는 `TextScaler.noScaling` |
+| 뒷면 | `ink` 채움 + 안쪽 4 띄운 모서리 `cardW × 4/46` 선 1px 새 색 `GameColors.cardBackLine` #474747(픽셀 확인) |
+| 빈 모으는 곳 | `surface` #F5F5F5 채움, 가운데 그 무늬 `cardW × 20/46` 크기 `border` #D9D9D9 색 |
+| 빈 덱(버림만 남음) | `surface` 채움 + 가운데 `Icons.refresh` `border` 색(탭 = 다시 뒤집기). 덱·버림 모두 비면 `surface`만 |
+| 빈 열 | `surface` 채움(무늬 없음) — K를 놓는 자리 표시 |
+| 되돌리기·안내 | 판(`Expanded`) 아래 도구 줄, 그 아래 `hint` "카드를 누르면 갈 수 있는 곳으로 옮겨요"(Figma: y 700·770 — 판이 남은 높이를 다 쓰므로 아래에 붙음) |
+
+- **열 간격 줄이기**(열마다, A-6): 열 영역 높이 `T = 판 높이 − cardH − rowGap`. `avail = T − cardH`. `need = down × dDown + (up − 1) × dUp`. `need > avail`이면 먼저 `dDown = max(cardH × 4/66, (avail − (up−1) × dUp) / down)`, 그래도 넘치면 `dUp = max(2, (avail − down × dDown) / (up − 1))`. 393×852 Figma 상태는 줄지 않음.
+- 판 = `RepaintBoundary(Stack)`: 빈 자리 그림 + 카드 52장 각각 `AnimatedPositioned(key: ValueKey(card), duration: 200ms, curve: easeOutCubic)`. z 순서는 덱 → 버림 → 모으는 곳 → 열(아래 카드부터) → 끄는 묶음(맨 위). `MediaQuery.disableAnimationsOf`면 `Duration.zero`. 덱 안의 카드는 맨 위 1장만 그리고 나머지는 같은 자리에 겹쳐 둔다(`Offstage` 아님 — 날아갈 때 출발점이 맞게).
+- 테스트용 키: `Key('card-$id')`, `Key('pile-$n')`.
+
+#### B-5. 솔리테어 입력
+
+- 판 전체 `GestureDetector(behavior: opaque, onTapUp, onPanStart/Update/End/Cancel)` 하나. 카드마다 제스처를 달지 않는다. `SolitaireLayout`이 위치 → (더미, index)를 돌려준다: z 순서 위에서부터, 보이는 카드 사각형 안에 있는 첫 카드. 빈 자리 사각형도 대상.
+- **탭**: 덱 자리 → `drawOrRecycle`; 버림 맨 위·열의 앞면 카드 → `tap(from, index)`; 그 밖(뒷면, 모으는 곳, 버림 아래, 빈 자리) → 무시.
+- **끌기**: 시작점이 열의 앞면 카드·버림 맨 위·모으는 곳 맨 위일 때만. 손가락을 따라 그 묶음을 맨 위 층에 그린다(애니메이션 없이). 끝: 끄는 묶음 첫 카드의 **가운데 점**이 들어간 대상 영역 — 모으는 곳은 카드 사각형을 gap/2만큼 넓힌 것(한 장일 때만), 열은 `x ∈ [열 x − gap/2, 열 x + cardW + gap/2]`, `y ≥ 열 영역 위 − gap/2`(아래 끝까지). 놓을 수 있으면 `move`(제자리 스냅, 애니메이션 없음), 아니면 묶음이 원래 자리로 200ms 돌아감. 뒷면·덱에서 시작한 끌기는 무시. 멈춤·결과·새 게임에서 끌기 취소.
+- 끝난 판(`isOver`)·자동 정리 중에는 모든 입력 무시.
+- **화면 읽기**: 보이는 카드마다 `Semantics(button: 앞면, label: …, onTap: 탭 동작)`. 라벨: 앞면 `solitaireCard(rank, suit)`("하트 7" / "7 of hearts"), 뒷면 `solitaireFaceDown`. 자리: 덱 `solitaireStock(count)`(onTap 넘기기), 빈 덱 `solitaireRecycle`, 버림 `solitaireWaste`, 모으는 곳 `solitaireFoundation(suit, card)`/`solitaireFoundationEmpty(suit)`, 빈 열 `solitaireColumnEmpty(col)`. 판 `Semantics(container, label: solitaireBoard)`. 끌기의 대체는 탭 자동 이동(NOTE: 원하는 다른 대상으로 보내는 화면 읽기 동작은 v1 없음).
+
+#### B-6. 오목 엔진
+
+```dart
+enum Stone { none, black, white }
+enum OmokStatus { playing, blackWon, whiteWon, draw }
+class OmokEngine {
+  static const size = 15, cellCount = 225;   // 칸 i = row*15 + col
+  OmokEngine();
+  static OmokEngine? fromJson(Object? json);
+  Map<String, Object?> toJson();
+  Stone at(int i);
+  List<int> get moves;          // 둔 순서. 짝수 번째(0,2,…) 흑 = 나
+  int? get lastMove;
+  Stone get toPlay;             // moves.length 짝수면 black
+  OmokStatus get status;
+  List<int> get winLine;        // 이긴 줄의 돌(5개 이상, 끝나기 전엔 빈 목록)
+  bool get canUndoPair;         // playing && toPlay == black && moves.length >= 2
+  bool play(int i);             // 지금 차례의 돌. 끝난 판·범위 밖·빈칸 아님이면 false
+  bool undoPair();              // 마지막 두 수(컴퓨터 + 나) 빼기
+}
+```
+- 승리: 방금 둔 돌에서 4방향(가로, 세로, ↘, ↗) 각각 양쪽으로 같은 돌을 세어 **5 이상**이면 그 돌의 승(장목 포함, 흑·백 같은 규칙, 금수 없음). `winLine` = 그 줄의 모든 같은 돌(여러 방향이면 첫 방향: 가로→세로→↘→↗).
+- 무승부: 둔 뒤 225칸이 다 찼고 승자가 없으면 `draw`(225번째는 흑의 수).
+- 끝난 판에서 `play`·`undoPair` false.
+
+`state` JSON: `{"moves":[112,113,97,…]}`.
+- `fromJson` 검사: 정수 0~224, 중복 없음, 길이 0~224; 그 수들로 만든 판에 5 이상 줄이 있으면 null(끝난 판 부활 방지 — 돌은 빠지지 않으므로 끝 판만 보면 됨); 길이 225면 null. 길이가 홀수면 컴퓨터 차례인 판(생각 중에 저장됨) → 페이지가 이어 하면 생각부터.
+- `SavedGame(game: omok, difficulty: d, elapsedMs, progress: SaveProgress(ProgressKind.moves, moves.length), state)`. 최대 약 1KB. `save.difficulty == null`이면 normal.
+
+#### B-7. 오목 AI (`omok_ai.dart`)
+
+```dart
+int chooseOmokMove(OmokEngine e, Difficulty d, Random random); // 백(컴퓨터) 차례에만 부름. 늘 빈칸 하나
+int omokScore(OmokEngine e, int i, Stone me);                     // 테스트용 공개
+```
+- **후보**: 어떤 돌과도 가로·세로 거리(체비쇼프) ≤ 2인 빈칸. 판이 비었으면 가운데(112). 후보 순서 = 칸 번호 오름차순. 동점은 **칸 번호가 작은 쪽**(결정적).
+- **한 방향 값**(빈칸 i에 돌 p를 놓았다고 보고): 양쪽으로 이어진 p 돌 수 `n`(i 포함), 양 끝 다음 칸이 판 안의 빈칸인 수 `open`(0~2).
+  | n | open 2 | open 1 | open 0 |
+  |---|---|---|---|
+  | ≥5 | 1,000,000 | 1,000,000 | 1,000,000 |
+  | 4 | 100,000 | 10,000 | 0 |
+  | 3 | 5,000 | 300 | 0 |
+  | 2 | 200 | 30 | 0 |
+  | 1 | 10 | 2 | 0 |
+- **칸 점수** `score(i) = 10 × Σ방향 값(백) + 9 × Σ방향 값(흑) + (7 − max(|r−7|, |c−7|))`. 공격(내 다섯 10M)이 막기(상대 다섯 9M)보다 크고, 상대 열린 넷 만들기 막기(900K)가 내 막힌 넷(100K)보다 크며, 내 열린 넷(1M)이 상대 열린 넷 막기(900K)보다 크다. 띈 모양(X X _ X X)은 '그 빈칸에 놓으면 이어진 5'로 막기 쪽에서 잡힌다.
+- **보통**: 점수가 가장 큰 후보.
+- **쉬움**: ① 내가 바로 다섯을 만들 수 있으면 그 수. ② 상대가 다음에 다섯을 만들 칸이 있으면 `random.nextBool()`이 true일 때만 막음. ③ 그 밖에는 점수 위 3개(후보가 적으면 그만큼) 중 `random.nextInt(k)`. 호출 순서 고정(재현).
+- **어려움**: ① 내 다섯 → 그 수. ② 상대 다섯 위협 → 그 칸(여럿이면 점수 큰 것). ③ 점수 위 12개 후보 m마다: m에 백을 놓은 복사 판에서 흑의 최선 응수 점수 `opp(m) = max over 흑 후보 j of score_흑(j)`(흑 입장의 같은 식: 10 × 흑 + 9 × 백). `value(m) = 5 × score(m) − 4 × opp(m)`, 가장 큰 m. 무작위 없음.
+- 엔진을 바꾸지 않는다(복사 판 또는 놓고-빼기). 모든 레벨이 늘 빈칸을 돌려준다.
+
+#### B-8. 오목 페이지 흐름 (`OmokPage`)
+
+```dart
+class OmokPage extends StatefulWidget {
+  const OmokPage({super.key, required this.launch, this.random, this.chooseMove = chooseOmokMove});
+}
+const omokThinkDelay = Duration(milliseconds: 350);
+```
+- `NewGame(d)` → `d ?? normal`, 빈 판, `GameClock()..start()`, 첫 프레임 뒤 저장. `ResumeGame` → `fromJson`(null이면 삭제 + 같은 난이도 새 판), `GameClock(initialMs)..start()`(멈춤 시트 없음), 컴퓨터 차례면 첫 프레임 뒤 생각 시작.
+- 내 수(`_tapPoint(i)`): `isOver || thinking || toPlay != black`이면 무시. 두 번 눌러 두기(A-5)면 미리보기 처리. `play(i)` → `feedback.place()` → 끝났나 확인 → 아니면 `thinking = true`, `_thinkTimer = Timer(omokThinkDelay, _computerMove)`, `setState`, 저장.
+- `_computerMove`: 문지기(A-2) → `i = chooseMove(engine, d, random)` → `play(i)` → `thinking = false` → `place()` → 끝 확인 → `setState` + 저장.
+- `onPausedChanged(true)`: 생각 Timer 취소(`thinking` 표시는 그대로). `(false)`: `!isOver && toPlay == white`면 Timer 다시. `onNewGame`: Timer 취소, 새 판, 미리보기 지움.
+- 끝(`status != playing`): 즉시 `clock.pause()` + `isOver` + Timer 취소 + 저장 삭제 + 피드백(이김 `success()`, 짐 `error()`, 비김 `tap()`) → 이긴 줄을 보여 주고 **600ms 뒤**(지뢰와 같은 꼴) `finishGame(result: GameResult(game: omok, difficulty: d, outcome: won|lost|draw, elapsedMs), title: resultWon|resultLost|resultDraw, headline: formatClock(elapsedMs), detail: (u) => l.recordWinsLosses(formatNumber(u.after.wins), formatNumber(u.after.losses)), showNewBest: false)`. '새 게임' → 05 시트(현재 난이도 미리 선택, 기존 동작).
+- 되돌리기: `ToolButton(되돌리기, onPressed: canUndoPair && !thinking && !isOver ? _undo : null)` → `undoPair()`, `tap()`, 미리보기 지움, 저장.
+- `GameScaffold(infoLeft: '', infoBar: OmokInfoBar(...), difficulty: d, hint: confirmMode ? l.omokHintConfirm : l.omokHint, onPausedChanged: _onPaused, …)`.
+- 키보드: U·Backspace·Ctrl/⌘+Z 되돌리기, Esc/P 멈춤 시트(칸 커서 없음).
+
+#### B-9. 공통 틀 고침
+
+- `GameScaffold`: `final Widget? infoBar;` — 주면 정보 줄 안을 이 위젯으로 바꾼다(시간 글자 없음). 바깥 여백 `fromLTRB(16, 4, 16, 16)` → 393에서 알약 y 104~134, 판 y 150(Figma 15). `showInfo`·`infoLeading`과 함께 쓰지 않음(assert).
+- `finishGame`: `bool showNewBest = true` — false면 `isNewBest`여도 알약 없음(기록은 그대로 넣음).
+- `GameColors`: `cardBackLine = Color(0xFF474747)`, `omokStar = Color(0xFFBDBDBD)`(픽셀 확인).
+- 기존 테스트 그대로 통과 + `infoBar` 테스트 1개, `showNewBest: false` 테스트 1개.
+
+#### B-10. 오목 화면 (Figma 15, 393 폭 `get_metadata`·픽셀)
+
+| 부분 | 값 |
+|---|---|
+| 정보 줄(`infoBar`) | 흑 원 14 `ink` + 6 + "나" 14 `ink` · 16 · 백 원 14(흰 채움 + 1.5 `ink` 선) + 6 + "컴퓨터 · 보통" 14 `sub`. 오른쪽 차례 알약: 최소 76×30, 모서리 15, 좌우 12. 내 차례 = `ink` 바탕 + 흰 글자 13 SemiBold "내 차례"; 컴퓨터 차례 = `surface` 바탕 + `sub` 글자 "생각 중"; 끝난 판은 알약 숨김. 알약 `Semantics(liveRegion: true)`. 왼쪽 묶음은 `Flexible` + 말줄임, 알약은 `FittedBox(scaleDown)` |
+| 판 | y 150, x 16.5, 360×360, `surface` #F5F5F5, 모서리 12. 줄 15개씩 1px `border` #D9D9D9, 첫 줄 판 안쪽 11.5, 간격 24 (`pitch = side / 15`, `inset = pitch × 11.5/24`) |
+| 화점 | (3,3)(3,11)(7,7)(11,3)(11,11) 지름 `pitch × 5/24` `omokStar` |
+| 돌 | 지름 `pitch × 20/24`. 흑 `ink`, 백 흰 채움 + `ink` 1.5 선 |
+| 마지막 수 | 그 돌 가운데 지름 `pitch × 6/24` `red` 점. 끝나면 이긴 줄 돌 모두에 같은 빨간 점 |
+| 미리보기(두 번 눌러 두기) | 흑 돌 40% 불투명 |
+| 되돌리기 | 판 아래 38, 가운데 `ToolButton` |
+| 안내 | `hint` "다섯 개를 먼저 한 줄로 이으면 이겨요"(Figma 15 문구) |
+
+- 배치: `board`에 `Flexible(LayoutBuilder)`. `side = min(max(W − 32, min(360, W − 8)), H − toolH − 38)`(393 → 361, 375 → 360, 320 → 312), 가운데 정렬·위 정렬. `pitch = side / 15`, `confirmMode = pitch < 24`.
+- 그리기: `RepaintBoundary(CustomPaint(OmokBoardPainter))` 하나(점 위젯 225개 만들지 않음). 위치 → 칸: `col = ((x − inset) / pitch).round()`, `row` 같은 식, 0~14로 자름, 판 사각형 밖이면 무시(칸 하나 = 한 변 pitch인 사각형 전체가 터치 영역).
+- 화면 읽기: 판 위에 투명 `Semantics` 225개(각 pitch 사각형, `label: omokPointLabel(row, col, 내용)`, 빈칸이고 내 차례면 `onTap`). 내용 `omokPointEmpty`/`omokPointBlack`/`omokPointWhite`, 마지막 수는 `omokPointLast(content)`. 판 `Semantics(container, label: omokBoard)`. 이렇게 하면 두 번 눌러 두기와 상관없이 화면 읽기는 한 번에 둔다.
+
+#### B-11. l10n (새 키, en/ko 모두)
+
+| 키 | ko | en |
+|---|---|---|
+| `solitaireMoves(count)` | 이동 {count} | Moves {count} |
+| `solitaireHint` | 카드를 누르면 갈 수 있는 곳으로 옮겨요 | Tap a card to move it where it can go |
+| `solitaireAutoFinish` | 자동 정리 | Auto finish |
+| `solitaireBoard` | 카드 판 | Card table |
+| `solitaireStock(count)` | 덱, {count}장 | Stock, {count, plural, =1{1 card} other{{count} cards}} |
+| `solitaireRecycle` | 덱 다시 뒤집기 | Turn the stock over |
+| `solitaireWaste` | 넘긴 카드 | Waste |
+| `solitaireFoundation(suit, card)` | {suit} 모으는 곳, {card} | {suit} pile, {card} |
+| `solitaireFoundationEmpty(suit)` | {suit} 모으는 곳, 비어 있음 | {suit} pile, empty |
+| `solitaireColumnEmpty(col)` | {col}열, 비어 있음 | Column {col}, empty |
+| `solitaireFaceDown` | 뒷면 카드 | Face-down card |
+| `solitaireCard(rank, suit)` | {suit} {rank} | {rank} of {suit} |
+| `suitHeart/Spade/Diamond/Club` | 하트 / 스페이드 / 다이아몬드 / 클로버 | hearts / spades / diamonds / clubs |
+| `rankAce/Jack/Queen/King` | 에이스 / 잭 / 퀸 / 킹 | Ace / Jack / Queen / King |
+| `solitaireResultDetail(moves, best)` | 이동 {moves} · 가장 빠른 {best} | Moves {moves} · Fastest {best} |
+| `omokMe` | 나 | You |
+| `omokComputer(level)` | 컴퓨터 · {level} | Computer · {level} |
+| `omokYourTurn` | 내 차례 | Your turn |
+| `omokThinking` | 생각 중 | Thinking |
+| `omokHint` | 다섯 개를 먼저 한 줄로 이으면 이겨요 | Get five in a row first to win |
+| `omokHintConfirm` | 한 번 더 누르면 돌을 놓아요 | Tap again to place |
+| `omokBoard` | 오목 판 | Omok board |
+| `omokPointLabel(row, col, content)` | {row}행 {col}열, {content} | Row {row}, column {col}, {content} |
+| `omokPointEmpty / Black / White` | 빈칸 / 흑돌 / 백돌 | empty / black stone / white stone |
+| `omokPointLast(content)` | {content}, 마지막 수 | {content}, last move |
+
+`count, col, row`는 int, 나머지는 String. 숫자 카드 rank는 "2"~"10" 그대로, 1·11·12·13은 rank 키. 바꾸는 키: `omokHintHard` en → "The computer looks two moves ahead"(A-14). 재사용: `resultWon/Lost/Draw`, `toolUndo`, `recordWinsLosses`, `progressCardsLeft`, `progressMoves`, `noRecord`. 규칙 글(`solitaireRule1~3`, `omokRule1~3`)은 그대로(이미 맞음).
+
+### C. 테스트 목록 (M4 완료 기준)
+
+- `test/solitaire_engine_test.dart`: 나누기(열 c에 c+1장·맨 위만 앞면·덱 24장·52장 한 번씩, 같은 seed 같은 배치, seed 고정 기대값 1개); 덱 넘김·다시 뒤집기 순서(두 바퀴째 같은 순서)·둘 다 비면 false; 모으는 곳 규칙(A만 빈 곳, 무늬·순서, 묶음은 안 됨); 열 규칙(색 번갈아·하나 낮게, 빈 열은 K 묶음만); 묶음 옮기기(중간 앞면 카드부터), 자동 뒤집기 + 되돌리면 다시 뒷면; 버림→열·모으는 곳; 모으는 곳→열(끌기); 같은 더미·뒷면·덱에서 옮기기 false; 탭 우선순위 4단계 각각(모으는 곳 먼저, 왼쪽 열 먼저, 빈 열은 마지막, 0번 K는 빈 열로 안 감, 대상 없으면 null); 이동 수(+1, undo는 그대로, autoFinish는 놓은 장수); 되돌리기 각 종류 왕복으로 처음 상태와 같음, 1000 상한; 이김 판정 + 이후 입력 false; `canAutoFinish` 조건(덱에 카드 있어도 true, 뒷면 하나면 false), `autoFinish`가 무작위 '뒷면 없는' 판 200개에서 늘 이김(A-9).
+- 직렬화: 왕복(undo 포함); 손상 각각 null — 카드 중복·빠짐, 53, found 14, cols 6개, down > len, 맨 위 뒷면, 앞면 묶음 규칙 깨짐, 이긴 판, state가 배열; undo만 깨지거나 되돌려 보니 안 맞으면 판은 살고 undo 빔; 최악(1000 undo) < 16KB.
+- `test/solitaire_page_test.dart`(`Random(seed)` 주입 + 저장 주입 배치): 정보 줄 "이동 N"; 덱 탭 → 버림 + 이동 +1; 빈 덱 탭 → 다시 뒤집기; 카드 탭 → 자동 이동(모으는 곳/열) + 저장(progress cardsLeft); 대상 없는 탭 → 그대로; 끌어서 놓기(맞는 열·틀린 곳이면 제자리); 되돌리기 켜짐/꺼짐; 자동 정리 버튼 보임/숨김 → 누르면 600ms 뒤 "이겼어요" + 기록 wins·bestMs·fewestMoves + 저장 삭제; 결과 '새 게임' → 새 판(05 시트 없음); 뒤로 → 저장 → 홈 카드 "· 남은 카드 N장"; Resume 복원·손상 저장; 끝난 판 저장 부활 없음; 결과 지연 중 뒤로 → 기록만.
+- `test/omok_engine_test.dart`: 승리 가로·세로·↘·↗ 각각(판 가장자리 포함), 여섯 이상도 승리, 넷은 아님, 막힌 다섯도 승리, 백도 같은 규칙; `winLine`; 무승부(225칸 채운 판); 차례 번갈아; 빈칸 아님·범위 밖·끝난 판 false; `undoPair` 두 수 빼기·조건; 직렬화 왕복, 손상 null(중복·225 이상·음수·다섯 있는 판·꽉 찬 판·배열 아님), 홀수 길이 허용.
+- `test/omok_ai_test.dart`: 세 난이도 × 여러 판: 바로 다섯 만들기(가로·대각·띈 모양 X X _ X X); 보통·어려움은 상대 넷(열린·막힌·띈) 막기, 어려움은 상대 열린 셋 막기 또는 자기 열린 넷 만들기; 쉬움은 같은 seed 같은 수, seed 여럿이면 다섯 막기를 할 때도 안 할 때도 있음; 늘 빈칸; 같은 판 같은 수(결정적); 판이 거의 찬 판에서도 빈칸 하나 찾음; **시간: 어려움 무작위 중반 판 50개(돌 40~120개) 한 수 평균 < 20ms, 최대 < 100ms**(테스트 VM 기준, 느린 CI 여유).
+- `test/omok_page_test.dart`(`chooseMove`·`Random` 주입): 탭 → 흑 놓임 + 알약 "생각 중" → 350ms 뒤 백 + 빨간 점 이동 + "내 차례"; 생각 중 탭 무시; 생각 중 ‖ → 몇 초 pump해도 백 안 둠 → 계속하기 → 둠; ? 시트도 같음; 생각 중 앱 숨김 → 저장(홀수 수) → Resume하면 생각부터; 되돌리기 한 쌍·생각 중 꺼짐; 이김 → 600ms 뒤 "이겼어요" + `recordWinsLosses` detail + '최고 기록' 알약 없음 + wins 1; 짐(컴퓨터 다섯) → "졌어요" + losses; 비김(저장 주입 224수) → "비겼어요" + draws; 결과 '새 게임' → 05; 정보 줄 "컴퓨터 · 보통"·시간 글자 없음; 320 폭: 두 번 눌러 두기(첫 탭 미리보기, 다른 점 탭 옮김, 같은 점 다시 탭 둠, 안내 글 바뀜), 393 폭: 한 번 탭; 시맨틱 onTap으로 두기; 뒤로 → 저장 → 홈 카드 "· N수"; Resume·손상 저장; 끝난 판 저장 부활 없음.
+- 접근성·크기: 두 게임 393×852 / 375×667 / 320×568 × 글자 1.0·1.3·2.0 × en/ko 넘침 없음; 솔리테어 19장 열(저장 주입: 뒷면 6 + K~A)이 판 안에 들어감(마지막 카드 아래 끝 ≤ 판 아래 끝); 오목 줄 간격 393 ≥ 24, 375 = 24(판 360), 320 < 24 → confirmMode(글자 1.0 기준).
+- 고칠 기존 테스트: `home_test` enabled 목록 → 6개 모두, `registry_test`(두 게임 enabled + 페이지 형), `game_scaffold_test`(`infoBar`), `result_dialog_test`(`showNewBest`), `source_rules_test`(B-1, A-11), `l10n_test` 그대로.
+- 통합 테스트(Linux, xvfb): `integration_test/solitaire_flow_test.dart`(홈 → 솔리테어 → 덱 탭 2번 → 뒤로 → 앱 다시 띄움 → 이어 하기 카드 "남은 카드 52장" → 눌러 같은 이동 수), `integration_test/omok_flow_test.dart`(홈 → 오목 → 05 쉬움 → 가운데 탭 → 컴퓨터 응수 기다림 → 뒤로 → 다시 띄움 → 이어 하기 "2수" → 같은 돌).
+
+### D. 검정 스레드에 넘기는 메모
+
+- 솔리테어 엔진은 계획만 보고 따로 짠 기준 엔진과 무작위 수천 판 대조(탭·끌기·덱·되돌리기), 52장 보존 불변식(모든 동작 뒤 0~51 한 번씩), 되돌리기 끝까지 = 처음 배치.
+- 오목 AI: 결정성, 늘 빈칸, 시간 상한, 다섯 막기·만들기. 생각 Timer가 시트·숨김·뒤로·새 게임·dispose에서 멈추는지, 끝난 뒤 컴퓨터가 두지 않는지.
+- `fromJson` 형 검사 안·끝난 판 부활 없음(솔리테어 이긴 판, 오목 다섯·꽉 찬 판).
+- 결과 지연 600ms × 생명주기·멈춤 시트·뒤로(M3 FIXED와 같은 겹침이 없는지).
+- 작은 화면: 19장 열, 오목 320 두 번 눌러 두기. 상표(A-13), 무늬 글자 없음(A-11).

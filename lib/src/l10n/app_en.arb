@@ -224,7 +224,7 @@
   "omokRule3": "Block the computer before it makes five.",
   "omokHintEasy": "The computer makes mistakes",
   "omokHintNormal": "The computer looks one move ahead",
-  "omokHintHard": "The computer looks further ahead",
+  "omokHintHard": "The computer looks two moves ahead",
   "sudokuHint": "Tap a cell, then pick a number",
   "toolUndo": "Undo",
   "toolErase": "Erase",
@@ -381,6 +381,124 @@
         "type": "String"
       },
       "tile": {
+        "type": "String"
+      }
+    }
+  },
+  "solitaireMoves": "Moves {count}",
+  "@solitaireMoves": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "solitaireHint": "Tap a card to move it where it can go",
+  "solitaireAutoFinish": "Auto finish",
+  "solitaireBoard": "Card table",
+  "solitaireStock": "Stock, {count, plural, =1{1 card} other{{count} cards}}",
+  "@solitaireStock": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "solitaireRecycle": "Turn the stock over",
+  "solitaireWaste": "Waste",
+  "solitaireFoundation": "{suit} pile, {card}",
+  "@solitaireFoundation": {
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      },
+      "card": {
+        "type": "String"
+      }
+    }
+  },
+  "solitaireFoundationEmpty": "{suit} pile, empty",
+  "@solitaireFoundationEmpty": {
+    "placeholders": {
+      "suit": {
+        "type": "String"
+      }
+    }
+  },
+  "solitaireColumnEmpty": "Column {col}, empty",
+  "@solitaireColumnEmpty": {
+    "placeholders": {
+      "col": {
+        "type": "int"
+      }
+    }
+  },
+  "solitaireFaceDown": "Face-down card",
+  "solitaireCard": "{rank} of {suit}",
+  "@solitaireCard": {
+    "placeholders": {
+      "rank": {
+        "type": "String"
+      },
+      "suit": {
+        "type": "String"
+      }
+    }
+  },
+  "suitHeart": "hearts",
+  "suitSpade": "spades",
+  "suitDiamond": "diamonds",
+  "suitClub": "clubs",
+  "rankAce": "Ace",
+  "rankJack": "Jack",
+  "rankQueen": "Queen",
+  "rankKing": "King",
+  "solitaireResultDetail": "Moves {moves} · Fastest {best}",
+  "@solitaireResultDetail": {
+    "placeholders": {
+      "moves": {
+        "type": "String"
+      },
+      "best": {
+        "type": "String"
+      }
+    }
+  },
+  "omokMe": "You",
+  "omokComputer": "Computer · {level}",
+  "@omokComputer": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "omokYourTurn": "Your turn",
+  "omokThinking": "Thinking",
+  "omokHint": "Get five in a row first to win",
+  "omokHintConfirm": "Tap again to place",
+  "omokBoard": "Omok board",
+  "omokPointLabel": "Row {row}, column {col}, {content}",
+  "@omokPointLabel": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "col": {
+        "type": "int"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "omokPointEmpty": "empty",
+  "omokPointBlack": "black stone",
+  "omokPointWhite": "white stone",
+  "omokPointLast": "{content}, last move",
+  "@omokPointLast": {
+    "placeholders": {
+      "content": {
         "type": "String"
       }
     }

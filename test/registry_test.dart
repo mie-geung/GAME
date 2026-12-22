@@ -6,7 +6,9 @@ import 'package:game/src/core/save_store.dart';
 import 'package:game/src/games/blocks/blocks_page.dart';
 import 'package:game/src/games/merge/merge_page.dart';
 import 'package:game/src/games/mines/mines_page.dart';
+import 'package:game/src/games/omok/omok_page.dart';
 import 'package:game/src/games/registry.dart';
+import 'package:game/src/games/solitaire/solitaire_page.dart';
 import 'package:game/src/games/sudoku/sudoku_page.dart';
 import 'package:game/src/l10n/app_localizations.dart';
 import 'package:game/src/widgets/game_icons.dart';
@@ -154,16 +156,16 @@ void main() {
     expect((page as SudokuPage).launch, isA<NewGame>());
   });
 
-  test('M2: 블록 내리기는 켜져 있고 buildPage가 BlocksPage, 나머지는 꺼짐', () {
+  test('M2: 블록 내리기는 켜져 있고 buildPage가 BlocksPage(이제 모두 켜짐)', () {
     final blocks = _g(GameId.blocks);
     expect(blocks.enabled, isTrue);
     expect(blocks.hasDifficulty, isFalse);
     final page = blocks.buildPage(const NewGame());
     expect(page, isA<BlocksPage>());
     expect((page as BlocksPage).launch, isA<NewGame>());
-    const on = {GameId.sudoku, GameId.blocks, GameId.mines, GameId.merge};
-    for (final id in GameId.values.where((g) => !on.contains(g))) {
-      expect(_g(id).enabled, isFalse, reason: id.name);
+    // M4부터 6개 모두 켜져 있다.
+    for (final id in GameId.values) {
+      expect(_g(id).enabled, isTrue, reason: id.name);
     }
   });
 
@@ -182,5 +184,39 @@ void main() {
     final gp = merge.buildPage(const NewGame());
     expect(gp, isA<MergePage>());
     expect((gp as MergePage).launch, isA<NewGame>());
+  });
+
+  test('M4: 솔리테어가 켜져 있고 buildPage가 SolitairePage(난이도 없음)', () {
+    final solitaire = _g(GameId.solitaire);
+    expect(solitaire.enabled, isTrue);
+    expect(solitaire.hasDifficulty, isFalse);
+    expect(solitaire.recordsPerDifficulty, isFalse);
+    final page = solitaire.buildPage(const NewGame());
+    expect(page, isA<SolitairePage>());
+    expect((page as SolitairePage).launch, isA<NewGame>());
+  });
+
+  test('M4: 오목이 켜져 있고 buildPage가 OmokPage(난이도 있음, 기록은 all)', () {
+    final omok = _g(GameId.omok);
+    expect(omok.enabled, isTrue);
+    expect(omok.hasDifficulty, isTrue);
+    expect(omok.recordsPerDifficulty, isFalse);
+    final page = omok.buildPage(const NewGame(Difficulty.hard));
+    expect(page, isA<OmokPage>());
+    expect(((page as OmokPage).launch as NewGame).difficulty, Difficulty.hard);
+  });
+
+  test('오목 난이도 안내(en/ko 뜻이 같음)', () {
+    final omok = _g(GameId.omok);
+    expect(omok.difficultyHint(ko, Difficulty.hard), '두 수 앞을 봐요');
+    expect(
+      omok.difficultyHint(en, Difficulty.hard),
+      'The computer looks two moves ahead',
+    );
+    expect(omok.difficultyHint(ko, Difficulty.normal), '한 수 앞을 봐요');
+    expect(
+      omok.difficultyHint(en, Difficulty.normal),
+      'The computer looks one move ahead',
+    );
   });
 }
