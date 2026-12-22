@@ -163,6 +163,7 @@ void main() {
         expect(
           i == 'dart:math' ||
               i == '../solitaire/cards.dart' ||
+              i == '../blocks/blocks_pieces.dart' ||
               RegExp(r'^(stage_\w+|finale_stage)\.dart$').hasMatch(i),
           isTrue,
           reason: '${f.path}: $i',

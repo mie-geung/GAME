@@ -1,4 +1,16 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
+
+/// 밝은 화면의 상태 막대: 어두운 글자(시계·배터리).
+const lightScreenBars = SystemUiOverlayStyle(
+  statusBarIconBrightness: Brightness.dark,
+  statusBarBrightness: Brightness.light,
+);
+
+/// 어두운 화면의 상태 막대: 밝은 글자.
+const darkScreenBars = SystemUiOverlayStyle(
+  statusBarIconBrightness: Brightness.light,
+  statusBarBrightness: Brightness.dark,
+);
 
 /// MIE 색. 화면에서는 여기 이름만 쓴다(`Color(0x...)`를 직접 쓰지 않는다).
 /// 값은 Figma `G0 디자인`과 같다.

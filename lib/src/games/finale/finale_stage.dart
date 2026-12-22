@@ -145,6 +145,12 @@ abstract class FinaleStage {
   void pointerMove(double px, double py, double dx, double dy) {}
   void pointerUp(double px, double py) {}
 
+  /// 손가락 둘을 번갈아 쓰는지. 그러면 나중에 누른 손가락을 따른다.
+  bool get manyFingers => false;
+
+  /// 이미 화면에 닿아 있던 손가락을 이어받는다(문이 돈 뒤, 다른 손가락을 뗀 뒤).
+  void pointerResume(double px, double py) => pointerDown(px, py);
+
   /// 누름이 사라짐(시트가 열림 등).
   void pointerCancel() {}
 

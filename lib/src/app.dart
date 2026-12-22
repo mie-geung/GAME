@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -11,6 +12,7 @@ import 'core/storage.dart';
 import 'games/registry.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/home_page.dart';
+import 'theme/game_colors.dart';
 import 'theme/game_theme.dart';
 
 /// 앱의 뿌리. 저장소를 받아 저장·기록·설정을 만들고 홈을 띄운다.
@@ -87,6 +89,11 @@ class _GameAppState extends State<GameApp> {
             locale?.languageCode == 'ko'
             ? const Locale('ko')
             : const Locale('en'),
+        // 어두운 화면(마지막 게임)에서 나오면 위 상태 글자를 다시 어둡게.
+        builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: lightScreenBars,
+          child: child!,
+        ),
         home: const HomePage(),
       ),
     );

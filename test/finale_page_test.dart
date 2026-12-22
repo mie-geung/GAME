@@ -11,8 +11,10 @@ import 'package:game/src/games/finale/finale_panels.dart';
 import 'package:game/src/games/finale/finale_run.dart';
 import 'package:game/src/games/finale/finale_scene.dart';
 import 'package:game/src/games/finale/finale_stage.dart';
+import 'package:game/src/games/finale/stage_blocks.dart';
 import 'package:game/src/games/finale/stage_cards.dart';
 import 'package:game/src/games/finale/stage_omok.dart';
+import 'package:game/src/games/finale/stage_plane.dart';
 import 'package:game/src/games/finale/stage_sudoku.dart';
 import 'package:game/src/games/registry.dart';
 import 'package:game/src/l10n/app_localizations.dart';
@@ -180,7 +182,7 @@ void main() {
     await catchHero(t);
     expect(p.phase, FinalePhase.failed);
     expect(find.text('3 / 7'), findsOneWidget);
-    expect(find.text('가장 멀리 간 곳은 1바퀴, 스테이지 3예요'), findsOneWidget);
+    expect(find.text('가장 멀리 간 곳: 1바퀴, 스테이지 3'), findsOneWidget);
     expect(p.clock.isRunning, isFalse);
     expect(savedState(s)['fails'], 1);
     expect(t.getSize(find.byType(FinaleFailedPanel)).height, greaterThan(300));
@@ -489,4 +491,81 @@ void main() {
       }
     }
   }
+
+  group('검정에서 나온 버그', () {
+    Offset at(WidgetTester t, double x) =>
+        t.getTopLeft(find.byKey(const ValueKey('finale-board'))) +
+        Offset(x, 600);
+
+    testWidgets('블록: 두 엄지를 번갈아 눌러도 나중 손가락을 따르고, 떼면 남은 쪽으로', (t) async {
+      await openFinale(t);
+      final s = pageOf(t).stage as BlocksStage;
+      final left = await t.startGesture(at(t, 40), pointer: 11);
+      await frames(t, 2);
+      final right = await t.startGesture(at(t, 350), pointer: 12);
+      var x = s.heroX;
+      await frames(t, 5);
+      expect(s.heroX, greaterThan(x));
+      await left.up();
+      x = s.heroX;
+      await frames(t, 5);
+      expect(s.heroX, greaterThan(x));
+      final again = await t.startGesture(at(t, 40), pointer: 13);
+      await frames(t, 3);
+      await again.up();
+      x = s.heroX;
+      await frames(t, 5);
+      expect(s.heroX, greaterThan(x), reason: '남은 오른손');
+      await right.up();
+      await frames(t, 2);
+      expect(s.moving, isFalse);
+    });
+
+    testWidgets('솔리테어: 앞 손가락을 떼기 전에 눌러도 뛴다', (t) async {
+      await openFinale(t, values: {'save.finale': saveAt(1, StageId.cards)});
+      final s = pageOf(t).stage as CardsStage;
+      Future<TestGesture> right(int id) =>
+          t.startGesture(at(t, s.isRight(0) ? 40 : 350), pointer: id);
+      final a = await right(21);
+      await frames(t, 25);
+      expect(s.row, 1);
+      final b = await right(22);
+      await frames(t, 25);
+      expect(s.row, 2);
+      await b.up();
+      await a.up();
+      await frames(t, 25);
+      expect(s.row, 2, reason: '떼는 것만으로는 뛰지 않는다');
+    });
+
+    testWidgets('문이 도는 동안 누른 손가락도 이어진다', (t) async {
+      await openFinale(t, values: {'save.finale': saveAt(1, StageId.omok)});
+      final p = pageOf(t);
+      p.stage.clear();
+      await frames(t, 5);
+      expect(p.phase, FinalePhase.door);
+      final g = await t.startGesture(at(t, 150), pointer: 31);
+      await frames(t, 110);
+      expect(p.phase, FinalePhase.play);
+      await g.moveBy(const Offset(100, 0));
+      await frames(t, 20);
+      expect((p.stage as PlaneStage).x, greaterThan(0));
+      await g.up();
+    });
+
+    testWidgets('나오면 위 상태 글자가 다시 어두운 색', (t) async {
+      await openFinale(t, values: {'save.finale': saveAt(1, StageId.cards)});
+      await frames(t, 3);
+      expect(
+        SystemChrome.latestStyle?.statusBarIconBrightness,
+        Brightness.light,
+      );
+      await t.tap(find.byTooltip('뒤로'));
+      await t.pumpAndSettle();
+      expect(
+        SystemChrome.latestStyle?.statusBarIconBrightness,
+        Brightness.dark,
+      );
+    });
+  });
 }

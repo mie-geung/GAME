@@ -162,7 +162,8 @@ class CardsStage extends FinaleStage {
     final slip = slipAt;
     if (slip != null) {
       if (time - slip > 0.35) {
-        if (!fail()) _back();
+        // 연습 시간에 디딘 걸음은 떨어지는 사이 5초가 지나도 봐준다.
+        if (_slipFree || !fail()) _back();
       }
       return;
     }
@@ -190,6 +191,7 @@ class CardsStage extends FinaleStage {
   }
 
   int _lastSide = 0;
+  bool _slipFree = false;
 
   /// 왼쪽(0)이나 오른쪽(1) 카드로 뛴다.
   void hop(int s) {
@@ -204,9 +206,17 @@ class CardsStage extends FinaleStage {
       cue(StageCue.tap);
     } else {
       slipAt = time;
+      _slipFree = inGrace;
       cue(StageCue.danger);
     }
   }
+
+  @override
+  bool get manyFingers => true;
+
+  /// 닿아 있던 손가락으로 저절로 뛰지는 않는다.
+  @override
+  void pointerResume(double px, double py) {}
 
   @override
   void pointerDown(double px, double py) => hop(px < worldW / 2 ? 0 : 1);

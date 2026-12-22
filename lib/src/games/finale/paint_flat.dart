@@ -124,6 +124,17 @@ void paintBlocks(FinaleDraw d, BlocksStage s) {
               y + c / 2 - 1,
             );
       final fade = [GameColors.gray(90, 0), GameColors.gray(90, 0.4)];
+      // 오른쪽에서 오는 블록은 선반 벽 뒤에 가려졌다가 나온다.
+      canvas
+        ..save()
+        ..clipRect(
+          Rect.fromLTRB(
+            view.left,
+            view.top,
+            BlocksStage.dropCols * c,
+            view.bottom,
+          ),
+        );
       d.shade(
         tail,
         side.dir > 0 ? fade : fade.reversed.toList(),
@@ -131,6 +142,7 @@ void paintBlocks(FinaleDraw d, BlocksStage s) {
       );
       cell(l, side.row.toDouble(), GameColors.gray(60));
       cell(l + 1, side.row.toDouble(), GameColors.gray(60));
+      canvas.restore();
     }
   }
   final hx = s.heroX * c, hy = sy(s.heroY);

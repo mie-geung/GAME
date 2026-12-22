@@ -72,6 +72,9 @@ class MinesStage extends FinaleStage {
   bool isMine(int r, int l) =>
       r >= 0 && r < rows && l >= 0 && l < lanes && mines[r][l];
 
+  /// 밟으면 터지는지. 걷고 있는 지뢰는 다 옮겨 갈 때까지 터지지 않는다.
+  bool isDeadly(int r, int l) => isMine(r, l) && walking?.row != r;
+
   /// 둘레 여덟 칸의 지뢰 수.
   int around(int r, int l) {
     var n = 0;
@@ -209,7 +212,7 @@ class MinesStage extends FinaleStage {
     detector = l.toDouble();
     _dwell = 0;
     cue(StageCue.tap);
-    if (!isMine(r, l)) return;
+    if (!isDeadly(r, l)) return;
     if (!fail()) {
       // 연습 시간: 한 걸음 물러나고 그 칸을 알려 준다.
       scanned.add((r, l));
@@ -232,8 +235,8 @@ class MinesStage extends FinaleStage {
   double screenY(double z) => horizon + 900 / z;
   double screenX(double l, double z) => worldW / 2 + (l - viewLane) * 300 / z;
 
-  double _laneAt(double x) =>
-      clampD(viewLane + (x - worldW / 2) * 3.4 / 300, 0, lanes - 1.0);
+  double _laneAt(double x, [double z = 3.4]) =>
+      clampD(viewLane + (x - worldW / 2) * z / 300, 0, lanes - 1.0);
 
   @override
   void pointerDown(double px, double py) => detector = _laneAt(px);
@@ -244,7 +247,9 @@ class MinesStage extends FinaleStage {
 
   @override
   void tap(double px, double py) {
-    final l = _laneAt(px).round();
+    // 누른 높이로 거리를 알아내, 그려진 칸과 밟는 칸이 같게 한다.
+    final z = py > horizon + 1 ? clampD(900 / (py - horizon), 2.9, 3.9) : 3.9;
+    final l = _laneAt(px, z).round();
     // 한 칸 밖을 눌러도 가장 가까운 칸으로 걷지는 않는다(잘못 밟지 않게).
     if (canStep(l)) walkTo(l);
   }

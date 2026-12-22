@@ -59,7 +59,7 @@ String? stageLapRule(AppLocalizations l, StageId id, int lap) =>
 
 /// 지금 얼마나 남았는지 한 줄.
 String stageStatus(AppLocalizations l, FinaleStage s) => switch (s) {
-  MinesStage() => l.finaleMinesStatus((s.rows - s.row).clamp(1, 99)),
+  MinesStage() => l.finaleMinesStatus((s.rows - s.row - 1).clamp(1, 99)),
   MergeStage() => s.open ? l.finaleOpenStatus : l.finaleMergeStatus(s.goal),
   CardsStage() => l.finaleCardsStatus(s.rows - s.row),
   OmokStage() =>

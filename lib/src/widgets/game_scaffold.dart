@@ -357,7 +357,7 @@ class GameScaffoldState extends State<GameScaffold> {
   /// 판이 화면 전체, 위 막대는 그 위에.
   Widget _buildFullScreen(BuildContext context, FullScreenLook look) {
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: look.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: look.dark ? darkScreenBars : lightScreenBars,
       child: Scaffold(
         backgroundColor: look.dark ? GameColors.night : GameColors.paper,
         body: Stack(

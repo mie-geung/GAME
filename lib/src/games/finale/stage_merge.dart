@@ -177,6 +177,8 @@ class MergeStage extends FinaleStage {
       cue(StageCue.success);
     } else if (t.value > value) {
       // 너그럽게: 겹친 정도가 뚜렷할 때만.
+      // 내가 반으로 줄면 둘레 숫자가 갑자기 커 보이므로 0.5초 봐준다.
+      if (halved > 1.5) return;
       if (hitX < reach * 0.8 && hitY < reach * 0.8) fail();
     } else if (hitX < reach * 0.9 && hitY < reach * 0.9) {
       // 작은 숫자는 밀려난다.

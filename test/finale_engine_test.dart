@@ -214,6 +214,98 @@ void main() {
     });
   });
 
+  group('검정에서 나온 버그', () {
+    test('2바퀴: 옆 블록은 양쪽에서 모두 판 안까지 온다', () {
+      final reached = {1: 0, -1: 0};
+      for (var seed = 0; seed < 40; seed++) {
+        final s = BlocksStage(lap: 2, random: Random(seed));
+        final bot = FinaleBot(s, seed);
+        while (s.isPlaying && s.time < 40) {
+          bot.act();
+          s.tick(1 / 60);
+          final b = s.side;
+          if (b != null && b.warn <= 0 && b.x > 2 && b.x < 7) {
+            reached[b.dir] = reached[b.dir]! + 1;
+          }
+        }
+      }
+      expect(reached[1], greaterThan(0));
+      expect(reached[-1], greaterThan(0));
+    });
+
+    test('블록: 누르고 있던 키로 돌아간다', () {
+      final s = BlocksStage(lap: 1, random: Random(1));
+      s
+        ..keyDown(StageKey.right)
+        ..keyDown(StageKey.left)
+        ..keyUp(StageKey.left);
+      final x = s.heroX;
+      run(s, 0.1);
+      expect(s.heroX, greaterThan(x));
+      s.keyUp(StageKey.right);
+      run(s, 0.05);
+      expect(s.moving, isFalse);
+    });
+
+    test('지뢰: 걷는 동안에는 그 줄을 밟아도 터지지 않는다', () {
+      var tried = 0;
+      for (var seed = 0; seed < 300; seed++) {
+        final s = MinesStage(lap: 3, random: Random(seed));
+        s.walkTo([1, 2, 3].firstWhere((l) => !s.isMine(0, l)));
+        // 지뢰가 바로 앞 줄에서 걸을 때까지 연습 시간에 머문다.
+        for (var i = 0; i < 1200 && s.walking?.row != s.row + 1; i++) {
+          s
+            ..time = 1
+            ..tick(1 / 60);
+        }
+        s.time = 6;
+        final w = s.walking;
+        if (!s.isPlaying || w == null || !s.canStep(w.to)) continue;
+        tried++;
+        expect(s.isMine(w.row, w.to), isTrue);
+        s.walkTo(w.to);
+        expect(s.isPlaying, isTrue);
+      }
+      expect(tried, greaterThan(5));
+    });
+
+    test('지뢰: 그려진 칸을 누르면 그 칸을 밟는다', () {
+      for (var lane = 1; lane <= 3; lane++) {
+        for (final z in [2.95, 3.4, 3.85]) {
+          for (final at in [lane - 0.45, lane + 0.45]) {
+            final s = MinesStage(lap: 1, random: Random(1));
+            for (final row in s.mines) {
+              row.fillRange(0, 5, false);
+            }
+            s.tap(s.screenX(at, z), s.screenY(z));
+            expect((s.row, s.lane), (0, lane), reason: '$at $z');
+          }
+        }
+      }
+    });
+
+    test('솔리테어: 연습 시간에 디딘 틀린 걸음은 5초가 지나도 돌아온다', () {
+      final s = CardsStage(lap: 1, random: Random(3))..time = 4.8;
+      s.hop(s.isRight(0) ? 1 : 0);
+      run(s, 0.6);
+      expect(s.isPlaying, isTrue);
+      expect(s.row, 0);
+    });
+
+    test('합치기: 반으로 줄어든 바로 뒤에는 잡히지 않는다', () {
+      final s = MergeStage(lap: 3, random: Random(1))..tiles.clear();
+      s
+        ..time = 6
+        ..value = 16
+        ..x = s.halvers.first.$1
+        ..y = s.halvers.first.$2
+        ..tiles.add(NumberTile(16 * 2, s.x + 82, s.y));
+      run(s, 0.1);
+      expect(s.value, 8);
+      expect(s.isPlaying, isTrue);
+    });
+  });
+
   group('2. 스도쿠', () {
     test('300판: 문까지 길이 있고, 시작과 문은 길이다', () {
       for (var i = 0; i < 300; i++) {

@@ -241,6 +241,7 @@ class FinalePageState extends State<FinalePage>
     switch (phase) {
       case FinalePhase.play:
         if (!clock.isRunning) return;
+        _adoptFinger();
         stage.tick(dt);
         _cues();
         _updateLine();
@@ -398,6 +399,9 @@ class FinalePageState extends State<FinalePage>
   // ---- 입력 ----
 
   int? _pointer;
+
+  /// 화면에 닿아 있는 모든 손가락(누른 순서대로).
+  final Map<int, Offset> _fingers = {};
   Offset _down = Offset.zero, _swipeFrom = Offset.zero, _at = Offset.zero;
   Duration _downTime = Duration.zero;
   bool _moved = false;
@@ -410,7 +414,9 @@ class FinalePageState extends State<FinalePage>
 
   void _onDown(PointerDownEvent e) {
     final fit = _fit;
-    if (!_canPlay || fit == null || _pointer != null) return;
+    _fingers[e.pointer] = e.localPosition;
+    if (!_canPlay || fit == null) return;
+    if (_pointer != null && !stage.manyFingers) return;
     _pointer = e.pointer;
     _at = _down = _swipeFrom = fit.toWorld(e.localPosition);
     _downTime = e.timeStamp;
@@ -418,8 +424,23 @@ class FinalePageState extends State<FinalePage>
     stage.pointerDown(_at.dx, _at.dy);
   }
 
+  /// 따르던 손가락이 없으면 아직 닿아 있는 손가락을 이어받는다.
+  void _adoptFinger() {
+    final fit = _fit;
+    if (_pointer != null || _fingers.isEmpty || !_canPlay || fit == null) {
+      return;
+    }
+    final last = _fingers.entries.last;
+    _pointer = last.key;
+    _at = _down = _swipeFrom = fit.toWorld(last.value);
+    // 이어받은 손가락을 떼는 것은 '누름'이 아니다.
+    _moved = true;
+    stage.pointerResume(_at.dx, _at.dy);
+  }
+
   void _onMove(PointerMoveEvent e) {
     final fit = _fit;
+    if (_fingers.containsKey(e.pointer)) _fingers[e.pointer] = e.localPosition;
     if (e.pointer != _pointer || fit == null || !_canPlay) return;
     final p = fit.toWorld(e.localPosition);
     final d = p - _at;
@@ -436,6 +457,7 @@ class FinalePageState extends State<FinalePage>
 
   void _onUp(PointerUpEvent e) {
     final fit = _fit;
+    _fingers.remove(e.pointer);
     if (e.pointer != _pointer || fit == null) return;
     _pointer = null;
     if (!_canPlay) return;
@@ -448,6 +470,7 @@ class FinalePageState extends State<FinalePage>
   }
 
   void _onCancel(PointerCancelEvent e) {
+    _fingers.remove(e.pointer);
     if (e.pointer != _pointer) return;
     _pointer = null;
     stage.pointerCancel();
@@ -482,6 +505,10 @@ class FinalePageState extends State<FinalePage>
     }
     final k = _keys[key];
     if (k == null) return KeyEventResult.ignored;
+    // 버튼에 초점이 있으면 Space는 그 버튼의 것이다.
+    if (k == StageKey.action && !_boardFocus.hasPrimaryFocus) {
+      return KeyEventResult.ignored;
+    }
     if (event is KeyUpEvent) {
       stage.keyUp(k);
     } else if (_canPlay && (event is KeyDownEvent || stage.keyRepeats)) {

@@ -24,12 +24,11 @@ class SideBlock {
   /// 1이면 왼쪽에서 오른쪽으로.
   final int dir;
 
-  /// 앞쪽 끝의 x(칸).
-  late double x = dir > 0 ? -3.0 : cols + 3.0;
+  /// 앞쪽 끝의 x(칸). 오른쪽에서는 문이 있는 선반 벽에서 튀어나온다.
+  late double x = dir > 0 ? -3.0 : BlocksStage.dropCols.toDouble();
 
   /// 날아오기 전 빨간 선으로 알리는 시간.
   double warn = 1.8;
-  static const cols = BlocksStage.cols;
 }
 
 /// 1. 블록: 떨어지는 것을 피하고 쌓인 것을 타고 올라 오른쪽 위 문으로.
@@ -293,8 +292,9 @@ class BlocksStage extends FinaleStage {
     if (_touches(l, l + 2, s.row.toDouble(), s.row + 1.0) && fail()) return;
     // 쌓인 것에 부딪히면 사라진다.
     final front = (s.dir > 0 ? s.x : s.x - 0.001).floor();
-    final hit = front >= 0 && front < cols && settled.contains((front, s.row));
-    if (hit || s.x < -3 || s.x > cols + 3) {
+    final hit =
+        front >= 0 && front < dropCols && settled.contains((front, s.row));
+    if (hit || s.x < -3 || s.x > dropCols + 2) {
       if (hit) cue(StageCue.place);
       side = null;
     }
@@ -315,6 +315,9 @@ class BlocksStage extends FinaleStage {
   // ---- 입력: 화면 왼쪽·오른쪽을 누르고 있는 동안 움직인다 ----
 
   @override
+  bool get manyFingers => true;
+
+  @override
   void pointerDown(double px, double py) => _hold = px < worldW / 2 ? -1 : 1;
 
   @override
@@ -326,17 +329,26 @@ class BlocksStage extends FinaleStage {
   void pointerUp(double px, double py) => _hold = 0;
 
   @override
-  void pointerCancel() => _hold = 0;
+  void pointerCancel() {
+    _hold = 0;
+    _held.clear();
+  }
+
+  /// 누르고 있는 방향 키(나중에 누른 것이 뒤).
+  final List<int> _held = [];
 
   @override
   void keyDown(StageKey k) {
-    if (k == StageKey.left) _hold = -1;
-    if (k == StageKey.right) _hold = 1;
+    final d = Dir.ofKey(k)?.dx ?? 0;
+    if (d == 0) return;
+    _held
+      ..remove(d)
+      ..add(d);
+    _hold = d;
   }
 
   @override
   void keyUp(StageKey k) {
-    if (k == StageKey.left && _hold < 0) _hold = 0;
-    if (k == StageKey.right && _hold > 0) _hold = 0;
+    if (_held.remove(Dir.ofKey(k)?.dx ?? 0)) _hold = _held.lastOrNull ?? 0;
   }
 }

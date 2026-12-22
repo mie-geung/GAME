@@ -657,12 +657,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String finaleFarthest(int lap, int stage) {
-    return '가장 멀리 간 곳은 $lap바퀴, 스테이지 $stage예요';
+    return '가장 멀리 간 곳: $lap바퀴, 스테이지 $stage';
   }
 
   @override
   String finaleFarthestLast(int lap) {
-    return '가장 멀리 간 곳은 $lap바퀴, 마지막 판이에요';
+    return '가장 멀리 간 곳: $lap바퀴, 마지막 판';
   }
 
   @override
@@ -726,7 +726,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get finalePlaneGuide => '밀면 기울어요. 총알을 피해 빛나는 문까지 날아요';
 
   @override
-  String get finaleLastGuide => '판이 내려와요. 빛이 드는 빈칸 아래로 피해요';
+  String get finaleLastGuide => '바닥을 눌러 걸어요. 빛이 드는 빈칸 아래로 피해요';
 
   @override
   String get finaleBlocksLap2 => '새 규칙: 블록이 옆에서도 날아와요';
@@ -789,7 +789,7 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String finaleMergeStatus(int goal) {
-    return '$goal을 만들면 문이 열려요';
+    return '문이 열리는 숫자 $goal';
   }
 
   @override
