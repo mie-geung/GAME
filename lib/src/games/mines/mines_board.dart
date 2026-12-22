@@ -1,0 +1,306 @@
+import 'dart:math';
+
+import 'package:flutter/gestures.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../../theme/game_colors.dart';
+import '../../widgets/game_icons.dart';
+import 'mines_engine.dart';
+
+/// 판 한 변([side])과 칸 수([n])로 칸 크기·간격을 정한다(Figma 12: 393 폭 쉬움 38/2.4).
+({double cell, double gap}) minesGeometry(double side, int n) {
+  final gap = (side * 2.4 / 361.2).clamp(1.0, 2.4);
+  final cell = max(0.0, (side - (n - 1) * gap) / n);
+  return (cell: cell, gap: gap);
+}
+
+/// 길게 누르기로 보는 시간.
+const Duration minesLongPress = Duration(milliseconds: 400);
+
+/// 지뢰 판(Figma 12). 칸 하나하나는 위젯이고(화면 읽기용),
+/// 탭·길게 누르기는 판 전체의 제스처 하나가 받는다.
+class MinesBoard extends StatelessWidget {
+  const MinesBoard({
+    super.key,
+    required this.engine,
+    required this.side,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  final MinesEngine engine;
+  final double side;
+
+  /// 칸 탭(끝난 판이면 null).
+  final void Function(int index)? onTap;
+
+  /// 칸 길게 누르기(끝난 판이면 null).
+  final void Function(int index)? onLongPress;
+
+  int _indexAt(Offset p, double cell, double gap) {
+    final pitch = cell + gap;
+    int axis(double v, int n) =>
+        ((v - cell / 2) / pitch).round().clamp(0, n - 1);
+    return axis(p.dy, engine.rows) * engine.cols + axis(p.dx, engine.cols);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final geo = minesGeometry(side, engine.cols);
+    final cell = geo.cell, gap = geo.gap;
+    final tap = onTap, long = onLongPress;
+    return Semantics(
+      container: true,
+      label: l.minesBoard,
+      child: RawGestureDetector(
+        key: const ValueKey('mines-board'),
+        behavior: HitTestBehavior.opaque,
+        gestures: {
+          if (tap != null)
+            TapGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                  TapGestureRecognizer.new,
+                  (r) =>
+                      r.onTapUp = (d) =>
+                          tap(_indexAt(d.localPosition, cell, gap)),
+                ),
+          if (long != null)
+            LongPressGestureRecognizer:
+                GestureRecognizerFactoryWithHandlers<
+                  LongPressGestureRecognizer
+                >(
+                  () => LongPressGestureRecognizer(duration: minesLongPress),
+                  (r) =>
+                      r.onLongPressStart = (d) =>
+                          long(_indexAt(d.localPosition, cell, gap)),
+                ),
+        },
+        child: RepaintBoundary(
+          child: SizedBox.square(
+            dimension: side,
+            child: MediaQuery.withNoTextScaling(
+              child: Stack(
+                children: [
+                  for (var i = 0; i < engine.cellCount; i++)
+                    Positioned(
+                      left: (i % engine.cols) * (cell + gap),
+                      top: (i ~/ engine.cols) * (cell + gap),
+                      width: cell,
+                      height: cell,
+                      child: MinesCell(
+                        key: ValueKey('mines-cell-$i'),
+                        engine: engine,
+                        index: i,
+                        size: cell,
+                        label: _label(l, i),
+                        onTap: tap == null ? null : () => tap(i),
+                        onLongPress: long == null ? null : () => long(i),
+                        longPressHint: engine.flagMode
+                            ? l.minesModeOpen
+                            : l.minesModeFlag,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _label(AppLocalizations l, int i) {
+    final e = engine;
+    final String content;
+    if (e.isExploded(i)) {
+      content = l.minesCellExploded;
+    } else if (e.isWrongFlag(i)) {
+      content = l.minesCellWrongFlag;
+    } else if (e.isFlagged(i)) {
+      content = l.minesCellFlagged;
+    } else if (e.isOpen(i)) {
+      final n = e.adjacent(i);
+      content = n == 0 ? l.minesCellEmpty : l.minesCellNumber(n);
+    } else if (e.isOver && e.isMine(i)) {
+      content = l.minesCellMine;
+    } else {
+      content = l.minesCellClosed;
+    }
+    return l.minesCellLabel(i ~/ e.cols + 1, i % e.cols + 1, content);
+  }
+}
+
+/// 칸 하나.
+class MinesCell extends StatelessWidget {
+  const MinesCell({
+    super.key,
+    required this.engine,
+    required this.index,
+    required this.size,
+    required this.label,
+    required this.onTap,
+    required this.onLongPress,
+    required this.longPressHint,
+  });
+
+  final MinesEngine engine;
+  final int index;
+  final double size;
+  final String label;
+  final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
+  final String longPressHint;
+
+  @override
+  Widget build(BuildContext context) {
+    final e = engine;
+    final i = index;
+    final radius = BorderRadius.circular(max(3.0, size * 6 / 38));
+    Color bg = GameColors.surface2;
+    BoxBorder? border;
+    Widget? child;
+    if (e.isExploded(i)) {
+      bg = GameColors.red;
+      child = const CustomPaint(painter: MinePainter(color: GameColors.white));
+    } else if (e.isFlagged(i)) {
+      child = Center(
+        child: SizedBox.square(
+          dimension: size * 22 / 38,
+          child: CustomPaint(
+            painter: const FlagPainter(),
+            foregroundPainter: e.isWrongFlag(i) ? const _CrossPainter() : null,
+          ),
+        ),
+      );
+    } else if (e.isOpen(i)) {
+      bg = GameColors.white;
+      border = Border.all(color: GameColors.divider);
+      final n = e.adjacent(i);
+      if (n > 0) {
+        child = Center(
+          child: Text(
+            '$n',
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: size * 18 / 38,
+              fontWeight: FontWeight.w600,
+              height: 1,
+              color: GameColors.ink,
+            ),
+          ),
+        );
+      }
+    } else if (e.isOver && e.isMine(i)) {
+      child = const CustomPaint(painter: MinePainter());
+    }
+    return Semantics(
+      button: true,
+      label: label,
+      onTap: onTap,
+      onLongPress: onLongPress,
+      onLongPressHint: onLongPress == null ? null : longPressHint,
+      excludeSemantics: true,
+      child: Container(
+        decoration: BoxDecoration(
+          color: bg,
+          border: border,
+          borderRadius: radius,
+        ),
+        child: child == null ? null : SizedBox.expand(child: child),
+      ),
+    );
+  }
+}
+
+/// 틀린 깃발 위의 × 표시.
+class _CrossPainter extends CustomPainter {
+  const _CrossPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = GameColors.ink
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(Offset.zero, Offset(size.width, size.height), p);
+    canvas.drawLine(Offset(size.width, 0), Offset(0, size.height), p);
+  }
+
+  @override
+  bool shouldRepaint(_CrossPainter oldDelegate) => false;
+}
+
+/// 열기/깃발 모드 토글(Figma 12: 200×44 알약).
+class MinesModeToggle extends StatelessWidget {
+  const MinesModeToggle({
+    super.key,
+    required this.flagMode,
+    required this.onChanged,
+  });
+
+  final bool flagMode;
+  final ValueChanged<bool>? onChanged;
+
+  /// 글자 크기에 따른 높이.
+  static double heightFor(TextScaler scaler) => max(44, scaler.scale(17) + 27);
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final h = heightFor(MediaQuery.textScalerOf(context));
+    Widget half(String label, bool selected, bool value) => Semantics(
+      button: true,
+      selected: selected,
+      inMutuallyExclusiveGroup: true,
+      label: label,
+      excludeSemantics: true,
+      onTap: onChanged == null ? null : () => onChanged!(value),
+      child: GestureDetector(
+        key: ValueKey('mines-mode-${value ? 'flag' : 'open'}'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onChanged == null ? null : () => onChanged!(value),
+        child: Container(
+          width: 96,
+          height: h - 8,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: selected ? GameColors.ink : GameColors.transparent,
+            borderRadius: BorderRadius.circular((h - 8) / 2),
+          ),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              label,
+              maxLines: 1,
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: selected ? GameColors.white : GameColors.sub,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return Container(
+      width: 200,
+      height: h,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: GameColors.surface,
+        borderRadius: BorderRadius.circular(h / 2),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          half(l.minesModeOpen, !flagMode, false),
+          half(l.minesModeFlag, flagMode, true),
+        ],
+      ),
+    );
+  }
+}
