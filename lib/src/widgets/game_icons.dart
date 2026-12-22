@@ -18,6 +18,9 @@ enum LineIcon {
 
   /// 이어 하기 재생(채운 세모)
   play,
+
+  /// 멈춤(가는 세로선 두 개)
+  pause,
 }
 
 /// 게임 → 아이콘.
@@ -122,6 +125,14 @@ class LineIconPainter extends CustomPainter {
           ..lineTo(7, 19.5)
           ..close();
         canvas.drawPath(tri, fill);
+      case LineIcon.pause:
+        final bar = Paint()
+          ..color = color
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..strokeCap = StrokeCap.round;
+        canvas.drawLine(const Offset(9, 6), const Offset(9, 18), bar);
+        canvas.drawLine(const Offset(15, 6), const Offset(15, 18), bar);
     }
     canvas.restore();
   }

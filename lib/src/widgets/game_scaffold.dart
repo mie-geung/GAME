@@ -10,6 +10,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/game_colors.dart';
 import '../theme/game_text.dart';
 import 'difficulty_sheet.dart';
+import 'game_icons.dart';
 import 'pause_sheet.dart';
 import 'rules_sheet.dart';
 
@@ -335,7 +336,7 @@ class _TopBar extends StatelessWidget {
                   onPressed: onRules,
                 ),
                 BarIconButton(
-                  icon: Icons.pause,
+                  iconWidget: const GameIcon(LineIcon.pause),
                   tooltip: l.pause,
                   onPressed: onPause,
                 ),
@@ -352,13 +353,18 @@ class _TopBar extends StatelessWidget {
 class BarIconButton extends StatelessWidget {
   const BarIconButton({
     super.key,
-    required this.icon,
+    this.icon,
+    this.iconWidget,
     required this.tooltip,
     required this.onPressed,
     this.iconSize = 24,
-  });
+  }) : assert(icon != null || iconWidget != null);
 
-  final IconData icon;
+  /// Material 아이콘(뒤로, ?).
+  final IconData? icon;
+
+  /// 직접 그린 아이콘(멈춤).
+  final Widget? iconWidget;
   final String tooltip;
   final VoidCallback? onPressed;
   final double iconSize;
@@ -373,7 +379,7 @@ class BarIconButton extends StatelessWidget {
       padding: EdgeInsets.zero,
       iconSize: iconSize,
       color: GameColors.ink,
-      icon: Icon(icon),
+      icon: iconWidget ?? Icon(icon),
     ),
   );
 }
