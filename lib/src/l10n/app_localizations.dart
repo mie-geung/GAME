@@ -101,29 +101,11 @@ abstract class AppLocalizations {
   /// **'GAME'**
   String get appTitle;
 
-  /// Line under the logo
-  ///
-  /// In en, this message translates to:
-  /// **'Make play easy'**
-  String get tagline;
-
-  /// Label on the continue card
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get continueLabel;
-
   /// Screen reader label for the continue card
   ///
   /// In en, this message translates to:
   /// **'Continue {game}'**
   String continueSemantics(String game);
-
-  /// No description provided for @gamesSection.
-  ///
-  /// In en, this message translates to:
-  /// **'Games'**
-  String get gamesSection;
 
   /// No description provided for @recordsSection.
   ///
@@ -202,6 +184,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Games are on the way.'**
   String get homeEmpty;
+
+  /// Big button in the middle of a home page (English in both languages, as in Figma)
+  ///
+  /// In en, this message translates to:
+  /// **'START'**
+  String get homeStart;
+
+  /// First part of the line under START when a game is in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get homeResume;
+
+  /// Screen reader label for START when there is no saved game
+  ///
+  /// In en, this message translates to:
+  /// **'Start {game}'**
+  String homeStartSemantics(String game);
+
+  /// Screen reader label for one home page
+  ///
+  /// In en, this message translates to:
+  /// **'Game {index} of {total}'**
+  String homePageSemantics(int index, int total);
+
+  /// Screen reader action: go to the next home page
+  ///
+  /// In en, this message translates to:
+  /// **'Next game'**
+  String get homeNextGame;
+
+  /// Screen reader action: go to the previous home page
+  ///
+  /// In en, this message translates to:
+  /// **'Previous game'**
+  String get homePrevGame;
 
   /// No description provided for @back.
   ///

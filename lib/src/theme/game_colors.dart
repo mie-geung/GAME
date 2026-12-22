@@ -50,9 +50,6 @@ abstract final class GameColors {
   /// 시트·대화상자 뒤를 어둡게 하는 막
   static const scrim = Color(0x66000000);
 
-  /// 이어 하기 카드의 작은 글자(흰색 70%)
-  static const whiteSoft = Color(0xB3FFFFFF);
-
   /// 숫자 합치기 빈칸(Figma 13 픽셀 #ECECEC)
   static const mergeSlot = Color(0xFFECECEC);
 

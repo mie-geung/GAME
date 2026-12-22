@@ -48,8 +48,10 @@ lib/
       format.dart           # 시간(mm:ss)·숫자(12,480) 글자 만들기
       feedback.dart         # GameFeedback: 진동(HapticFeedback)·소리(SystemSound) 한 곳
       game_clock.dart       # 앱이 멈추면 멈추는 경과 시간
+      home_memory.dart      # 홈에서 마지막으로 본 게임(키 `home`)
     screens/
-      home_page.dart        # 01 홈
+      home_page.dart        # 01 홈 v2(가로로 넘기는 페이지 + START)
+      home_art.dart         # 홈 게임 그림 6개(CustomPainter)
       settings_page.dart    # 02 기록과 설정
     widgets/
       game_scaffold.dart    # 공통 틀: 뒤로·이름·?·멈춤, 정보 줄, 판, 도구

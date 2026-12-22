@@ -1,59 +1,203 @@
 import 'dart:async';
+import 'dart:math' as math;
 
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/app_scope.dart';
 import '../core/difficulty.dart';
 import '../core/format.dart';
-import '../core/save_store.dart';
 import '../games/registry.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/game_colors.dart';
 import '../theme/game_text.dart';
 import '../widgets/difficulty_sheet.dart';
 import '../widgets/game_icons.dart';
+import 'home_art.dart';
 import 'settings_page.dart';
 
-/// 01 홈: 로고, 이어 하기 카드, 게임 목록.
-class HomePage extends StatelessWidget {
+/// 넘기기·점 움직임 시간(Figma 메모: 250ms easeOutCubic).
+const Duration _pageDuration = Duration(milliseconds: 250);
+
+/// 01 홈 v2: 게임 하나가 화면 전체에 크게 보이고, 옆으로 밀면 다음 게임.
+/// 위 막대(작은 로고·기록과 설정)와 아래 점은 넘겨도 움직이지 않는다.
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  /// 처음 페이지는 한 번만 정한다(게임에서 돌아와도 튀지 않게).
+  PageController? _controller;
+  int _page = 0;
+
+  /// START를 누른 뒤 게임 화면·시트가 끝날 때까지 다시 누르지 못하게 막는다.
+  bool _starting = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_controller != null) return;
+    _page = _initialPage();
+    _controller = PageController(initialPage: _page);
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  /// ① 가장 최근에 저장된 판의 게임 ② 마지막으로 본 게임 ③ 첫 게임.
+  int _initialPage() {
     final scope = AppScope.of(context);
+    final games = scope.enabledGames;
+    final ids = [for (final g in games) g.id];
+    final latest = scope.saves.latest(ids);
+    if (latest != null) return ids.indexOf(latest.game);
+    final viewed = scope.home.lastViewed;
+    if (viewed != null && ids.contains(viewed)) return ids.indexOf(viewed);
+    return 0;
+  }
+
+  void _onPageChanged(int i) {
+    final scope = AppScope.of(context);
+    final games = scope.enabledGames;
+    if (i < 0 || i >= games.length) return;
+    setState(() => _page = i);
+    unawaited(scope.home.setLastViewed(games[i].id));
+    if (MediaQuery.accessibleNavigationOf(context)) {
+      final l = AppLocalizations.of(context);
+      unawaited(
+        SemanticsService.sendAnnouncement(
+          View.of(context),
+          '${games[i].name(l)}, ${l.homePageSemantics(i + 1, games.length)}',
+          Directionality.of(context),
+        ),
+      );
+    }
+  }
+
+  /// [i] 페이지로 옮긴다(끝 밖이면 아무것도 안 함).
+  void _goTo(int i) {
+    final controller = _controller;
+    final count = AppScope.of(context).enabledGames.length;
+    if (controller == null || !controller.hasClients) return;
+    if (i < 0 || i >= count) return;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      controller.jumpToPage(i);
+    } else {
+      unawaited(
+        controller.animateToPage(
+          i,
+          duration: _pageDuration,
+          curve: Curves.easeOutCubic,
+        ),
+      );
+    }
+  }
+
+  Future<void> _start(GameInfo game) async {
+    if (_starting) return;
+    _starting = true;
+    // START를 누른 게임을 기억한다. 판이 끝나 저장이 지워져도
+    // 다음에 앱을 열면 이 게임 페이지가 보인다.
+    unawaited(AppScope.of(context).home.setLastViewed(game.id));
+    try {
+      await startGame(context, game);
+    } finally {
+      if (mounted) _starting = false;
+    }
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
+      return KeyEventResult.ignored;
+    }
+    if (ModalRoute.of(context)?.isCurrent == false) {
+      return KeyEventResult.ignored;
+    }
+    final games = AppScope.of(context).enabledGames;
+    if (games.isEmpty) return KeyEventResult.ignored;
+    final key = event.logicalKey;
+    if (key == LogicalKeyboardKey.arrowRight) {
+      _goTo(_page + 1);
+      return KeyEventResult.handled;
+    }
+    if (key == LogicalKeyboardKey.arrowLeft) {
+      _goTo(_page - 1);
+      return KeyEventResult.handled;
+    }
+    if (event is KeyDownEvent &&
+        (key == LogicalKeyboardKey.enter ||
+            key == LogicalKeyboardKey.numpadEnter ||
+            key == LogicalKeyboardKey.space)) {
+      unawaited(_start(games[_page.clamp(0, games.length - 1)]));
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final games = AppScope.of(context).enabledGames;
+    final page = games.isEmpty ? 0 : _page.clamp(0, games.length - 1);
     return Scaffold(
       backgroundColor: GameColors.background,
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: Listenable.merge([scope.saves, scope.records]),
-          builder: (context, _) {
-            final games = scope.enabledGames;
-            final latest = scope.saves.latest(games.map((g) => g.id));
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(24, 44, 24, 32),
-              children: [
-                const _Header(),
-                const SizedBox(height: 25),
-                if (latest != null) ...[
-                  _ContinueCard(save: latest),
-                  const SizedBox(height: 28),
-                ],
-                Semantics(
-                  header: true,
-                  child: Text(l.gamesSection, style: GameText.section),
-                ),
-                const SizedBox(height: 8),
-                if (games.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(l.homeEmpty, style: GameText.small),
-                  ),
-                for (final (i, g) in games.indexed)
-                  _GameRow(game: g, showDivider: i < games.length - 1),
-              ],
-            );
-          },
+        child: Focus(
+          autofocus: true,
+          onKeyEvent: _onKey,
+          child: Column(
+            children: [
+              const _TopBar(),
+              Expanded(
+                child: games.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 24),
+                          child: Text(
+                            l.homeEmpty,
+                            style: GameText.small,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      )
+                    : ScrollConfiguration(
+                        // 데스크톱에서도 마우스로 끌어 넘길 수 있게.
+                        behavior: ScrollConfiguration.of(context).copyWith(
+                          dragDevices: const {
+                            PointerDeviceKind.touch,
+                            PointerDeviceKind.mouse,
+                            PointerDeviceKind.trackpad,
+                            PointerDeviceKind.stylus,
+                          },
+                        ),
+                        child: PageView.builder(
+                          key: const ValueKey('home-pager'),
+                          controller: _controller,
+                          itemCount: games.length,
+                          allowImplicitScrolling: true,
+                          onPageChanged: _onPageChanged,
+                          itemBuilder: (context, i) => _GamePage(
+                            key: ValueKey('home-page-${games[i].id.name}'),
+                            game: games[i],
+                            index: i,
+                            total: games.length,
+                            onStart: () => unawaited(_start(games[i])),
+                            onMove: _goTo,
+                          ),
+                        ),
+                      ),
+              ),
+              if (games.length > 1) _PageDots(count: games.length, page: page),
+            ],
+          ),
         ),
       ),
     );
@@ -66,8 +210,8 @@ Future<void> openGame(BuildContext context, GameInfo game, GameLaunch launch) {
       .push(MaterialPageRoute<void>(builder: (_) => game.buildPage(launch)));
 }
 
-/// 목록 줄을 눌렀을 때: 저장이 있으면 이어 하기, 난이도 게임이면 05 시트, 아니면 새 판.
-Future<void> startFromList(BuildContext context, GameInfo game) async {
+/// 홈 START: 저장이 있으면 이어 하기, 난이도 게임이면 05 시트, 아니면 새 판.
+Future<void> startGame(BuildContext context, GameInfo game) async {
   final scope = AppScope.of(context);
   scope.feedback.tap();
   final save = scope.saves.load(game.id);
@@ -82,132 +226,281 @@ Future<void> startFromList(BuildContext context, GameInfo game) async {
   return openGame(context, game, NewGame(d));
 }
 
-class _Header extends StatelessWidget {
-  const _Header();
+/// 위 막대: 작은 `GAME` 로고(왼쪽)와 기록과 설정 아이콘(오른쪽).
+class _TopBar extends StatelessWidget {
+  const _TopBar();
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              IntrinsicWidth(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: Text(l.appTitle, style: GameText.logo),
-                    ),
-                    const SizedBox(height: 2),
-                    Container(height: 3, color: GameColors.ink),
-                  ],
+    return Padding(
+      padding: const EdgeInsets.only(top: 4, left: 24, right: 12),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: IntrinsicWidth(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l.appTitle,
+                          key: const ValueKey('home-logo'),
+                          style: GameText.logoSmall,
+                        ),
+                      ),
+                      const SizedBox(height: 1),
+                      Container(height: 2.5, color: GameColors.ink),
+                    ],
+                  ),
                 ),
               ),
-              const SizedBox(height: 12),
-              Text(l.tagline, style: GameText.tagline),
-            ],
-          ),
-        ),
-        // Figma: 아이콘이 오른쪽 여백 끝에 붙고 로고보다 9 아래.
-        // 터치 영역 48을 지키려고 상자를 오른쪽 위로 옮긴다.
-        Transform.translate(
-          offset: const Offset(12, -3),
-          child: SizedBox(
-            width: 48,
-            height: 48,
-            child: IconButton(
-              tooltip: l.settingsTitle,
-              padding: EdgeInsets.zero,
-              color: GameColors.ink,
-              onPressed: () {
-                AppScope.of(context).feedback.tap();
-                unawaited(
-                  Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => const SettingsPage(),
-                    ),
-                  ),
-                );
-              },
-              icon: const GameIcon(LineIcon.settings),
             ),
-          ),
+            SizedBox(
+              width: 48,
+              height: 48,
+              child: IconButton(
+                key: const ValueKey('home-settings'),
+                tooltip: l.settingsTitle,
+                padding: EdgeInsets.zero,
+                color: GameColors.ink,
+                onPressed: () {
+                  AppScope.of(context).feedback.tap();
+                  unawaited(
+                    Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const SettingsPage(),
+                      ),
+                    ),
+                  );
+                },
+                icon: const GameIcon(LineIcon.settings),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
 
-/// 먹색 이어 하기 카드.
-class _ContinueCard extends StatelessWidget {
-  const _ContinueCard({required this.save});
+/// 페이지 하나: 그림, 이름, 설명, 기록 요약, START, (하던 판이 있으면) 이어서 줄.
+class _GamePage extends StatelessWidget {
+  const _GamePage({
+    super.key,
+    required this.game,
+    required this.index,
+    required this.total,
+    required this.onStart,
+    required this.onMove,
+  });
 
-  final SavedGame save;
+  final GameInfo game;
+  final int index;
+  final int total;
+  final VoidCallback onStart;
+
+  /// 화면 읽기 '다음 게임'·'이전 게임' 동작.
+  final void Function(int page) onMove;
 
   @override
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final l = AppLocalizations.of(context);
-    final game = scope.gameOf(save.game);
-    final title = nameWithDifficulty(l, game, save.difficulty);
-    final progress = save.progress == null
-        ? null
-        : progressLabel(l, save.progress!);
-    final detail = [formatClock(save.elapsedMs), ?progress].join(dotSeparator);
-    void open() {
-      scope.feedback.tap();
-      unawaited(openGame(context, game, ResumeGame(save)));
-    }
-
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        label: l.continueSemantics(title),
-        excludeSemantics: true,
-        value: detail,
-        // 아래 InkWell의 누르기 동작이 excludeSemantics로 빠지므로
-        // 화면 읽기(TalkBack·VoiceOver)가 누를 수 있게 여기서 다시 준다.
-        onTap: open,
-        child: Material(
-          color: GameColors.ink,
-          borderRadius: BorderRadius.circular(12),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: const ValueKey('continue-card'),
-            onTap: open,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-              child: Row(
-                children: [
-                  Expanded(
+    final id = game.id.name;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: l.homePageSemantics(index + 1, total),
+      customSemanticsActions: {
+        if (index < total - 1)
+          CustomSemanticsAction(label: l.homeNextGame): () => onMove(index + 1),
+        if (index > 0)
+          CustomSemanticsAction(label: l.homePrevGame): () => onMove(index - 1),
+      },
+      child: ListenableBuilder(
+        listenable: Listenable.merge([scope.saves, scope.records]),
+        builder: (context, _) {
+          final save = scope.saves.load(game.id);
+          final summary = game.homeSummary(l, scope.records.of(game.id));
+          final resume = save == null
+              ? null
+              : [
+                  l.homeResume,
+                  if (game.hasDifficulty && save.difficulty != null)
+                    difficultyLabel(l, save.difficulty!),
+                  formatClock(save.elapsedMs),
+                  if (save.progress != null) progressLabel(l, save.progress!),
+                ].join(dotSeparator);
+          final startLabel = save == null
+              ? l.homeStartSemantics(game.name(l))
+              : l.continueSemantics(
+                  nameWithDifficulty(l, game, save.difficulty),
+                );
+          return LayoutBuilder(
+            builder: (context, box) {
+              final width = box.maxWidth;
+              final side = math.max(
+                0.0,
+                math.min(220.0, math.min(width - 96, box.maxHeight * 0.34)),
+              );
+              return SingleChildScrollView(
+                physics: const ClampingScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 24),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: box.maxHeight),
+                  child: IntrinsicHeight(
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(l.continueLabel, style: GameText.cardSmall),
-                        const SizedBox(height: 6),
-                        Text(title, style: GameText.cardTitle),
-                        const SizedBox(height: 10),
-                        Text(detail, style: GameText.cardProgress),
+                        // Figma 01 홈 v2 393×852: 그림 y172, 이름 440,
+                        // START 612, 점 790. 남는 높이를 73:48:102로 나눈다.
+                        // 이어서 줄은 아래 칸(102) 안에 들어가서
+                        // 줄이 있든 없든 START 자리가 같다.
+                        const Spacer(flex: 73),
+                        Center(
+                          child: HomeArt(
+                            key: ValueKey('home-art-$id'),
+                            id: game.id,
+                            size: side,
+                          ),
+                        ),
+                        const SizedBox(height: 48),
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            game.name(l),
+                            key: ValueKey('home-name-$id'),
+                            style: GameText.homeName,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(height: 13),
+                        Text(
+                          game.tagline(l),
+                          style: GameText.homeTagline,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 12),
+                        // 요약이 비어도 한 줄 자리를 남긴다(페이지마다 START 높이가 같게).
+                        Text(
+                          summary.isEmpty ? ' ' : summary,
+                          key: ValueKey('home-summary-$id'),
+                          style: GameText.small.copyWith(
+                            fontFeatures: GameText.tabular,
+                          ),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        const SizedBox(height: 24),
+                        const Spacer(flex: 48),
+                        Center(
+                          child: _StartButton(
+                            key: ValueKey('home-start-$id'),
+                            label: l.homeStart,
+                            semanticsLabel: startLabel,
+                            width: math.min(200, width - 48),
+                            onPressed: onStart,
+                          ),
+                        ),
+                        Expanded(
+                          flex: 102,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (resume != null) ...[
+                                const SizedBox(height: 16),
+                                Text(
+                                  resume,
+                                  key: ValueKey('home-resume-$id'),
+                                  style: GameText.small.copyWith(
+                                    fontFeatures: GameText.tabular,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 16),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: const BoxDecoration(
-                      color: GameColors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: const GameIcon(LineIcon.play, size: 20),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// 가운데 먹색 START 알약(200×60, 모서리 30).
+class _StartButton extends StatelessWidget {
+  const _StartButton({
+    super.key,
+    required this.label,
+    required this.semanticsLabel,
+    required this.width,
+    required this.onPressed,
+  });
+
+  final String label;
+  final String semanticsLabel;
+  final double width;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: semanticsLabel,
+      excludeSemantics: true,
+      // 아래 InkWell의 누르기 동작이 excludeSemantics로 빠지므로 여기서 다시 준다.
+      onTap: onPressed,
+      child: SizedBox(
+        width: math.max(0, width),
+        child: Material(
+          color: GameColors.ink,
+          borderRadius: BorderRadius.circular(30),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onPressed,
+            splashColor: GameColors.white.withValues(alpha: 0.12),
+            highlightColor: GameColors.white.withValues(alpha: 0.12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 60),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 16,
+                ),
+                child: Center(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(
+                    label,
+                    style: GameText.homeStart,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -217,85 +510,40 @@ class _ContinueCard extends StatelessWidget {
   }
 }
 
-/// 게임 목록 한 줄(아이콘 상자 48, 이름, 설명, 오른쪽 기록 요약).
-class _GameRow extends StatelessWidget {
-  const _GameRow({required this.game, required this.showDivider});
+/// 아래 점: 지금 페이지는 18×6 먹색, 나머지는 6×6 테두리색. 넘겨도 제자리.
+class _PageDots extends StatelessWidget {
+  const _PageDots({required this.count, required this.page});
 
-  final GameInfo game;
-  final bool showDivider;
+  final int count;
+  final int page;
 
   @override
   Widget build(BuildContext context) {
-    final scope = AppScope.of(context);
-    final l = AppLocalizations.of(context);
-    final summary = game.homeSummary(l, scope.records.of(game.id));
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        child: InkWell(
-          key: ValueKey('game-${game.id.name}'),
-          onTap: () => unawaited(startFromList(context, game)),
-          child: Padding(
-            padding: const EdgeInsets.only(top: 12),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: GameColors.surface,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      alignment: Alignment.center,
-                      child: SizedBox.square(
-                        dimension: 24,
-                        child: CustomPaint(painter: game.icon(GameColors.ink)),
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(game.name(l), style: GameText.listName),
-                          const SizedBox(height: 5),
-                          Text(game.tagline(l), style: GameText.small),
-                        ],
-                      ),
-                    ),
-                    if (summary.isNotEmpty) ...[
-                      const SizedBox(width: 8),
-                      // 큰 점수·작은 화면·큰 글자에서도 줄이 넘치지 않게
-                      // 남은 폭의 절반까지만 쓰고 넘으면 줄임표로 자른다.
-                      Flexible(
-                        child: Text(
-                          summary,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          textAlign: TextAlign.end,
-                          style: GameText.small.copyWith(
-                            fontFeatures: GameText.tabular,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : _pageDuration;
+    return ExcludeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 22),
+        child: Row(
+          key: const ValueKey('home-dots'),
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (var i = 0; i < count; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              AnimatedContainer(
+                key: ValueKey('home-dot-$i'),
+                duration: duration,
+                curve: Curves.easeOutCubic,
+                width: i == page ? 18 : 6,
+                height: 6,
+                decoration: BoxDecoration(
+                  color: i == page ? GameColors.ink : GameColors.border,
+                  borderRadius: BorderRadius.circular(3),
                 ),
-                const SizedBox(height: 13),
-                Padding(
-                  padding: const EdgeInsets.only(left: 64),
-                  child: Container(
-                    height: 1,
-                    color: showDivider
-                        ? GameColors.divider
-                        : GameColors.transparent,
-                  ),
-                ),
-              ],
-            ),
-          ),
+              ),
+            ],
+          ],
         ),
       ),
     );

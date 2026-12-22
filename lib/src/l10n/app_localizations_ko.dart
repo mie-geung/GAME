@@ -13,18 +13,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get appTitle => 'GAME';
 
   @override
-  String get tagline => 'Make play easy';
-
-  @override
-  String get continueLabel => '이어 하기';
-
-  @override
   String continueSemantics(String game) {
     return '$game 이어 하기';
   }
-
-  @override
-  String get gamesSection => '게임';
 
   @override
   String get recordsSection => '기록';
@@ -66,6 +57,28 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get homeEmpty => '게임을 준비하고 있어요.';
+
+  @override
+  String get homeStart => 'START';
+
+  @override
+  String get homeResume => '이어서 해요';
+
+  @override
+  String homeStartSemantics(String game) {
+    return '$game 시작';
+  }
+
+  @override
+  String homePageSemantics(int index, int total) {
+    return '$total개 중 $index번째 게임';
+  }
+
+  @override
+  String get homeNextGame => '다음 게임';
+
+  @override
+  String get homePrevGame => '이전 게임';
 
   @override
   String get back => '뒤로';

@@ -13,18 +13,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'GAME';
 
   @override
-  String get tagline => 'Make play easy';
-
-  @override
-  String get continueLabel => 'Continue';
-
-  @override
   String continueSemantics(String game) {
     return 'Continue $game';
   }
-
-  @override
-  String get gamesSection => 'Games';
 
   @override
   String get recordsSection => 'Records';
@@ -68,6 +59,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeEmpty => 'Games are on the way.';
+
+  @override
+  String get homeStart => 'START';
+
+  @override
+  String get homeResume => 'Continue';
+
+  @override
+  String homeStartSemantics(String game) {
+    return 'Start $game';
+  }
+
+  @override
+  String homePageSemantics(int index, int total) {
+    return 'Game $index of $total';
+  }
+
+  @override
+  String get homeNextGame => 'Next game';
+
+  @override
+  String get homePrevGame => 'Previous game';
 
   @override
   String get back => 'Back';
