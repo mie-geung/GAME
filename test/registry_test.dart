@@ -4,6 +4,8 @@ import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/records.dart';
 import 'package:game/src/core/save_store.dart';
 import 'package:game/src/games/blocks/blocks_page.dart';
+import 'package:game/src/games/merge/merge_page.dart';
+import 'package:game/src/games/mines/mines_page.dart';
 import 'package:game/src/games/registry.dart';
 import 'package:game/src/games/sudoku/sudoku_page.dart';
 import 'package:game/src/l10n/app_localizations.dart';
@@ -159,9 +161,26 @@ void main() {
     final page = blocks.buildPage(const NewGame());
     expect(page, isA<BlocksPage>());
     expect((page as BlocksPage).launch, isA<NewGame>());
-    const on = {GameId.sudoku, GameId.blocks};
+    const on = {GameId.sudoku, GameId.blocks, GameId.mines, GameId.merge};
     for (final id in GameId.values.where((g) => !on.contains(g))) {
       expect(_g(id).enabled, isFalse, reason: id.name);
     }
+  });
+
+  test('M3: 지뢰 찾기·숫자 합치기가 켜져 있고 buildPage가 각 페이지', () {
+    final mines = _g(GameId.mines);
+    expect(mines.enabled, isTrue);
+    expect(mines.hasDifficulty, isTrue);
+    expect(mines.recordsPerDifficulty, isTrue);
+    final mp = mines.buildPage(const NewGame(Difficulty.easy));
+    expect(mp, isA<MinesPage>());
+    expect(((mp as MinesPage).launch as NewGame).difficulty, Difficulty.easy);
+    final merge = _g(GameId.merge);
+    expect(merge.enabled, isTrue);
+    expect(merge.hasDifficulty, isFalse);
+    expect(merge.recordsPerDifficulty, isFalse);
+    final gp = merge.buildPage(const NewGame());
+    expect(gp, isA<MergePage>());
+    expect((gp as MergePage).launch, isA<NewGame>());
   });
 }

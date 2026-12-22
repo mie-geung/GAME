@@ -123,6 +123,26 @@ void main() {
     }
   });
 
+  test('지뢰·합치기 엔진은 순수 Dart(flutter·화면 import 없음)', () {
+    for (final path in [
+      'lib/src/games/mines/mines_engine.dart',
+      'lib/src/games/merge/merge_engine.dart',
+    ]) {
+      final text = File(path).readAsStringSync();
+      final imports = RegExp(
+        r'''^import\s+['"]([^'"]+)['"]''',
+        multiLine: true,
+      ).allMatches(text).map((m) => m.group(1)!).toList();
+      for (final i in imports) {
+        expect(
+          i == 'dart:math' || i == '../../core/difficulty.dart',
+          isTrue,
+          reason: '$path: $i',
+        );
+      }
+    }
+  });
+
   test('블록 화면은 Timer를 쓰지 않는다(반복은 Ticker 안에서)', () {
     for (final f in Directory('lib/src/games/blocks').listSync()) {
       if (f is! File) continue;
