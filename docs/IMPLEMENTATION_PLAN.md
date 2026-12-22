@@ -24,14 +24,14 @@ GAME(가칭)은 MIE 브랜드의 고전 게임 모음 앱이다. 광고·가입�
 - 저장 형식은 JSON + `v`(버전) 필드. 읽기 실패·형식 오류·범위 밖 값은 조용히 버리고 새 게임으로 시작(앱이 죽지 않음).
 - 화면 글자는 모두 l10n(영어 원본 + 한국어). 하드코딩 문자열 금지.
 - 색은 `GameColors`의 이름만 사용(`Color(0xFF...)` 직접 사용 금지, 테마 파일 제외).
-- 네트워크 사용 없음. 새 패키지는 꼭 필요할 때만(허용: `shared_preferences`, `flutter_localizations`, `intl`, `package_info_plus`). 
+- 네트워크 사용 없음. 새 패키지는 꼭 필요할 때만(허용: `material_ui`, `shared_preferences`, `flutter_localizations`, `intl`, `package_info_plus`). Flutter 3.50에서 `package:flutter/material.dart`는 사용 중단(deprecated)이라 `flutter analyze`가 실패한다 → 항상 `package:material_ui/material_ui.dart`를 쓴다(아래 'M0 계획 확인 결과' 참고).
 - 상표: '테트리스', '2048', '마인스위퍼'(상표 표기), '오델로' 등의 이름·로고·고유 화면을 쓰지 않는다.
 
 ## 1. 기술 구조
 
 ```
 lib/
-  main.dart                 # runApp(GameApp(storage: PrefsStorage()))
+  main.dart                 # final storage = await PrefsStorage.open(); runApp(GameApp(storage: storage))
   src/
     app.dart                # MaterialApp, 테마, l10n, 홈
     theme/game_colors.dart  # MIE 색
@@ -41,10 +41,12 @@ lib/
       game_id.dart          # enum GameId { sudoku, blocks, mines, merge, solitaire, omok }
       difficulty.dart       # enum Difficulty { easy, normal, hard }
       storage.dart          # abstract GameStorage + PrefsStorage + MemoryStorage(테스트)
-      save_store.dart       # 게임별 저장/불러오기/삭제, 마지막 플레이 게임
-      records.dart          # 게임별 기록(최고 점수, 가장 빠른 시간, 이긴/진 판)
-      settings.dart         # 소리, 진동 (ChangeNotifier)
-      feedback.dart         # 진동(HapticFeedback)·소리(SystemSound) 한 곳
+      save_store.dart       # SaveStore: 게임별 저장/불러오기/삭제, 가장 최근 저장(이어 하기 카드)
+      records.dart          # RecordsStore: 게임별 기록(최고 점수, 가장 빠른 시간, 이긴/진 판)
+      settings.dart         # GameSettings: 소리, 진동 (ChangeNotifier)
+      app_scope.dart        # AppScope(InheritedWidget): 저장소·기록·설정·피드백·게임 목록 전달
+      format.dart           # 시간(mm:ss)·숫자(12,480) 글자 만들기
+      feedback.dart         # GameFeedback: 진동(HapticFeedback)·소리(SystemSound) 한 곳
       game_clock.dart       # 앱이 멈추면 멈추는 경과 시간
     screens/
       home_page.dart        # 01 홈
@@ -56,6 +58,8 @@ lib/
       difficulty_sheet.dart # 05
       result_dialog.dart    # 06 / 16
       tool_button.dart
+      game_icons.dart       # 6개 게임 아이콘·설정(슬라이더) 아이콘 CustomPainter
+      pill_button.dart      # 먹색 알약 / 테두리 알약 / 글자 버튼
     games/
       registry.dart         # GameId → 이름, 설명, 아이콘, 페이지 생성, 난이도 유무, 기록 요약
       sudoku/  sudoku_engine.dart, sudoku_generator.dart, sudoku_page.dart, sudoku_board.dart
@@ -67,9 +71,9 @@ lib/
 ```
 
 - 상태 관리: 각 게임 페이지가 엔진 객체를 `State`에 들고 `setState`. 공통 설정·기록은 `ChangeNotifier` + `InheritedNotifier`(provider 없이).
-- 저장: `shared_preferences`의 문자열 키. 키 이름 `save.<gameId>`, `records.<gameId>`, `settings`, `last_game`.
-- 자동 저장 시점: 매 수(턴제 게임), 블록 내리기는 조각이 놓일 때 + 앱이 `paused/inactive`일 때 + 페이지를 나갈 때.
-- 시간: `GameClock`이 `elapsedMs`를 누적. 앱이 백그라운드로 가면 멈추고, 저장에 포함.
+- 저장: `shared_preferences`의 문자열 키. 키 이름 `save.<gameId>`, `records.<gameId>`, `settings`. (`last_game` 키는 쓰지 않는다: 이어 하기 카드는 저장들 중 `savedAt`이 가장 최근인 것. 상세는 'M0 계획 확인 결과'.)
+- 자동 저장 시점: 매 수(턴제 게임), 블록 내리기는 조각이 놓일 때 + 앱이 `inactive`/`hidden`이 될 때 + 페이지를 나갈 때(뒤로·목록으로). 끝난 판은 저장하지 않는다(저장 삭제).
+- 시간: `GameClock`이 `elapsedMs`를 누적. 앱이 백그라운드(`hidden`)로 가면 멈추고, 저장에 포함. 돌아오면 멈춤 시트(04)를 띄우고 '계속하기'를 눌러야 다시 흐른다(모든 게임 공통).
 - 아이콘: Figma와 같은 선 아이콘을 `CustomPainter`로 직접 그린다(이미지 파일·아이콘 폰트 추가 없음). Material Icons는 써도 되지만 Figma 모양에 가까운 것만.
 - 글꼴: Inter를 assets에 넣고(OFL 라이선스 동봉) 한국어는 기기 기본 글꼴.
 - 앱 ID: `app.mie.game`. Android/iOS 표시 이름 `GAME`.
@@ -82,7 +86,7 @@ lib/
 - 크기: 화면 393×852 기준, 좌우 여백 16(게임 판)·24(목록), 카드 모서리 12, 버튼 알약(높이 52), 시트 위 모서리 20, 움직임 250ms easeOutCubic.
 - 홈: 로고 `GAME`(Inter Bold 34, 자간 -3%, 밑줄 3px) + `Make play easy`, 오른쪽 위 설정 아이콘. 하던 게임이 있으면 먹색 '이어 하기' 카드(게임 이름·난이도, 시간·진행 요약, 흰 원 재생 버튼). 목록 6줄(아이콘 상자 48, 이름, 한 줄 설명, 오른쪽 기록 요약).
 - 게임 화면 공통: 위 막대(뒤로, 가운데 이름, ? 규칙, ‖ 멈춤), 정보 줄(왼쪽 난이도/점수, 오른쪽 시간), 판, 아래 도구.
-- 난이도가 있는 게임(스도쿠·지뢰 찾기·오목)은 목록에서 누르면 난이도 시트(05). 하던 판이 있으면 바로 이어 하기(새 게임은 멈춤 시트에서).
+- 난이도가 있는 게임(스도쿠·지뢰 찾기·오목)은 목록에서 누르면 난이도 시트(05). 하던 판이 있으면 바로 이어 하기(새 게임은 멈춤 시트에서). 멈춤 시트·결과 카드의 '새 게임'도 난이도 게임이면 05 시트(현재 난이도가 미리 선택됨)를 거친다.
 - 결과: 가운데 카드(06/16). 최고 기록이면 '최고 기록' 알약.
 
 ## 3. 단계별 상세
@@ -92,9 +96,9 @@ lib/
 - CI(`.github/workflows/ci.yaml`): format, analyze, test, Linux 통합 테스트(xvfb), Android debug APK 빌드. `permissions: contents: read`, Flutter 3.50.3.
 - 테마, 색, Inter 글꼴, l10n(en/ko), `GameStorage`·`SaveStore`·`Records`·`Settings`·`GameClock`·`Feedback`.
 - 홈(01), 기록과 설정(02: 기록 요약, 소리·진동 토글, 기록 지우기 확인 대화상자, 안내 문구, 버전), 공통 시트(03·04·05), 결과 대화상자(06).
-- `registry.dart`: 6개 게임 등록. 아직 만들지 않은 게임은 `enabled: false`로 목록에서 숨기고, 각 단계에서 켠다. 목록이 비어 있으면(M0) 안내 한 줄만 보인다.
-- 테스트: 저장소(손상된 JSON 무시), 기록 갱신 규칙, 설정 유지, 홈 위젯 테스트(이어 하기 카드 표시/숨김), 시트 동작, l10n 키 누락 검사(en/ko 키 집합 동일).
-- Android: release 매니페스트에 INTERNET 권한 없음 확인. `android:allowBackup` 은 기본 유지(기기 백업으로 기록 보존).
+- `registry.dart`: 6개 게임 등록. 아직 만들지 않은 게임은 `enabled: false`로 목록·기록 화면·이어 하기 카드에서 숨기고, 각 단계에서 켠다. 목록이 비어 있으면(M0) 안내 한 줄만 보인다. 위젯 테스트는 `GameApp(games: [가짜 게임])`으로 목록·이어 하기·시트를 시험한다.
+- 테스트: 저장소(손상된 JSON 무시), 기록 갱신 규칙, 설정 유지, 홈 위젯 테스트(이어 하기 카드 표시/숨김), 시트 동작, l10n 키 누락 검사(en/ko 키 집합 동일). 전체 목록은 'M0 계획 확인 결과 > 테스트 목록'.
+- Android: release 매니페스트에 INTERNET 권한 없음 확인(CI에서 병합된 release 매니페스트를 검사). `android:allowBackup` 은 기본 유지(기기 백업으로 기록 보존).
 
 ### M1 스도쿠 (PR 2)
 - 생성기: 무작위 완성판(백트래킹, 숫자 순서 섞기) → 칸을 대칭적으로 지우며 해가 하나인지 검사(해 개수 2에서 중단하는 풀이기). 난이도별 남길 칸 수: 쉬움 40~45, 보통 32~35, 어려움 26~29. 생성은 `compute`/isolate로 화면 멈춤 없이(목표 < 300ms, 최대 2초에서 타임아웃 시 현재 최선 사용).
@@ -123,7 +127,7 @@ lib/
 - 테스트: 지뢰 배치 안전성, 퍼짐, 승패 판정, 합치기 규칙 표준 사례 전부, 게임 끝 판정, 직렬화.
 
 ### M4 솔리테어 + 오목 (PR 5)
-- 솔리테어(클론다이크, 한 장 뒤집기): 52장, 7열, 덱/버림/모으는 곳 4. 카드를 탭하면 갈 수 있는 곳으로 자동 이동(우선순위: 모으는 곳 → 다른 열(뒤집힌 카드가 드러나는 곳 우선)). 끌어서 옮기기도 지원. 덱을 다 넘기면 다시 뒤집기(무제한). 되돌리기(무제한). 모든 카드가 앞면이면 '자동 정리'로 한 번에 끝. 이기면 기록(이긴 판, 가장 빠른 시간, 이동 수). 카드 그림은 직접 그린 단순한 글자 + 무늬(♠♥♦♣ 글자).
+- 솔리테어(클론다이크, 한 장 뒤집기): 52장, 7열, 덱/버림/모으는 곳 4. 카드를 탭하면 갈 수 있는 곳으로 자동 이동(우선순위: 모으는 곳 → 다른 열(뒤집힌 카드가 드러나는 곳 우선)). 끌어서 옮기기도 지원. 덱을 다 넘기면 다시 뒤집기(무제한). 되돌리기(무제한). 모든 카드가 앞면이면 '자동 정리'로 한 번에 끝. 이기면 기록(이긴 판, 가장 빠른 시간, 이동 수). 카드 그림은 직접 그린 단순한 글자 + 무늬(무늬는 CustomPainter로 그림 — ♠♥♦♣ 글자는 Inter에 없고 iOS에서 그림 문자로 바뀔 수 있음).
 - 오목: 15×15, 나는 흑(먼저), 컴퓨터 백. 규칙: 정확히 다섯(장목은 승리 아님 — (제안) 단순화: 다섯 이상이면 승리). 컴퓨터: 점수표 평가(열린 넷·막힌 넷·열린 셋…) + 쉬움(무작위성 큼)/보통(1수 평가)/어려움(2수 탐색 + 위협 우선). 컴퓨터 생각은 isolate나 프레임 분할로 화면 멈춤 없이(< 500ms). 마지막 수 빨간 점. 되돌리기 = 내 수와 컴퓨터 수 한 쌍. 무승부(판이 가득 참) 처리. 기록: 이긴/진 판.
 - 테스트: 솔리테어 이동 규칙 전부, 자동 이동 우선순위, 승리 판정, 직렬화. 오목 승리 판정(가로·세로·대각 둘), AI가 즉시 이기는 수/막아야 할 수를 고르는지.
 
@@ -155,3 +159,287 @@ lib/
 | 14 솔리테어 | 4:199 |
 | 15 오목 | 4:330 |
 | 16 블록 내리기 끝 | 5:476 |
+
+## M0 계획 확인 결과 (계획 확인 스레드)
+
+2026-12-22. M0 글을 Figma 00~06, 뒤 단계(M1~M5)가 기반에 바라는 것, Flutter 3.50.3 실제 동작과 대조했다.
+아래 결정은 M0 개발의 기준이다. 위 본문과 다르면 이 절을 따른다(본문의 모순은 이미 고쳤다).
+
+### A. 꼭 알아야 할 위험 (먼저 읽기)
+
+1. **`package:flutter/material.dart` 금지.** Flutter 3.50.3에서는 이 라이브러리가 `@Deprecated`라서 import만 해도 `flutter analyze`가 경고(=실패)를 낸다. `flutter create` 템플릿도 이미 `material_ui: ^1.14.0` + `import 'package:material_ui/material_ui.dart';`를 쓴다. 이것을 그대로 쓴다. `flutter gen-l10n`도 `material_ui`가 의존성에 있으면 `material_ui`의 `GlobalMaterialLocalizations`를 쓰는 코드를 만든다(직접 확인함). `flutter_localizations`의 `GlobalMaterialLocalizations`를 손으로 import하지 말 것(타입이 달라 한국어 Material 글자가 안 나온다). 위젯 delegates는 `AppLocalizations.localizationsDelegates`만 쓴다. DAY 앱(3.47.9)의 import는 그대로 베끼지 않는다.
+2. `cupertino_icons`는 템플릿에서 지운다(안 씀).
+3. 템플릿 Android는 AGP 9.3.1 · Kotlin 2.4.20 · Gradle 9.5.0 · Java 17. CI도 Java 17(temurin). 플러그인(`shared_preferences_android`, `package_info_plus`)이 AGP 9와 빌드되는지는 CI의 디버그 APK 빌드로 확인한다(이 컨테이너에는 Android SDK가 없을 수 있음).
+4. `flutter pub get` 후 `pubspec.lock`을 커밋한다(앱이므로).
+5. 끝난 판을 다시 저장하면 이어 하기 카드에 '끝난 판'이 살아난다. 결과가 나면 저장 삭제 후 `isOver=true`로 바꿔 이후 자동 저장(뒤로·앱 숨김)이 아무것도 하지 않게 한다(B-6).
+6. 카드 무늬 ♠♥♦♣는 Inter에 없고 iOS에서 그림 문자(emoji)로 바뀔 수 있다 → M4에서 무늬는 `CustomPainter`로 그린다(본문 M4의 '무늬 글자'를 이렇게 바꿈).
+
+### B. 결정 사항 (API·형식)
+
+#### B-1. 패키지와 버전 (2026-12-22 pub.dev 확인)
+
+| 패키지 | 제약 | 비고 |
+|---|---|---|
+| `material_ui` | `^1.14.0` | Material 위젯 (템플릿 기본) |
+| `flutter_localizations` | sdk | |
+| `intl` | `^0.20.2` | Flutter SDK가 0.20.3에 고정. `flutter pub add intl:any` 후 잠긴 값 사용 |
+| `shared_preferences` | `^2.5.6` | 레거시 API `SharedPreferences.getInstance()` 사용(사용 중단 아님) |
+| `package_info_plus` | `^10.2.2` | 설정의 버전 글자. Android 매니페스트에 권한 추가 없음(확인함) |
+| dev: `flutter_lints` | `^6.0.0` | 템플릿 기본 |
+| dev: `integration_test` | sdk | |
+
+그 밖의 패키지(provider, go_router 등)는 넣지 않는다. `pubspec.yaml`의 `flutter: generate: true`는 꼭 둔다(없으면 gen-l10n이 거부).
+
+#### B-2. 프로젝트 만들기와 표시 이름
+
+- `flutter create --org app.mie --project-name game --platforms ios,android,linux .` → Android `namespace`/`applicationId`, iOS 번들 ID, Linux `APPLICATION_ID` 모두 `app.mie.game`(템플릿 결과 확인함).
+- 표시 이름 `GAME`: `android/app/src/main/AndroidManifest.xml`의 `android:label="GAME"`, `ios/Runner/Info.plist`의 `CFBundleDisplayName`=`GAME`, `linux/runner/my_application.cc`의 창 제목 `GAME`(+ 기본 창 크기 430×900로 폰처럼).
+- 세로 고정: `main()`에서 `SystemChrome.setPreferredOrientations([portraitUp])`, iOS Info.plist `UISupportedInterfaceOrientations`(iPhone)를 세로만. iPad 키는 템플릿 그대로 둔다(M5에서 결정).
+- `pubspec.yaml` `version: 1.0.0+1`, `description: "GAME — classic games, made by MIE."`.
+- 밝은 테마만(`themeMode: ThemeMode.light`). 다크 모드 없음.
+
+#### B-3. 글꼴 (Inter)
+
+- DAY 앱과 같은 파일을 쓴다: `/home/user/day/assets/fonts/`의 `Inter-Regular.ttf`(400), `Inter-Medium.ttf`(500), `Inter-SemiBold.ttf`(600), `Inter-Bold.ttf`(700)와 `OFL.txt`를 `assets/fonts/`로 **복사**(DAY는 읽기만). Inter 4.001, 라틴·숫자·기호만 남긴 약 64KB 파일이고 `tnum`(같은 폭 숫자) 기능이 남아 있음을 확인했다. ExtraBold는 안 쓰므로 넣지 않는다.
+- 복사가 안 되면: https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip 의 `extras/ttf/Inter-*.ttf` 원본을 넣는다(파일당 약 400KB, 허용).
+- `main()`에서 `LicenseRegistry.addLicense`로 `assets/fonts/OFL.txt`를 등록(DAY `lib/main.dart`와 같은 방식).
+- 한글은 Inter에 없으므로 기기 기본 글꼴로 자동 대체된다(`fontFamilyFallback` 지정 안 함).
+- 시간·점수 숫자에는 `FontFeature.tabularFigures()`를 써서 숫자가 바뀔 때 흔들리지 않게 한다.
+
+#### B-4. 색·글자 크기 (`GameColors`, `GameText`)
+
+- `GameColors`(본문 2장 값) + `scrim = Color(0x66000000)`(시트·대화상자 뒤 어둡게, Figma 03~06), `background = white`. 숫자 합치기 회색 단계는 M3에서 `GameColors.mergeTile(value)`로 추가.
+- 글자(Figma 01~06 눈대중, 개발 때 `get_metadata`로 한 번 확인): 로고 Inter Bold 34 자간 -1.0(=-3%) + 밑줄 3px 먹색; 부제 14 sub; 위 막대 제목 17 SemiBold; 섹션 이름(‘게임’, ‘기록’, ‘설정’) 13 sub; 목록 이름 16 SemiBold, 설명 13 sub, 오른쪽 기록 13 sub; 이어 하기 카드 작은 글 12 흰색 70%, 제목 20 Bold 흰색, 진행 13 흰색 70%; 시트 제목 20 Bold, 시트 설명 14 sub, 규칙 줄 15(앞에 점); 버튼 16 SemiBold; 결과 제목 22 Bold, 부제 13 sub, 큰 숫자 48 Bold(tnum), '최고 기록' 알약 13 SemiBold 바탕 surface2.
+- 모양: 알약 버튼 높이 52(먹색 채움 / 흰 바탕 border 1px / 글자만 sub), 난이도 줄 높이 52 모서리 12 테두리 divider, 선택된 줄은 바탕 surface + 먹색 1.5px 테두리. 시트 위 모서리 20 + 손잡이(36×4, border 색). 결과 카드 좌우 여백 24, 모서리 20. 아이콘 상자 48 모서리 12 바탕 surface. 스위치: 켜짐 트랙 먹색·흰 손잡이.
+
+#### B-5. 저장소 (`GameStorage`)
+
+```dart
+abstract interface class GameStorage {
+  String? getString(String key);          // 동기 읽기 (시작 때 한 번 불러둔 값)
+  Future<void> setString(String key, String value);
+  Future<void> remove(String key);
+}
+class PrefsStorage implements GameStorage { static Future<PrefsStorage> open(); }
+class MemoryStorage implements GameStorage { MemoryStorage([Map<String, String>? initial]); }
+```
+- `main()`은 `WidgetsFlutterBinding.ensureInitialized()` → `await PrefsStorage.open()` → `runApp`. 스플래시 없음(흰 화면 잠깐).
+- 쓰기 실패(`PlatformException` 등)는 잡아서 무시(`debugPrint`만). 앱이 죽지 않는다.
+- 읽은 문자열이 256KB를 넘으면 손상으로 보고 버린다.
+
+#### B-6. 저장 형식 (`SaveStore`)
+
+키 `save.<gameId>` (gameId = `GameId.name`: `sudoku, blocks, mines, merge, solitaire, omok`). 값:
+```json
+{"v":1,"game":"sudoku","difficulty":"normal","elapsedMs":754000,
+ "savedAt":1766400000000,"progress":{"kind":"cellsLeft","value":47},
+ "state":{ ...게임 엔진의 toJson()... }}
+```
+- `difficulty`: `easy|normal|hard` 또는 `null`(난이도 없는 게임). 그 게임이 갖지 않은 난이도면 버림.
+- `elapsedMs`: 0 이상 정수. 99:59:59(359999000)를 넘으면 그 값으로 자름. 음수·정수 아님이면 버림.
+- `savedAt`: 저장한 시각(ms). 이어 하기 카드는 **켜진(enabled) 게임의 올바른 저장 중 `savedAt`이 가장 큰 것** 하나를 보인다(`last_game` 키 없음).
+- `progress`(선택): 홈 카드 둘째 줄용 작은 요약. `kind`는 `cellsLeft`(스도쿠 "47칸 남음"), `score`(블록·합치기 "8,420점"), `minesLeft`(지뢰 "지뢰 12개 남음"), `cardsLeft`(솔리테어 "남은 카드 31장"), `moves`(오목 "23수"). 모르는 kind·음수면 진행 글자만 숨긴다(저장은 유지).
+- `state`: 객체여야 함. 내용 검사는 각 게임 엔진의 `fromJson`이 하며, 실패하면 페이지가 `SaveStore.delete` 후 새 게임으로 시작한다.
+- `v`가 1이 아니거나 `game`이 키와 다르면 버리고(키 삭제) `null`.
+```dart
+class SavedGame { final GameId game; final Difficulty? difficulty; final int elapsedMs;
+  final int savedAt; final SaveProgress? progress; final Map<String, Object?> state; }
+class SaveStore extends ChangeNotifier {
+  SaveStore(GameStorage storage, {int Function()? now});
+  SavedGame? load(GameId id);
+  Future<void> save(SavedGame game);   // savedAt은 now()로 채움
+  Future<void> delete(GameId id);
+  SavedGame? latest(Iterable<GameId> enabled);
+}
+```
+- JSON 해석은 `try { ... } on Object { return null; }` 한 곳에서(FormatException·TypeError 모두). `as` 캐스팅은 이 안에서만.
+
+#### B-7. 기록 (`RecordsStore`)
+
+키 `records.<gameId>`:
+```json
+{"v":1,"last":"normal","b":{"normal":{"wins":3,"losses":1,"draws":0,"played":4,
+  "bestMs":252000,"bestScore":null,"bestTile":null,"fewestMoves":null}}}
+```
+- 버킷 `b`: 난이도별 기록 게임(스도쿠·지뢰)은 `easy|normal|hard`, 나머지(블록·합치기·솔리테어·오목)는 `all` 하나. 오목은 난이도가 있어도 기록은 `all`(Figma 02 "3판 이김 · 2판 짐").
+- `last`: 마지막으로 결과가 난 난이도. 홈 목록 오른쪽 요약은 이 난이도의 기록(Figma: 스도쿠 "최고 04:12"=보통, 지뢰 "최고 01:36"=쉬움과 일치).
+```dart
+enum GameOutcome { won, lost, draw, ended } // ended = 점수 게임의 끝
+class GameResult { final GameId game; final Difficulty? difficulty; final GameOutcome outcome;
+  final int elapsedMs; final int? score; final int? maxTile; final int? moves; }
+class RecordBucket { final int wins, losses, draws, played; final int? bestMs, bestScore, bestTile, fewestMoves; }
+class GameRecord { final Difficulty? last; final Map<String, RecordBucket> buckets; RecordBucket bucket(Difficulty? d); }
+class RecordsStore extends ChangeNotifier {
+  GameRecord of(GameId id);
+  Future<RecordUpdate> submit(GameResult r, {required bool perDifficulty});
+  Future<void> clearAll();             // records.* 6개 키 삭제. 저장(save.*)과 설정은 그대로
+}
+class RecordUpdate { final RecordBucket before, after; final bool isNewBest; }
+```
+갱신 규칙(단위 테스트로 고정):
+- 항상 `played+1`. `won`→`wins+1`, `lost`→`losses+1`, `draw`→`draws+1`, `ended`→승패 없음.
+- `won`일 때만 `bestMs=min`, `fewestMoves=min(moves)`(moves가 있을 때). 진 판의 시간은 기록 안 함.
+- `ended`·`won`에서 `score`가 있으면 `bestScore=max`, `maxTile`이 있으면 `bestTile=max`.
+- `isNewBest`: 이번 결과로 `bestMs`·`bestScore` 중 하나가 **처음 생겼거나 엄격히 좋아졌을 때** true. 단 점수 0은 제외. 결과 카드의 '최고 기록' 알약은 이것으로 보인다.
+- 숫자는 0~2³¹-1로 자른다. 읽을 때 음수·형식 오류 버킷은 빈 버킷으로.
+
+게임별 사용 필드(뒤 단계 기준):
+
+| 게임 | 버킷 | outcome | 기록 화면(02) | 홈 요약(01) |
+|---|---|---|---|---|
+| 스도쿠 | 난이도별 | won | "쉬움 02:51 · 보통 04:12 · 어려움 —" | "최고 04:12"(last 난이도) |
+| 블록 내리기 | all | ended(score) | "최고 점수 12,480" | "최고 12,480" |
+| 지뢰 찾기 | 난이도별 | won/lost | 스도쿠와 같은 꼴 | "최고 01:36" |
+| 숫자 합치기 | all | ended(score, maxTile) — 2048 이후 '계속하기'해도 결과는 끝날 때 한 번 | "최고 점수 8,420 · 가장 큰 수 512" | "최고 8,420" |
+| 솔리테어 | all | won(moves)/lost(포기는 기록 안 함) | "7판 이김 · 가장 빠른 03:58" | "이긴 판 7" |
+| 오목 | all | won/lost/draw | "3판 이김 · 2판 짐" | "이긴 판 3" |
+
+기록이 없으면 홈 요약은 빈칸, 기록 화면 값은 "—". 중간에 그만둔(새 게임으로 버린) 판은 기록하지 않는다.
+
+#### B-8. 설정 (`GameSettings`)·피드백 (`GameFeedback`)
+
+- 키 `settings`: `{"v":1,"sound":true,"haptics":true}`. 기본 둘 다 켬(Figma 02). 형식 오류면 기본값.
+- `GameSettings extends ChangeNotifier { bool sound, haptics; Future<void> setSound(bool); Future<void> setHaptics(bool); }`
+- `GameFeedback(GameSettings)`: `tap()`(selectionClick + SystemSoundType.click), `place()`(lightImpact), `success()`(mediumImpact), `error()`(heavyImpact). 설정이 꺼져 있으면 아무것도 안 함. 이름은 `Feedback`이 아니라 `GameFeedback`(옛 Material `Feedback` 클래스와 겹침 방지). 주의: iOS에서 `SystemSoundType.click`은 소리가 나지 않는다 → M5에서 점검 문서에 적는다(지금은 허용).
+
+#### B-9. 시간 (`GameClock`)
+
+```dart
+class GameClock extends ChangeNotifier {   // 1초마다 notify (달릴 때만 Timer)
+  GameClock({int initialMs = 0, Stopwatch Function()? stopwatch});
+  int get elapsedMs; bool get isRunning;
+  void start(); void pause(); void stop(); // stop = pause + 이후 start 무시(끝난 판)
+  @override void dispose();               // Timer 취소
+}
+String formatClock(int ms); // "04:48", 1시간 이상 "1:02:03", 최대 "99:59:59"
+```
+- 벽시계(`DateTime.now`)가 아니라 `Stopwatch`(단조 시간)로 잰다 → 기기 시계를 바꿔도 안전. 테스트는 가짜 Stopwatch 주입.
+
+#### B-10. 앱 묶음 (`AppScope`)과 `GameApp`
+
+```dart
+class GameApp extends StatefulWidget {
+  const GameApp({required this.storage, this.games, this.locale, this.versionLoader});
+  final GameStorage storage;
+  final List<GameInfo>? games;               // null이면 gameRegistry. 테스트는 가짜 게임
+  final Locale? locale;                      // 테스트용 고정
+  final Future<String> Function()? versionLoader; // null이면 PackageInfo
+}
+class AppScope extends InheritedWidget { // AppScope.of(context)
+  final SaveStore saves; final RecordsStore records; final GameSettings settings;
+  final GameFeedback feedback; final List<GameInfo> games; }
+```
+- `ChangeNotifier`를 들어야 하는 화면은 `ListenableBuilder`로 듣는다(provider 없음).
+- 지원 언어 en, ko. 그 밖의 언어는 en.
+- 버전 글자: "GAME {version} · MIE". `1.0.0`처럼 끝이 `.0`이면 `1.0`으로 줄여 Figma와 맞춘다(`1.0.2`는 그대로). 순수 함수 + 테스트.
+
+#### B-11. 게임 목록 (`GameInfo`, `gameRegistry`)
+
+```dart
+sealed class GameLaunch { const GameLaunch(); }
+class NewGame extends GameLaunch { final Difficulty? difficulty; }
+class ResumeGame extends GameLaunch { final SavedGame save; }
+
+class GameInfo {
+  final GameId id;
+  final bool enabled;
+  final List<Difficulty> difficulties;      // 비면 난이도 없음
+  final bool recordsPerDifficulty;          // 스도쿠·지뢰 true
+  final CustomPainter Function(Color color) icon;      // 24×24 선 아이콘
+  final String Function(AppLocalizations) name, tagline;
+  final List<String> Function(AppLocalizations) rules; // 규칙 시트 세 줄
+  final String Function(AppLocalizations, Difficulty) difficultyHint; // 05 오른쪽 글
+  final Widget Function(GameLaunch launch) buildPage;
+  final String Function(AppLocalizations, GameRecord) homeSummary;     // 빈 문자열 가능
+  final String Function(AppLocalizations, GameRecord) recordSummary;   // 02 둘째 줄
+}
+final List<GameInfo> gameRegistry; // 6개, 순서 = Figma 01 순서. M0에서는 모두 enabled:false
+```
+- 홈 동작: 목록 줄 탭 → 그 게임 저장이 있으면 `ResumeGame`; 없고 난이도 게임이면 05 시트(미리 선택 = 기록의 `last` 없으면 `normal`) → `NewGame(d)`; 난이도 없으면 바로 `NewGame(null)`. 이어 하기 카드 탭 → `ResumeGame(latest)`.
+- 페이지에서 돌아오면 홈은 `SaveStore`·`RecordsStore` 알림으로 다시 그린다.
+- M0의 `buildPage`는 아직 없는 게임이라 `enabled:false`라 불리지 않는다. 각 단계에서 `enabled: true`와 실제 `buildPage`를 넣는다.
+
+#### B-12. 게임 화면 틀 (`GameScaffold`)과 결과
+
+```dart
+class GameScaffold extends StatefulWidget {
+  const GameScaffold({
+    required this.game,           // GameInfo (이름·규칙·난이도)
+    required this.clock,          // GameClock (페이지가 만들고 dispose)
+    required this.infoLeft,       // String: 난이도 이름 또는 "점수 1,240"
+    required this.board,          // 판
+    this.tools,                   // 아래 도구 줄
+    this.hint,                    // 맨 아래 안내 한 줄(스도쿠 "칸을 누르고 숫자를 골라요")
+    this.difficulty,              // 현재 난이도(새 게임 시트 미리 선택)
+    required this.isOver,         // 끝난 판이면 저장·멈춤 시트 안 함
+    required this.onSave,         // Future<void> Function()
+    required this.onNewGame,      // void Function(Difficulty? d)
+    this.onPausedChanged,         // void Function(bool paused) — 블록 내리기 Ticker 멈춤용
+    this.pauseOnInactive = false, // 블록 내리기만 true
+  });
+}
+```
+- 위 막대: 뒤로(‹, `Icons.arrow_back_ios_new`), 가운데 이름, ?(`Icons.help_outline`), ‖(`Icons.pause`). 각 버튼 48×48 터치 영역 + `tooltip`/Semantics 라벨(l10n).
+- 정보 줄: 왼쪽 `infoLeft`, 오른쪽 `formatClock(clock)`(sub 색, tnum).
+- 뒤로·시스템 뒤로(`PopScope`)·'목록으로': `isOver`가 아니면 `await onSave()` 후 pop.
+- ?: 시계 멈춤 → 규칙 시트(03) → 닫히면(멈춤 전 달리고 있었다면) 다시 시작.
+- ‖: 시계 멈춤 → 멈춤 시트(04). '계속하기'/시트 밖 탭/뒤로 = 다시 시작. '새 게임' = 난이도 게임이면 05 시트(취소하면 04로 돌아가지 않고 다시 시작) → `onNewGame(d)`. '목록으로' = 저장 후 pop.
+- 앱 생명주기(`AppLifecycleListener`): `onInactive` → `onSave()`(+ `pauseOnInactive`면 멈춤), `onHide` → 시계 멈춤 + `onSave()` + "돌아오면 멈춤 시트" 표시 예약, `onShow` → 예약돼 있으면 04 시트. `isOver`면 모두 무시.
+- 결과 보고(모든 게임 공통 한 함수, `widgets/result_dialog.dart`):
+```dart
+Future<ResultAction> finishGame(BuildContext context, {
+  required GameResult result, required String title,   // "다 풀었어요" / "졌어요" / "게임 끝"
+  required String headline,                             // "04:48" 또는 "12,480"
+}); // 순서: clock.stop → records.submit → saves.delete → 06 카드(isNewBest면 '최고 기록')
+enum ResultAction { newGame, home }
+```
+  결과 카드 부제는 "게임 이름 · 난이도"(난이도 없으면 이름만). 바깥 탭으로 닫히지 않음, 시스템 뒤로 = 목록으로. '새 게임'은 난이도 게임이면 05 시트.
+- 시트는 `showModalBottomSheet(barrierColor: GameColors.scrim, isScrollControlled: true, useSafeArea: true)`, 내용은 `SafeArea` + 글자 크기 1.3배에서도 넘치지 않게 `SingleChildScrollView`.
+
+#### B-13. l10n
+
+- `l10n.yaml`: DAY와 같음(`arb-dir: lib/src/l10n`, `template-arb-file: app_en.arb`, `output-localization-file: app_localizations.dart`, `output-class: AppLocalizations`, `nullable-getter: false`). 생성 파일은 커밋하고 `dart format` 대상에 포함.
+- 키 이름: 공통 `appTitle, tagline("Make play easy"), continueLabel, gamesSection, recordsSection, settingsSection, sound, haptics, clearRecords, clearRecordsConfirmTitle/Body/Action, cancel, privacyNote, versionLine(version), homeEmpty, back, rules, pause, settingsTitle, rulesOk("알겠어요"), pausedTitle, pausedBody, resume("계속하기"), newGame, backToList("목록으로"), chooseDifficulty, start("시작하기"), difficultyEasy/Normal/Hard, newBest("최고 기록"), noRecord("—"), progressCellsLeft(n), progressScore(n), progressMinesLeft(n), progressCardsLeft(n), progressMoves(n), summaryBest(value), summaryWins(n), recordBestScore(value), recordWinsLosses(w,l)…`. 게임별 글자는 `<game>Name, <game>Tagline, <game>Rule1~3, <game>HintEasy/Normal/Hard` 형식으로 M0에서 6개 게임 모두 미리 넣는다(뒤 단계는 규칙 글만 다듬는다).
+- 숫자는 `NumberFormat.decimalPattern(locale)`, 영어 복수형은 ICU `{n, plural, =1{…} other{…}}`.
+- Figma 한국어 문구를 그대로 쓴다(예: "광고, 가입, 데이터 수집이 없어요. 모든 기록은 이 휴대폰에만 있어요.", "지금 상태는 자동으로 저장돼요. 나중에 이어서 할 수 있어요.", "잠시 멈췄어요", "난이도를 골라요").
+- 기록 지우기 확인 대화상자(Figma에 없음, 결정): 제목 "기록을 지울까요?", 본문 "모든 게임의 기록이 지워져요. 하던 게임은 남아요.", 버튼 "취소" / "지우기"(빨강).
+
+#### B-14. 접근성
+
+- 아이콘만 있는 버튼은 모두 `tooltip` 또는 `Semantics(label:)`(l10n). 홈 목록 줄은 `MergeSemantics`로 "스도쿠, 숫자 1~9로 칸을 채워요, 최고 04:12" 한 번에 읽힘. 이어 하기 카드도 버튼 하나로 읽힘.
+- 스위치 줄은 `SwitchListTile`처럼 줄 전체가 눌리고 라벨이 붙는다.
+- 터치 영역 ≥ 48(Material 기본). 홈·설정·시트·결과를 글자 크기 1.3배로 띄워 넘침(overflow) 없음을 위젯 테스트로 확인.
+- 색만으로 정보를 주지 않는다(선택된 난이도 줄은 테두리 굵기도 다름, `selected` 시맨틱).
+
+#### B-15. CI (`.github/workflows/ci.yaml`)
+
+DAY의 CI를 바탕으로:
+- `on: pull_request, push(main)`, `permissions: contents: read`, `concurrency`(취소), `subosito/flutter-action@v2`(`channel: stable`, `flutter-version: 3.50.3`, `cache: true`), `actions/checkout@v4`.
+- job `check`: `flutter pub get` → `flutter gen-l10n` 후 `git diff --exit-code`(생성 파일 최신 확인) → `dart format --output=none --set-exit-if-changed lib test integration_test` → `flutter analyze` → `flutter test` → `sudo apt-get install -y ninja-build libgtk-3-dev xvfb` → 통합 테스트 파일마다 따로 `xvfb-run -a flutter test "$f" -d linux`.
+- job `android`: `actions/setup-java@v4`(temurin 17) → `gradle/actions/setup-gradle@v4` → flutter → `flutter build apk --debug` → **INTERNET 검사**: `cd android && ./gradlew :app:processReleaseMainManifest` 후 `find ../build -path '*merged_manifest*release*' -name AndroidManifest.xml`에서 찾은 파일에 `android.permission.INTERNET`이 있거나 파일을 못 찾으면 실패. (debug/profile 매니페스트의 INTERNET은 개발용 핫 리로드라 허용.)
+- 더해서 `test/source_rules_test.dart`(빠른 정적 검사): `lib/`에서 ① `package:flutter/material.dart` import 없음 ② `Color(0x`는 `lib/src/theme/`에만 ③ `android/app/src/main/AndroidManifest.xml`에 INTERNET 없음 ④ `http`, `dart:io` `HttpClient`, `Socket` 사용 없음.
+
+#### B-16. 테스트 목록 (M0 완료 기준)
+
+- `test/flutter_test_config.dart`: `SharedPreferences.setMockInitialValues({})`, `PackageInfo.setMockInitialValues(...)`.
+- `storage_test`: MemoryStorage 왕복, 256KB 초과 버림.
+- `save_store_test`: 왕복; 깨진 JSON·`v:2`·다른 game·모르는 난이도·음수 elapsed·`state`가 배열 → `null`+키 삭제; elapsed 상한 자르기; `latest`가 enabled만·`savedAt` 최대 선택; 모르는 progress kind 무시.
+- `records_test`: B-7 규칙 전부(첫 기록 isNewBest, 같은 시간은 false, 진 판 시간 무시, 점수 0 제외, 난이도별 버킷/all, last 갱신, clearAll이 save.* 안 건드림, 손상 값 복구).
+- `settings_test`: 기본값, 바꾼 값 유지(새 인스턴스로 다시 읽기), 손상 값 기본값.
+- `game_clock_test`: 가짜 Stopwatch로 시작·멈춤·재시작·stop 후 start 무시, `formatClock` 경계(0, 59.999초, 1시간, 상한).
+- `format_test`: 버전 글자 줄이기, 숫자 쉼표(en/ko).
+- `home_test`: M0 빈 목록 안내; 가짜 게임 2개(난이도 있음/없음)로 목록 표시, 저장 있을 때만 이어 하기 카드(가장 최근 것), enabled:false 게임 저장은 카드에 안 나옴, 난이도 게임 탭 → 05 시트 → 시작 → 페이지 열림(`NewGame(normal)`), 저장 있는 게임 탭 → `ResumeGame`.
+- `settings_page_test`: 기록 요약 표시, 토글 저장, 기록 지우기 확인 → 취소/지우기, 버전 글자.
+- `game_scaffold_test`(가짜 게임 페이지): ? → 03 시트 열고 닫으면 시계 다시 감; ‖ → 04 → 계속/새 게임(→05)/목록으로(onSave 불림); 뒤로 → onSave; `isOver`면 onSave 안 불림; 생명주기 hide→show 시 04 시트(`tester.binding.handleAppLifecycleStateChanged`).
+- `result_dialog_test`: 최고 기록 알약 표시/숨김, 새 게임/목록으로 반환값, 바깥 탭 무시.
+- `l10n_test`: en/ko ARB 키 집합 동일, 플레이스홀더 동일, 한국어로 홈 띄워 "게임" 글자 확인.
+- `a11y_test`: 홈·설정·04 시트·06 카드를 textScaler 1.3에서 넘침 없음, 아이콘 버튼 시맨틱 라벨 존재.
+- `source_rules_test`: B-15.
+- `integration_test/app_flow_test.dart`(Linux): 앱 시작 → 설정 → 소리 끔 → 앱 위젯 다시 띄움(PrefsStorage 다시 열기) → 소리 꺼진 채 유지.
+
+#### B-17. 뒤 단계로 넘기는 메모
+
+- M1~M4 각 단계: `registry.dart`에서 그 게임 `enabled: true` + `buildPage`, 엔진 `toJson/fromJson` + `progress` 채우기, `finishGame` 호출만 하면 기록·저장 삭제·결과 카드가 따라온다.
+- M2 블록 내리기: `pauseOnInactive: true`, `onPausedChanged`로 Ticker 멈춤. 16 화면은 `finishGame(title: 게임 끝, headline: 점수)`.
+- M4 솔리테어 무늬는 CustomPainter(A-6). 오목 기록은 버킷 `all`.
+- M5: iOS 앱 PrivacyInfo.xcprivacy(추적 없음·수집 없음; UserDefaults 이유 코드는 `shared_preferences_foundation`이 자체 포함), iOS 클릭 소리 점검, iPad 방향 결정.
