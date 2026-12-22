@@ -550,6 +550,26 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('저장이 느려도 끝난 판에서는 규칙이 열리지 않아 다시 하기가 가려지지 않는다', (tester) async {
+    await pumpGameApp(
+      tester,
+      storage: SlowStorage({'save.blocks': overSave()}),
+      games: blocksGames(),
+    );
+    await resumeAndContinue(tester);
+    await tester.tap(button('hardDrop'));
+    await tester.pump();
+    expect(page(tester).isOver, isTrue);
+    await tester.tap(find.byTooltip('규칙 보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('블록 내리기 규칙'), findsNothing);
+    await tester.tap(find.text('다시 하기'));
+    await advance(tester, 600);
+    expect(find.text('블록 내리기 규칙'), findsNothing);
+    expect(page(tester).isOver, isFalse);
+    await unmount(tester);
+  });
+
   testWidgets('게임 끝 → 16 카드, 기록, 저장 삭제, 부활 없음, 다시 하기', (tester) async {
     final storage = MemoryStorage({'save.blocks': overSave()});
     await pumpGameApp(tester, storage: storage, games: blocksGames());

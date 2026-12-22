@@ -147,6 +147,20 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('화면 읽기의 누르기 동작으로도 폭탄을 한 번에 하나씩 쓴다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await open(tester);
+    final e = page(tester).engine;
+    for (final left in [1, 0]) {
+      e.bullets.add(FoeBullet(20, 20, 0, 30));
+      tester.semantics.tap(find.semantics.byLabel('폭탄 ${left + 1}'));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect([e.bombs, e.bullets.length], [left, 0]);
+    }
+    handle.dispose();
+    await unmount(tester);
+  });
+
   testWidgets('폭탄이 없으면 버튼이 꺼진다', (tester) async {
     final handle = tester.ensureSemantics();
     await open(tester);
@@ -292,6 +306,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(currentHomeGame(tester), GameId.shooter);
     expect(find.textContaining('이어서'), findsNothing);
+  });
+
+  testWidgets('저장이 느려 카드가 늦어도 끝난 판에서는 규칙이 열리지 않고, 다시 하기가 가려지지 않는다', (
+    tester,
+  ) async {
+    await open(tester, storage: SlowStorage());
+    page(tester).engine.planes = 1;
+    aimAtMe(page(tester).engine);
+    await frames(tester, 32);
+    expect(page(tester).isOver, isTrue);
+    expect(find.text('게임이 끝났어요'), findsNothing, reason: '아직 카드 전');
+    await tester.tap(find.byTooltip('규칙 보기'));
+    await tester.pumpAndSettle();
+    expect(find.text('비행기 슈팅 규칙'), findsNothing);
+    await tester.tap(find.text('다시 하기'));
+    await frames(tester, 600);
+    expect(find.text('비행기 슈팅 규칙'), findsNothing);
+    expect(page(tester).engine.stageTime, greaterThan(0.2));
+    await unmount(tester);
   });
 
   testWidgets('맞으면 남은 비행기가 줄고, 대장이 나오면 위에 보인다', (tester) async {

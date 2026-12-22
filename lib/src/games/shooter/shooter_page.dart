@@ -373,6 +373,7 @@ class ShooterPageState extends State<ShooterPage>
         ),
         isOver: isOver,
         pauseOnInactive: true,
+        rulesWhenOver: false,
         onPausedChanged: _onPaused,
         onSave: _save,
         onNewGame: _newGame,
