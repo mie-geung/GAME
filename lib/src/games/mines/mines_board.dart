@@ -95,8 +95,12 @@ class MinesBoard extends StatelessWidget {
                         index: i,
                         size: cell,
                         label: _label(l, i),
-                        onTap: tap == null ? null : () => tap(i),
-                        onLongPress: long == null ? null : () => long(i),
+                        onTap: tap == null || !_tapDoesSomething(i)
+                            ? null
+                            : () => tap(i),
+                        onLongPress: long == null || !_longDoesSomething(i)
+                            ? null
+                            : () => long(i),
                         longPressHint: engine.flagMode
                             ? l.minesModeOpen
                             : l.minesModeFlag,
@@ -110,6 +114,17 @@ class MinesBoard extends StatelessWidget {
       ),
     );
   }
+
+  // 화면 읽기 동작은 실제로 무언가 할 때만 보인다(MinesPage.tapCell·
+  // longPressCell과 같은 조건). 아무 일도 안 하는 동작을 알려 주지 않는다.
+
+  /// 탭: 열기 모드에서 깃발 칸만 아무 일도 안 한다.
+  bool _tapDoesSomething(int i) =>
+      engine.isOpen(i) || engine.flagMode || !engine.isFlagged(i);
+
+  /// 길게 누르기: 열린 칸, 그리고 깃발 모드의 깃발 칸은 아무 일도 안 한다.
+  bool _longDoesSomething(int i) =>
+      !engine.isOpen(i) && !(engine.flagMode && engine.isFlagged(i));
 
   String _label(AppLocalizations l, int i) {
     final e = engine;

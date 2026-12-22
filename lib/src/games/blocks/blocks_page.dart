@@ -367,23 +367,29 @@ class BlocksPageState extends State<BlocksPage>
     buildCount++;
     final l = AppLocalizations.of(context);
     final game = _scope.gameOf(GameId.blocks);
-    return GameScaffold(
-      key: _scaffoldKey,
-      game: game,
-      clock: clock,
-      infoLeft: '',
-      showInfo: false,
-      hint: l.blocksHint,
-      isOver: isOver,
-      pauseOnInactive: true,
-      onPausedChanged: _onPaused,
-      onSave: _save,
-      onNewGame: _newGame,
-      board: Flexible(
-        child: Focus(
-          autofocus: true,
-          onKeyEvent: _onKey,
-          child: LayoutBuilder(builder: _layout),
+    // 키는 포커스된 위젯에서 위(조상)로 올라간다. 화면 전체를 이 Focus로
+    // 감싸서 위 막대 버튼(뒤로·규칙·멈춤)에 포커스가 있어도 화살표·Space가
+    // 버튼을 누르지 않고 게임 동작이 되게 한다. Enter는 처리하지 않으므로
+    // 포커스된 버튼은 Enter로 누를 수 있다. 시트는 다른 화면(route)이라
+    // 이 Focus 밖이다.
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      onKeyEvent: _onKey,
+      child: GameScaffold(
+        key: _scaffoldKey,
+        game: game,
+        clock: clock,
+        infoLeft: '',
+        showInfo: false,
+        hint: l.blocksHint,
+        isOver: isOver,
+        pauseOnInactive: true,
+        onPausedChanged: _onPaused,
+        onSave: _save,
+        onNewGame: _newGame,
+        board: Flexible(
+          child: Focus(autofocus: true, child: LayoutBuilder(builder: _layout)),
         ),
       ),
     );

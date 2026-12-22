@@ -134,7 +134,18 @@ int chooseOmokMove(OmokEngine e, Difficulty d, Random random) {
 
   switch (d) {
     case Difficulty.easy:
-      if (block != null && random.nextBool()) return block;
+      if (block != null) {
+        // 상대 다섯을 막는 것은 정확히 반반.
+        if (random.nextBool()) return block;
+        // 막지 않기로 한 판: 상대가 다섯을 만드는 칸은 모두 뺀 뒤 위 3개 중 무작위.
+        // (그냥 위 3개에서 고르면 막는 칸이 점수가 커서 자주 뽑혀 막기가 약 80%가 됨)
+        final rest = [
+          for (final (i, _) in ranked)
+            if (!_makesFive(e, i, opp)) i,
+        ];
+        if (rest.isEmpty) return block;
+        return rest[random.nextInt(min(omokEasyTop, rest.length))];
+      }
       final k = min(omokEasyTop, ranked.length);
       return ranked[random.nextInt(k)].$1;
     case Difficulty.normal:

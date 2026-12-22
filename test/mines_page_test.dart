@@ -547,6 +547,64 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('M5 B-6: 화면 읽기 동작은 실제로 무언가 할 때만(깃발 칸·열린 칸)', (tester) async {
+    final handle = tester.ensureSemantics();
+    final storage = MemoryStorage({'save.mines': easySave()});
+    await pumpGameApp(tester, storage: storage, games: minesGames());
+    await resume(tester);
+    SemanticsData cell(String label) =>
+        tester.getSemantics(find.bySemanticsLabel(label)).getSemanticsData();
+    // 길게 누르기 힌트는 '덮어쓴 동작'(custom action)으로 들어간다.
+    bool longHint(SemanticsData d, String hint) =>
+        d.customSemanticsActionIds?.contains(
+          CustomSemanticsAction.getIdentifier(
+            CustomSemanticsAction.overridingAction(
+              hint: hint,
+              action: SemanticsAction.longPress,
+            ),
+          ),
+        ) ??
+        false;
+
+    // 열기 모드에서 깃발을 꽂는다(길게 누르기).
+    tester.semantics.longPress(find.semantics.byLabel('5행 5열, 닫힌 칸'));
+    await tester.pump();
+    expect(engineOf(tester).isFlagged(40), isTrue);
+    // 열기 모드 깃발 칸: 탭은 아무 일도 안 해서 동작 없음, 길게 누르기(깃발 뽑기)는 있음.
+    var d = cell('5행 5열, 깃발');
+    expect(d.hasAction(SemanticsAction.tap), isFalse);
+    expect(d.hasAction(SemanticsAction.longPress), isTrue);
+    expect(longHint(d, '깃발'), isTrue);
+    // 열린 칸(코드): 탭 있음, 길게 누르기 없음.
+    d = cell('9행 9열, 빈칸');
+    expect(d.hasAction(SemanticsAction.tap), isTrue);
+    expect(d.hasAction(SemanticsAction.longPress), isFalse);
+
+    // 깃발 모드로 바꾼다.
+    await tester.tap(find.byKey(const ValueKey('mines-mode-flag')));
+    await tester.pump();
+    expect(engineOf(tester).flagMode, isTrue);
+    // 깃발 모드 깃발 칸: 탭(깃발 뽑기) 있음, 길게 누르기(열기 안 됨) 없음.
+    d = cell('5행 5열, 깃발');
+    expect(d.hasAction(SemanticsAction.tap), isTrue);
+    expect(d.hasAction(SemanticsAction.longPress), isFalse);
+    // 깃발 모드 닫힌 칸: 길게 누르기 힌트는 '열기'.
+    d = cell('6행 6열, 닫힌 칸');
+    expect(d.hasAction(SemanticsAction.tap), isTrue);
+    expect(d.hasAction(SemanticsAction.longPress), isTrue);
+    expect(longHint(d, '열기'), isTrue);
+    // 열린 칸은 모드와 상관없이 길게 누르기 없음.
+    d = cell('9행 9열, 빈칸');
+    expect(d.hasAction(SemanticsAction.tap), isTrue);
+    expect(d.hasAction(SemanticsAction.longPress), isFalse);
+    // 실제로 탭하면 깃발이 뽑힌다(동작과 결과가 같음).
+    tester.semantics.tap(find.semantics.byLabel('5행 5열, 깃발'));
+    await tester.pump();
+    expect(engineOf(tester).isFlagged(40), isFalse);
+    handle.dispose();
+    await unmount(tester);
+  });
+
   testWidgets('영어: 정보 줄·모드·라벨', (tester) async {
     final handle = tester.ensureSemantics();
     final storage = MemoryStorage({'save.mines': easySave()});

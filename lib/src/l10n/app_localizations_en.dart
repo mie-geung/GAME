@@ -280,7 +280,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get minesName => 'Mines';
 
   @override
-  String get minesTagline => 'Read the numbers, avoid the mines';
+  String get minesTagline => 'Read numbers, dodge mines';
 
   @override
   String get minesRule1 =>
@@ -305,7 +305,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mergeName => 'Number Merge';
 
   @override
-  String get mergeTagline => 'Slide equal numbers together';
+  String get mergeTagline => 'Slide and merge numbers';
 
   @override
   String get mergeRule1 => 'Swipe to move every tile that way.';
@@ -336,7 +336,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get omokName => 'Omok';
 
   @override
-  String get omokTagline => 'Five in a row against the computer';
+  String get omokTagline => 'Five in a row vs. computer';
 
   @override
   String get omokRule1 => 'You play black and go first.';
