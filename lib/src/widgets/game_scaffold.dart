@@ -34,6 +34,7 @@ class GameScaffold extends StatefulWidget {
     this.difficulty,
     this.onPausedChanged,
     this.pauseOnInactive = false,
+    this.showInfo = true,
   });
 
   final GameInfo game;
@@ -70,6 +71,10 @@ class GameScaffold extends StatefulWidget {
 
   /// 앱이 잠깐 가려질 때(inactive)도 멈출지. 블록 내리기만 true.
   final bool pauseOnInactive;
+
+  /// 정보 줄(왼쪽 글·시간)을 보일지. false면 높이 20 빈칸(Figma 11 블록 내리기).
+  /// 시계는 보이지 않아도 그대로 잰다(저장·이어 하기 카드).
+  final bool showInfo;
 
   @override
   State<GameScaffold> createState() => GameScaffoldState();
@@ -249,28 +254,31 @@ class GameScaffoldState extends State<GameScaffold> {
                 onRules: () => unawaited(openRules()),
                 onPause: widget.isOver ? null : () => unawaited(openPause()),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 15),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        widget.infoLeft,
-                        style: GameText.info,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+              if (!widget.showInfo)
+                const SizedBox(height: 20)
+              else
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 15),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          widget.infoLeft,
+                          style: GameText.info,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
-                    ),
-                    ListenableBuilder(
-                      listenable: widget.clock,
-                      builder: (context, _) => Text(
-                        formatClock(widget.clock.elapsedMs),
-                        style: GameText.info,
+                      ListenableBuilder(
+                        listenable: widget.clock,
+                        builder: (context, _) => Text(
+                          formatClock(widget.clock.elapsedMs),
+                          style: GameText.info,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
               widget.board,
               if (widget.tools != null) widget.tools!,
               if (widget.hint != null)

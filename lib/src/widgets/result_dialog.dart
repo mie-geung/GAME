@@ -23,34 +23,43 @@ typedef ResultChoice = ({ResultAction action, Difficulty? difficulty});
 /// 부르기 전에 페이지는 `isOver = true`로 바꿔 이후 자동 저장을 막는다.
 /// '새 게임'은 난이도 게임이면 05 시트를 거친다(닫으면 결과 카드로 돌아감).
 /// 돌려받은 뒤 `home`이면 페이지가 스스로 닫고, `newGame`이면 새 판을 연다.
+///
+/// 선택 매개변수(Figma 16 블록 내리기 끝):
+/// - [subtitle]: 주면 "게임 이름 · 난이도" 대신 이 글("점수").
+/// - [detail]: 큰 숫자 아래 한 줄. 기록을 넣은 뒤 그 결과로 만든다.
+/// - [newGameLabel]: 먹색 버튼 글자("다시 하기"). 없으면 "새 게임".
 Future<ResultChoice> finishGame(
   BuildContext context, {
   required GameResult result,
   required String title,
   required String headline,
   GameClock? clock,
+  String? subtitle,
+  String Function(RecordUpdate update)? detail,
+  String? newGameLabel,
 }) async {
   clock?.stop();
   final scope = AppScope.of(context);
   final game = scope.gameOf(result.game);
-  final subtitle = nameWithDifficulty(
-    AppLocalizations.of(context),
-    game,
-    result.difficulty,
-  );
+  final sub =
+      subtitle ??
+      nameWithDifficulty(AppLocalizations.of(context), game, result.difficulty);
   final update = await scope.records.submit(
     result,
     perDifficulty: game.recordsPerDifficulty,
   );
   await scope.saves.delete(result.game);
+  final detailText = detail?.call(update);
   while (true) {
     if (!context.mounted) break;
     final action = await showResultDialog(
       context,
       title: title,
-      subtitle: subtitle,
+      subtitle: sub,
       headline: headline,
       isNewBest: update.isNewBest,
+      detail: detailText,
+      newGameLabel: newGameLabel,
     );
     if (action == ResultAction.home) break;
     if (!game.hasDifficulty) {
@@ -74,6 +83,8 @@ Future<ResultAction> showResultDialog(
   required String subtitle,
   required String headline,
   required bool isNewBest,
+  String? detail,
+  String? newGameLabel,
 }) async {
   final action = await showDialog<ResultAction>(
     context: context,
@@ -84,6 +95,8 @@ Future<ResultAction> showResultDialog(
       subtitle: subtitle,
       headline: headline,
       isNewBest: isNewBest,
+      detail: detail,
+      newGameLabel: newGameLabel,
     ),
   );
   return action ?? ResultAction.home;
@@ -96,12 +109,20 @@ class ResultCard extends StatelessWidget {
     required this.subtitle,
     required this.headline,
     required this.isNewBest,
+    this.detail,
+    this.newGameLabel,
   });
 
   final String title;
   final String subtitle;
   final String headline;
   final bool isNewBest;
+
+  /// 큰 숫자 아래 작은 한 줄(없으면 안 보임).
+  final String? detail;
+
+  /// 먹색 버튼 글자(없으면 "새 게임").
+  final String? newGameLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +162,14 @@ class ResultCard extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(headline, style: GameText.resultNumber),
               ),
+              if (detail != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  detail!,
+                  style: GameText.small,
+                  textAlign: TextAlign.center,
+                ),
+              ],
               if (isNewBest) ...[
                 const SizedBox(height: 12),
                 Center(
@@ -164,7 +193,7 @@ class ResultCard extends StatelessWidget {
               ],
               const SizedBox(height: 28),
               PillButton(
-                label: l.newGame,
+                label: newGameLabel ?? l.newGame,
                 onPressed: () =>
                     Navigator.of(context).pop(ResultAction.newGame),
               ),

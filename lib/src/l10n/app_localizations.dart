@@ -718,6 +718,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Note {digit}'**
   String sudokuNoteDigit(int digit);
+
+  /// No description provided for @blocksNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get blocksNext;
+
+  /// No description provided for @blocksScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get blocksScore;
+
+  /// No description provided for @blocksLines.
+  ///
+  /// In en, this message translates to:
+  /// **'Lines'**
+  String get blocksLines;
+
+  /// No description provided for @blocksLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'Level'**
+  String get blocksLevel;
+
+  /// No description provided for @blocksLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Left'**
+  String get blocksLeft;
+
+  /// No description provided for @blocksRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get blocksRotate;
+
+  /// No description provided for @blocksRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Right'**
+  String get blocksRight;
+
+  /// No description provided for @blocksSoftDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Down'**
+  String get blocksSoftDrop;
+
+  /// No description provided for @blocksHardDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop'**
+  String get blocksHardDrop;
+
+  /// No description provided for @blocksHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe or tap the board to play'**
+  String get blocksHint;
+
+  /// No description provided for @blocksBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Block board'**
+  String get blocksBoard;
+
+  /// Line under the score on the block game result card
+  ///
+  /// In en, this message translates to:
+  /// **'Best {best} · Lines {lines}'**
+  String blocksResultDetail(String best, String lines);
+
+  /// No description provided for @playAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Play again'**
+  String get playAgain;
 }
 
 class _AppLocalizationsDelegate

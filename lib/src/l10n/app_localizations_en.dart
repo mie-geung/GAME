@@ -393,4 +393,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String sudokuNoteDigit(int digit) {
     return 'Note $digit';
   }
+
+  @override
+  String get blocksNext => 'Next';
+
+  @override
+  String get blocksScore => 'Score';
+
+  @override
+  String get blocksLines => 'Lines';
+
+  @override
+  String get blocksLevel => 'Level';
+
+  @override
+  String get blocksLeft => 'Left';
+
+  @override
+  String get blocksRotate => 'Rotate';
+
+  @override
+  String get blocksRight => 'Right';
+
+  @override
+  String get blocksSoftDrop => 'Down';
+
+  @override
+  String get blocksHardDrop => 'Drop';
+
+  @override
+  String get blocksHint => 'Swipe or tap the board to play';
+
+  @override
+  String get blocksBoard => 'Block board';
+
+  @override
+  String blocksResultDetail(String best, String lines) {
+    return 'Best $best · Lines $lines';
+  }
+
+  @override
+  String get playAgain => 'Play again';
 }

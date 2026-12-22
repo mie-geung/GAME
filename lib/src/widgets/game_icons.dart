@@ -21,6 +21,9 @@ enum LineIcon {
 
   /// 멈춤(가는 세로선 두 개)
   pause,
+
+  /// 블록 떨어뜨리기(아래 꺾쇠 + 밑줄)
+  drop,
 }
 
 /// 게임 → 아이콘.
@@ -133,6 +136,13 @@ class LineIconPainter extends CustomPainter {
           ..strokeCap = StrokeCap.round;
         canvas.drawLine(const Offset(9, 6), const Offset(9, 18), bar);
         canvas.drawLine(const Offset(15, 6), const Offset(15, 18), bar);
+      case LineIcon.drop:
+        final chevron = Path()
+          ..moveTo(6.5, 7)
+          ..lineTo(12, 12.5)
+          ..lineTo(17.5, 7);
+        canvas.drawPath(chevron, stroke);
+        canvas.drawLine(const Offset(6, 17.5), const Offset(18, 17.5), stroke);
     }
     canvas.restore();
   }

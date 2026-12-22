@@ -133,7 +133,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get resultDraw => '비겼어요';
 
   @override
-  String get resultGameOver => '게임 끝';
+  String get resultGameOver => '게임이 끝났어요';
 
   @override
   String progressCellsLeft(int count) {
@@ -362,4 +362,45 @@ class AppLocalizationsKo extends AppLocalizations {
   String sudokuNoteDigit(int digit) {
     return '메모 $digit';
   }
+
+  @override
+  String get blocksNext => '다음';
+
+  @override
+  String get blocksScore => '점수';
+
+  @override
+  String get blocksLines => '줄';
+
+  @override
+  String get blocksLevel => '단계';
+
+  @override
+  String get blocksLeft => '왼쪽';
+
+  @override
+  String get blocksRotate => '돌리기';
+
+  @override
+  String get blocksRight => '오른쪽';
+
+  @override
+  String get blocksSoftDrop => '내리기';
+
+  @override
+  String get blocksHardDrop => '떨어뜨리기';
+
+  @override
+  String get blocksHint => '판을 밀거나 눌러도 움직여요';
+
+  @override
+  String get blocksBoard => '블록 판';
+
+  @override
+  String blocksResultDetail(String best, String lines) {
+    return '최고 점수 $best · 줄 $lines';
+  }
+
+  @override
+  String get playAgain => '다시 하기';
 }
