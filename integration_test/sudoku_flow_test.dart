@@ -1,13 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/app.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/sudoku/sudoku_page.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../test/support/harness.dart';
+
 /// 실제 앱(Linux)에서: 스도쿠를 시작해 숫자를 넣고 나간 뒤, 앱을 다시 띄워
-/// 이어 하기 카드로 같은 판이 돌아오는지 본다.
+/// 홈의 START(이어서 줄)로 같은 판이 돌아오는지 본다.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -27,9 +30,8 @@ void main() {
     await prefs.clear();
 
     await launch(tester);
-    expect(find.text('이어 하기'), findsNothing);
-    await tester.tap(find.text('스도쿠'));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('home-resume-sudoku')), findsNothing);
+    await tapHomeStart(tester, GameId.sudoku);
     expect(find.text('난이도를 골라요'), findsOneWidget);
     await tester.tap(find.text('시작하기'));
     await tester.pumpAndSettle();
@@ -53,7 +55,7 @@ void main() {
 
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-sudoku')), findsOneWidget);
 
     // 앱을 다시 띄운다.
     await tester.pumpWidget(const SizedBox());
@@ -61,11 +63,12 @@ void main() {
     await prefs.reload();
     await launch(tester);
 
-    expect(find.text('이어 하기'), findsOneWidget);
-    expect(find.text('스도쿠 · 보통'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-sudoku')), findsOneWidget);
+    expect(find.textContaining('이어서 해요 · 보통 · '), findsOneWidget);
     expect(find.textContaining('$left칸 남음'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
-    await tester.pumpAndSettle();
+    // 다시 띄우면 그 게임 페이지가 처음 → START로 같은 판.
+    expect(currentHomeGame(tester), GameId.sudoku);
+    await tapHomeResume(tester, GameId.sudoku);
 
     final back = page(tester).engine;
     expect(back.puzzle.givens, givens);

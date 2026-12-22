@@ -76,19 +76,45 @@ void main() {
     }
   });
 
-  testWidgets('한국어로 홈을 띄우면 "게임"', (tester) async {
-    await pumpGameApp(tester, storage: MemoryStorage());
-    expect(find.text('게임'), findsOneWidget);
+  test('M4.5 검정: 홈은 더 이상 목록이 아니라서 "목록으로" 글이 없다(처음으로 / Home)', () {
+    expect(ko['backToHome'], '처음으로');
+    expect(en['backToHome'], 'Home');
+    final all = [...en.values, ...ko.values].whereType<String>().join('\n');
+    expect(all.contains('목록으로'), isFalse);
+    expect(all.toLowerCase().contains('back to list'), isFalse);
   });
 
-  testWidgets('영어로 홈을 띄우면 "Games"', (tester) async {
+  testWidgets('한국어로 홈을 띄우면 START와 "스도쿠 시작" 라벨', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpGameApp(tester, storage: MemoryStorage());
+    expect(find.text('START'), findsWidgets);
+    expect(find.bySemanticsLabel('스도쿠 시작'), findsOneWidget);
+    expect(find.bySemanticsLabel('6개 중 1번째 게임'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('영어로 홈을 띄우면 START와 "Start Sudoku" 라벨', (tester) async {
+    final handle = tester.ensureSemantics();
+    await pumpGameApp(
+      tester,
+      storage: MemoryStorage(),
+      locale: const Locale('en'),
+    );
+    expect(find.text('START'), findsWidgets);
+    expect(find.text('Sudoku'), findsOneWidget);
+    expect(find.bySemanticsLabel('Start Sudoku'), findsOneWidget);
+    expect(find.bySemanticsLabel('Game 1 of 6'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('영어로 빈 홈을 띄우면 안내 글', (tester) async {
     await pumpGameApp(
       tester,
       storage: MemoryStorage(),
       games: const [],
       locale: const Locale('en'),
     );
-    expect(find.text('Games'), findsOneWidget);
     expect(find.text('Games are on the way.'), findsOneWidget);
+    expect(find.text('START'), findsNothing);
   });
 }

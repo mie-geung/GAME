@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/merge/merge_engine.dart';
 import 'package:game/src/games/merge/merge_page.dart';
@@ -76,7 +77,7 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('목표 수 직후 가려짐 → 돌아와 멈춤 시트 "목록으로": 페이지가 닫히고 저장은 목표 true, '
+    testWidgets('목표 수 직후 가려짐 → 돌아와 멈춤 시트 "처음으로": 페이지가 닫히고 저장은 목표 true, '
         '다시 이어 하면 목표 카드가 다시 뜨지 않는다', (tester) async {
       final storage = await mp.resumeWith(tester, mp.mergeSave(targetGrid));
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
@@ -86,12 +87,12 @@ void main() {
       await tester.pumpAndSettle();
       lifecycle(tester, showStates);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('목록으로'));
+      await tester.tap(find.text('처음으로'));
       await tester.pumpAndSettle();
       expect(find.byType(MergePage), findsNothing);
       expect(find.text('목표 숫자를 만들었어요'), findsNothing);
       expect(mp.savedState(storage)!['target'], isTrue);
-      await mn.resume(tester);
+      await tapHomeResume(tester, GameId.merge);
       await mp.waitCard(tester);
       expect(find.byType(MergePage), findsOneWidget);
       expect(find.text('목표 숫자를 만들었어요'), findsNothing);
@@ -181,7 +182,7 @@ void main() {
       expect(all['played'], 1);
       expect(all['bestScore'], 50);
       expect(storage.values.containsKey('save.merge'), isFalse);
-      expect(find.text('이어 하기'), findsNothing);
+      expect(find.byKey(const ValueKey('home-resume-merge')), findsNothing);
     });
 
     testWidgets('끝 직후 가려졌다 돌아와도 멈춤 시트 없이 결과 카드 하나, 기록 한 번', (tester) async {
@@ -242,16 +243,16 @@ void main() {
       expect(easy['wins'], 1);
       expect(easy['bestMs'], greaterThanOrEqualTo(61000));
       expect(storage.values.containsKey('save.mines'), isFalse);
-      expect(find.text('이어 하기'), findsNothing);
+      expect(find.byKey(const ValueKey('home-resume-mines')), findsNothing);
     });
 
-    testWidgets('결과 카드 "목록으로" 뒤에도 기록은 두 번 들어가지 않는다', (tester) async {
+    testWidgets('결과 카드 "처음으로" 뒤에도 기록은 두 번 들어가지 않는다', (tester) async {
       final storage = MemoryStorage({'save.mines': mn.easySave()});
       await pumpGameApp(tester, storage: storage, games: mn.minesGames());
       await mn.resume(tester);
       await tester.tap(mn.cell(0));
       await mn.waitResult(tester);
-      await tester.tap(find.text('목록으로'));
+      await tester.tap(find.text('처음으로'));
       await tester.pumpAndSettle();
       await tester.pump(minesResultDelay * 2);
       expect(recordsOf(storage, 'mines', 'easy')['losses'], 1);

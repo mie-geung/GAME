@@ -1,13 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/app.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/blocks/blocks_page.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../test/support/harness.dart';
+
 /// 실제 앱(Linux)에서: 블록 내리기를 시작해 두 번 떨어뜨리고 나간 뒤,
-/// 앱을 다시 띄워 이어 하기 카드 → 멈춤 시트 → 계속하기로 같은 점수가 돌아오는지 본다.
+/// 앱을 다시 띄워 홈의 START(이어서 줄) → 멈춤 시트 → 계속하기로 같은 점수가 돌아오는지 본다.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -34,8 +37,8 @@ void main() {
     await prefs.clear();
 
     await launch(tester);
-    expect(find.text('이어 하기'), findsNothing);
-    await tester.tap(find.text('블록 내리기'));
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsNothing);
+    await tapHomeStart(tester, GameId.blocks, settle: false);
     await run(tester, 800);
     expect(find.byType(BlocksPage), findsOneWidget);
 
@@ -52,7 +55,7 @@ void main() {
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
     expect(find.byType(BlocksPage), findsNothing);
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsOneWidget);
 
     // 앱을 다시 띄운다.
     await tester.pumpWidget(const SizedBox());
@@ -60,10 +63,11 @@ void main() {
     await prefs.reload();
     await launch(tester);
 
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-blocks')), findsOneWidget);
     expect(find.textContaining('$score점'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
-    await tester.pumpAndSettle();
+    // 다시 띄우면 그 게임 페이지가 처음 → START로 같은 판.
+    expect(currentHomeGame(tester), GameId.blocks);
+    await tapHomeResume(tester, GameId.blocks);
     expect(find.text('잠시 멈췄어요'), findsOneWidget);
     expect(page(tester).engine.score, score);
     expect(page(tester).engine.toJson()['grid'], grid);

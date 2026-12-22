@@ -1,13 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/app.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/mines/mines_page.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../test/support/harness.dart';
+
 /// 실제 앱(Linux)에서: 지뢰 찾기 쉬움을 시작해 가운데를 열고 나간 뒤,
-/// 앱을 다시 띄워 이어 하기 카드로 같은 열린 칸이 돌아오는지 본다.
+/// 앱을 다시 띄워 홈의 START(이어서 줄)로 같은 열린 칸이 돌아오는지 본다.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -27,9 +30,8 @@ void main() {
     await prefs.clear();
 
     await launch(tester);
-    expect(find.text('이어 하기'), findsNothing);
-    await tester.tap(find.text('지뢰 찾기'));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('home-resume-mines')), findsNothing);
+    await tapHomeStart(tester, GameId.mines);
     await tester.tap(find.text('쉬움'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('시작하기'));
@@ -48,7 +50,7 @@ void main() {
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
     expect(find.byType(MinesPage), findsNothing);
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-mines')), findsOneWidget);
 
     // 앱을 다시 띄운다.
     await tester.pumpWidget(const SizedBox());
@@ -56,10 +58,11 @@ void main() {
     await prefs.reload();
     await launch(tester);
 
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-mines')), findsOneWidget);
     expect(find.textContaining('지뢰 $left개 남음'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
-    await tester.pumpAndSettle();
+    // 다시 띄우면 그 게임 페이지가 처음 → START로 같은 판.
+    expect(currentHomeGame(tester), GameId.mines);
+    await tapHomeResume(tester, GameId.mines);
     expect(page(tester).engine.toJson()['cells'], cells);
     expect(page(tester).engine.isOpen(40), isTrue);
     expect(page(tester).clock.isRunning, isTrue);

@@ -5,6 +5,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/omok/omok_engine.dart';
 import 'package:game/src/games/omok/omok_page.dart';
@@ -116,13 +117,13 @@ void main() {
       await unmount(tester);
     });
 
-    testWidgets('생각 중 멈춤 시트 → 목록으로 → 홀수 저장, 백 안 둠', (tester) async {
+    testWidgets('생각 중 멈춤 시트 → 처음으로 → 홀수 저장, 백 안 둠', (tester) async {
       final chooser = om.ScriptedChooser([pt(7, 8)]);
       final s = await om.startNew(tester, chooser: chooser.call);
       await om.tapPoint(tester, 7, 7);
       await tester.tap(find.byTooltip('멈춤'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('목록으로'));
+      await tester.tap(find.text('처음으로'));
       await tester.pumpAndSettle();
       await tester.pump(const Duration(seconds: 2));
       expect(chooser.calls, 0);
@@ -185,7 +186,7 @@ void main() {
         storage: s,
         games: om.omokGames(chooser: chooser.call),
       );
-      await tester.tap(find.byKey(const ValueKey('continue-card')));
+      await tapHomeResume(tester, GameId.omok, settle: false);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 50));
       expect(om.page(tester).thinking, isTrue);
@@ -245,7 +246,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('졌어요'), findsOneWidget);
       expect(recordsAll(s, 'omok')!['losses'], 1);
-      await tester.tap(find.text('목록으로'));
+      await tester.tap(find.text('처음으로'));
       await tester.pumpAndSettle();
       expect(recordsAll(s, 'omok')!['losses'], 1);
       expect(s.values.containsKey('save.omok'), isFalse);
@@ -334,11 +335,12 @@ void main() {
             expect(find.text('이겼어요'), findsOneWidget);
             expect(find.text('잠시 멈췄어요'), findsNothing);
             checkEnd(s);
-            // 카드에서 '목록으로' → 기록은 그대로 1번, 저장 없음, 이어 하기 카드 없음.
-            await tester.tap(find.text('목록으로'));
+            // 카드에서 '처음으로' → 기록은 그대로 1번, 저장 없음, 홈에 이어서 줄 없음.
+            await tester.tap(find.text('처음으로'));
             await tester.pumpAndSettle();
             checkEnd(s);
-            expect(find.text('이어 하기'), findsNothing);
+            expect(find.byKey(ValueKey('home-resume-$game')), findsNothing);
+            expect(find.textContaining('이어서 해요'), findsNothing);
             await unmount(tester);
             checkEnd(s);
           });

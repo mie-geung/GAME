@@ -108,7 +108,7 @@ Future<MemoryStorage> startNew(
     tester.view.physicalSize = size * 3;
     await tester.pumpAndSettle();
   }
-  await tester.tap(find.text('오목').first);
+  await tapHomeStart(tester, GameId.omok);
   await tester.pumpAndSettle();
   await tester.tap(find.text(level));
   await tester.pump();
@@ -147,7 +147,7 @@ Future<MemoryStorage> startSaved(
     tester.view.physicalSize = size * 3;
     await tester.pumpAndSettle();
   }
-  await tester.tap(find.byKey(const ValueKey('continue-card')));
+  await tapHomeResume(tester, GameId.omok);
   await tester.pumpAndSettle();
   return storage;
 }
@@ -333,7 +333,7 @@ void main() {
       games: omokGames(chooser: chooser2.call),
     );
     expect(find.textContaining('1수'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
+    await tapHomeResume(tester, GameId.omok, settle: false);
     await tester.pump(); // 첫 프레임은 화면 전환 준비로 가려져 있다
     await tester.pump(const Duration(milliseconds: 50));
     expect(find.text('생각 중'), findsOneWidget);
@@ -437,9 +437,9 @@ void main() {
     expect(find.text('0판 이김 · 1판 짐'), findsOneWidget);
     expect(bucket(storage)['losses'], 1);
     expect(storage.values.containsKey('save.omok'), isFalse);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
-    expect(find.text('이어 하기'), findsNothing);
+    expect(find.byKey(const ValueKey('home-resume-omok')), findsNothing);
     await unmount(tester);
   });
 
@@ -453,7 +453,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('비겼어요'), findsOneWidget);
     expect(bucket(storage)['draws'], 1);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     await unmount(tester);
   });
@@ -470,7 +470,7 @@ void main() {
     expect(find.text('이겼어요'), findsNothing);
     expect(bucket(storage)['wins'], 1);
     expect(storage.values.containsKey('save.omok'), isFalse);
-    expect(find.text('이어 하기'), findsNothing);
+    expect(find.byKey(const ValueKey('home-resume-omok')), findsNothing);
     await unmount(tester);
   });
 
@@ -488,7 +488,7 @@ void main() {
     await tester.pump(omokResultDelay);
     await tester.pumpAndSettle();
     expect(find.text('이겼어요'), findsOneWidget);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     await unmount(tester);
   });
@@ -502,7 +502,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     expect(chooser.calls, 0);
     expect(savedMoves(storage), [pt(7, 7)]);
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-omok')), findsOneWidget);
     await unmount(tester);
   });
 
@@ -517,9 +517,9 @@ void main() {
     expect(moves.length, 4);
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
-    expect(find.text('오목 · 쉬움'), findsOneWidget);
+    expect(find.textContaining('이어서 해요 · 쉬움 · '), findsOneWidget);
     expect(find.textContaining('· 4수'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
+    await tapHomeResume(tester, GameId.omok);
     await tester.pumpAndSettle();
     expect(engineOf(tester).moves, moves);
     expect(page(tester).difficulty, Difficulty.easy);

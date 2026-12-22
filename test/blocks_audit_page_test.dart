@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/blocks/blocks_board.dart';
 import 'package:game/src/games/blocks/blocks_pieces.dart';
@@ -124,7 +125,7 @@ void main() {
   testWidgets('게임 끝: 늦은 저장소에서도 저장이 되살아나지 않는다(뒤로·생명주기)', (tester) async {
     final storage = SlowStorage({'save.blocks': bp.overSave()});
     await pumpGameApp(tester, storage: storage, games: bp.blocksGames());
-    await tester.tap(find.text('블록 내리기').first);
+    await tapHomeStart(tester, GameId.blocks);
     await tester.pumpAndSettle();
     await tester.tap(find.text('계속하기'));
     await tester.pump();
@@ -148,7 +149,7 @@ void main() {
     expect(storage.values.containsKey('save.blocks'), isFalse);
     bp.setLifecycle(tester, AppLifecycleState.inactive);
     bp.setLifecycle(tester, AppLifecycleState.resumed);
-    // 시스템 뒤로 = 목록으로.
+    // 시스템 뒤로 = 처음으로.
     await tester.binding.handlePopRoute();
     storage.finishAll();
     await tester.pumpAndSettle();
@@ -166,7 +167,7 @@ void main() {
     await bp.freshPiece(tester);
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('블록 내리기').first);
+    await tapHomeStart(tester, GameId.blocks);
     await tester.pumpAndSettle();
     expect(find.text('잠시 멈췄어요'), findsOneWidget);
     final p = pose(tester);

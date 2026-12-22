@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,9 +48,11 @@ void main() {
             );
             tester.view.physicalSize = size * 3;
             await tester.pumpAndSettle();
-            await tester.tap(
+            expect(
               find.text(locale.languageCode == 'ko' ? '스도쿠' : 'Sudoku'),
+              findsWidgets,
             );
+            await tapHomeStart(tester, GameId.sudoku);
             await tester.pumpAndSettle();
             // 글자가 크면 05 시트는 스크롤된다.
             final start = find.text(

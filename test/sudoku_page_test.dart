@@ -38,7 +38,7 @@ List<GameInfo> sudokuGames(SudokuPuzzle Function() make) {
 
 /// 홈 → 스도쿠 → 05(보통) → 시작하기.
 Future<void> openSudoku(WidgetTester tester) async {
-  await tester.tap(find.text('스도쿠'));
+  await tapHomeStart(tester, GameId.sudoku);
   await tester.pumpAndSettle();
   await tester.tap(find.text('시작하기'));
   await tester.pumpAndSettle();
@@ -233,7 +233,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('마지막 칸 → 06 "다 풀었어요" + 기록 + 저장 삭제 → 목록으로', (tester) async {
+  testWidgets('마지막 칸 → 06 "다 풀었어요" + 기록 + 저장 삭제 → 처음으로', (tester) async {
     final storage = await startGame(
       tester,
       make: () => almostSolved(blanks: 1),
@@ -249,10 +249,14 @@ void main() {
     expect((rec['b'] as Map)['normal']['wins'], 1);
     expect((rec['b'] as Map)['normal']['bestMs'], isA<int>());
     expect(page(tester).isOver, isTrue);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.byType(SudokuPage), findsNothing);
-    expect(find.text('이어 하기'), findsNothing, reason: '끝난 판은 살아나지 않는다');
+    expect(
+      find.byKey(const ValueKey('home-resume-sudoku')),
+      findsNothing,
+      reason: '끝난 판은 살아나지 않는다',
+    );
     expect(storage.values['save.sudoku'], isNull);
     await unmount(tester);
   });
@@ -293,10 +297,10 @@ void main() {
     final save = jsonDecode(storage.values['save.sudoku']!) as Map;
     expect(save['progress'], {'kind': 'cellsLeft', 'value': 50});
     final savedMs = save['elapsedMs'] as int;
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-sudoku')), findsOneWidget);
     expect(find.textContaining('50칸 남음'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
+    await tapHomeResume(tester, GameId.sudoku);
     await tester.pumpAndSettle();
     final e = page(tester).engine;
     expect(e.valueAt(2), 4);
@@ -329,7 +333,7 @@ void main() {
       games: sudokuGames(knownSudoku),
     );
     expect(find.textContaining('12:34'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
+    await tapHomeResume(tester, GameId.sudoku);
     await tester.pumpAndSettle();
     final p = page(tester);
     expect(p.difficulty.name, 'easy');
@@ -356,7 +360,7 @@ void main() {
       storage: storage,
       games: sudokuGames(knownSudoku),
     );
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
+    await tapHomeResume(tester, GameId.sudoku);
     await tester.pumpAndSettle();
     expect(find.byType(SudokuPage), findsOneWidget);
     expect(page(tester).difficulty.name, 'hard');
@@ -405,7 +409,7 @@ void main() {
     // 대화상자 뒤라 직접 부른다: 끝난 판의 입력 무시.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     expect(p.engine.selected, before);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     await unmount(tester);
   });
@@ -440,7 +444,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sudoku'));
+    await tapHomeStart(tester, GameId.sudoku);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Start'));
     await tester.pumpAndSettle();

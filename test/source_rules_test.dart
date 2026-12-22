@@ -241,4 +241,21 @@ void main() {
       expect(banned.hasMatch(f.readAsStringSync()), isFalse, reason: rel(f));
     }
   });
+
+  test('홈 그림은 도형으로만 그린다(이미지·자산 없음, 상표 글자 없음)', () {
+    final art = File('lib/src/screens/home_art.dart').readAsStringSync();
+    for (final banned in [
+      RegExp(r'\bImage\.'),
+      RegExp(r'\bAssetImage\b'),
+      RegExp(r'\bImage\('),
+      RegExp('assets/'),
+      RegExp('2048'),
+    ]) {
+      expect(banned.hasMatch(art), isFalse, reason: banned.pattern);
+    }
+    // 홈 화면 파일 전체에도 '2048' 글자가 없다.
+    for (final f in libFiles.where((f) => rel(f).contains('screens/home'))) {
+      expect(f.readAsStringSync().contains('2048'), isFalse, reason: rel(f));
+    }
+  });
 }

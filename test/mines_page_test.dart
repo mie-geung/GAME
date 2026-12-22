@@ -43,7 +43,10 @@ Future<void> openMines(
   String name = '지뢰 찾기',
   String start = '시작하기',
 }) async {
-  await tester.tap(find.text(name).first);
+  // 이름은 그 언어로 보이고, 가운데 START로 연다.
+  await showHomeGame(tester, GameId.mines);
+  expect(find.text(name), findsWidgets);
+  await tapHomeStart(tester, GameId.mines);
   await tester.pumpAndSettle();
   await tester.ensureVisible(find.text(level));
   await tester.tap(find.text(level));
@@ -108,7 +111,7 @@ String easySave({
 
 /// 홈의 이어 하기 카드로 들어간다.
 Future<void> resume(WidgetTester tester) async {
-  await tester.tap(find.byKey(const ValueKey('continue-card')));
+  await tapHomeResume(tester, GameId.mines);
   await tester.pumpAndSettle();
 }
 
@@ -307,10 +310,10 @@ void main() {
     setLifecycle(tester, AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(storage.values.containsKey('save.mines'), isFalse);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.byType(MinesPage), findsNothing);
-    expect(find.text('이어 하기'), findsNothing);
+    expect(find.byKey(const ValueKey('home-resume-mines')), findsNothing);
     expect(storage.values.containsKey('save.mines'), isFalse);
     handle.dispose();
   });
@@ -334,7 +337,7 @@ void main() {
     expect(easy['bestMs'], greaterThanOrEqualTo(61000));
     expect(rec['last'], 'easy');
     expect(storage.values.containsKey('save.mines'), isFalse);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.textContaining('최고 01:0'), findsOneWidget);
   });
@@ -412,7 +415,7 @@ void main() {
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
     expect(find.byType(MinesPage), findsNothing);
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-mines')), findsOneWidget);
     expect(find.textContaining('지뢰 10개 남음'), findsOneWidget);
     expect((savedJson(storage)!['state'] as Map)['cells'], cells);
     await resume(tester);
@@ -428,7 +431,7 @@ void main() {
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
     expect(storage.values.containsKey('save.mines'), isFalse);
-    expect(find.text('이어 하기'), findsNothing);
+    expect(find.byKey(const ValueKey('home-resume-mines')), findsNothing);
   });
 
   testWidgets('손상된 저장 → 같은 난이도 새 판 + 키 삭제', (tester) async {
@@ -441,7 +444,7 @@ void main() {
       ),
     });
     await pumpGameApp(tester, storage: storage, games: minesGames());
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-mines')), findsOneWidget);
     await resume(tester);
     expect(page(tester).difficulty, Difficulty.hard);
     expect(engineOf(tester).cellCount, 196);
@@ -483,7 +486,7 @@ void main() {
     expect(storage.values.containsKey('save.mines'), isFalse);
     final rec = jsonDecode(storage.values['records.mines']!) as Map;
     expect(((rec['b'] as Map)['easy'] as Map)['losses'], 1);
-    expect(find.text('이어 하기'), findsNothing);
+    expect(find.byKey(const ValueKey('home-resume-mines')), findsNothing);
   });
 
   testWidgets('결과 전에 규칙 시트를 열면 시트를 닫은 뒤 결과 카드가 뜬다', (tester) async {

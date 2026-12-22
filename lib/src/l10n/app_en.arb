@@ -4,14 +4,6 @@
   "@appTitle": {
     "description": "App name"
   },
-  "tagline": "Make play easy",
-  "@tagline": {
-    "description": "Line under the logo"
-  },
-  "continueLabel": "Continue",
-  "@continueLabel": {
-    "description": "Label on the continue card"
-  },
   "continueSemantics": "Continue {game}",
   "@continueSemantics": {
     "description": "Screen reader label for the continue card",
@@ -21,7 +13,6 @@
       }
     }
   },
-  "gamesSection": "Games",
   "recordsSection": "Records",
   "settingsSection": "Settings",
   "settingsTitle": "Records & settings",
@@ -42,6 +33,43 @@
     }
   },
   "homeEmpty": "Games are on the way.",
+  "homeStart": "START",
+  "@homeStart": {
+    "description": "Big button in the middle of a home page (English in both languages, as in Figma)"
+  },
+  "homeResume": "Continue",
+  "@homeResume": {
+    "description": "First part of the line under START when a game is in progress"
+  },
+  "homeStartSemantics": "Start {game}",
+  "@homeStartSemantics": {
+    "description": "Screen reader label for START when there is no saved game",
+    "placeholders": {
+      "game": {
+        "type": "String"
+      }
+    }
+  },
+  "homePageSemantics": "Game {index} of {total}",
+  "@homePageSemantics": {
+    "description": "Screen reader label for one home page",
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "homeNextGame": "Next game",
+  "@homeNextGame": {
+    "description": "Screen reader action: go to the next home page"
+  },
+  "homePrevGame": "Previous game",
+  "@homePrevGame": {
+    "description": "Screen reader action: go to the previous home page"
+  },
   "back": "Back",
   "rules": "Rules",
   "pause": "Pause",
@@ -59,7 +87,7 @@
   "pausedBody": "Your game is saved automatically. You can continue later.",
   "resume": "Continue",
   "newGame": "New game",
-  "backToList": "Back to list",
+  "backToHome": "Home",
   "chooseDifficulty": "Choose a level",
   "start": "Start",
   "difficultyEasy": "Easy",

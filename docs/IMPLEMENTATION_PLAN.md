@@ -48,8 +48,10 @@ lib/
       format.dart           # 시간(mm:ss)·숫자(12,480) 글자 만들기
       feedback.dart         # GameFeedback: 진동(HapticFeedback)·소리(SystemSound) 한 곳
       game_clock.dart       # 앱이 멈추면 멈추는 경과 시간
+      home_memory.dart      # 홈에서 마지막으로 본 게임(키 `home`)
     screens/
-      home_page.dart        # 01 홈
+      home_page.dart        # 01 홈 v2(가로로 넘기는 페이지 + START)
+      home_art.dart         # 홈 게임 그림 6개(CustomPainter)
       settings_page.dart    # 02 기록과 설정
     widgets/
       game_scaffold.dart    # 공통 틀: 뒤로·이름·?·멈춤, 정보 줄, 판, 도구
@@ -71,7 +73,7 @@ lib/
 ```
 
 - 상태 관리: 각 게임 페이지가 엔진 객체를 `State`에 들고 `setState`. 공통 설정·기록은 `ChangeNotifier` + `InheritedNotifier`(provider 없이).
-- 저장: `shared_preferences`의 문자열 키. 키 이름 `save.<gameId>`, `records.<gameId>`, `settings`. (`last_game` 키는 쓰지 않는다: 이어 하기 카드는 저장들 중 `savedAt`이 가장 최근인 것. 상세는 'M0 계획 확인 결과'.)
+- 저장: `shared_preferences`의 문자열 키. 키 이름 `save.<gameId>`, `records.<gameId>`, `settings`, `home`(M4.5: 마지막으로 본 홈 페이지). (`last_game` 키는 쓰지 않는다: 앱을 열 때 보일 게임은 저장들 중 `savedAt`이 가장 최근인 것. 상세는 'M0 계획 확인 결과'와 'M4.5 계획 확인 결과'.)
 - 자동 저장 시점: 매 수(턴제 게임), 블록 내리기는 조각이 놓일 때 + 앱이 `inactive`/`hidden`이 될 때 + 페이지를 나갈 때(뒤로·목록으로). 끝난 판은 저장하지 않는다(저장 삭제).
 - 시간: `GameClock`이 `elapsedMs`를 누적. 앱이 백그라운드(`hidden`)로 가면 멈추고, 저장에 포함. 돌아오면 멈춤 시트(04)를 띄우고 '계속하기'를 눌러야 다시 흐른다(모든 게임 공통).
 - 아이콘: Figma와 같은 선 아이콘을 `CustomPainter`로 직접 그린다(이미지 파일·아이콘 폰트 추가 없음). Material Icons는 써도 되지만 Figma 모양에 가까운 것만.
@@ -84,9 +86,9 @@ lib/
 - 색: ink `#2C2C2C`, red `#FF383C`(틀린 숫자·깃발·오목 마지막 수·기록 지우기), sub `#757575`, border `#D9D9D9`, divider `#E6E6E6`, surface `#F5F5F5`, surface2 `#F0F0F0`, white, blue `#5CA2F0`(스도쿠 사용자 입력), blockLanded `#C8C8C8`, cardRed `#E0524F`.
 - 숫자 합치기 타일 회색 단계: 2 `#FFFFFF`(테두리 `#E6E6E6`), 4 `#E6E6E6`, 8 `#CFCFCF`, 16 `#B0B0B0`, 32 `#8F8F8F`, 64 `#6E6E6E`, 128 `#4D4D4D`, 256 `#3A3A3A`, 512 이상 `#2C2C2C`. 16 이상 흰 글자.
 - 크기: 화면 393×852 기준, 좌우 여백 16(게임 판)·24(목록), 카드 모서리 12, 버튼 알약(높이 52), 시트 위 모서리 20, 움직임 250ms easeOutCubic.
-- 홈: 로고 `GAME`(Inter Bold 34, 자간 -3%, 밑줄 3px) + `Make play easy`, 오른쪽 위 설정 아이콘. 하던 게임이 있으면 먹색 '이어 하기' 카드(게임 이름·난이도, 시간·진행 요약, 흰 원 재생 버튼). 목록 6줄(아이콘 상자 48, 이름, 한 줄 설명, 오른쪽 기록 요약).
+- 홈(M4.5부터 Figma `01 홈 v2`, 옛 목록 홈 01은 없어짐): 게임 하나가 화면 전체에 크게(도형 그림·이름·설명·기록 요약·가운데 START), 옆으로 밀면 다음 게임, 아래 점 6개. 위 왼쪽 작은 `GAME` 로고, 오른쪽 기록과 설정 아이콘. 하던 판이 있으면 START 아래 "이어서 해요 · 보통 · 12:34 · 진행" 한 줄. 상세는 'M4.5 계획 확인 결과'.
 - 게임 화면 공통: 위 막대(뒤로, 가운데 이름, ? 규칙, ‖ 멈춤), 정보 줄(왼쪽 난이도/점수, 오른쪽 시간), 판, 아래 도구.
-- 난이도가 있는 게임(스도쿠·지뢰 찾기·오목)은 목록에서 누르면 난이도 시트(05). 하던 판이 있으면 바로 이어 하기(새 게임은 멈춤 시트에서). 멈춤 시트·결과 카드의 '새 게임'도 난이도 게임이면 05 시트(현재 난이도가 미리 선택됨)를 거친다.
+- 난이도가 있는 게임(스도쿠·지뢰 찾기·오목)은 홈의 START를 누르면 난이도 시트(05). 하던 판이 있으면 바로 이어 하기(새 게임은 멈춤 시트에서). 멈춤 시트·결과 카드의 '새 게임'도 난이도 게임이면 05 시트(현재 난이도가 미리 선택됨)를 거친다.
 - 결과: 가운데 카드(06/16). 최고 기록이면 '최고 기록' 알약.
 
 ## 3. 단계별 상세
@@ -135,6 +137,17 @@ lib/
 - 오목: 15×15, 나는 흑(먼저), 컴퓨터 백. 규칙: 다섯 이상 이으면 승리(장목 포함, 금수 없음 — (제안) 단순화). 컴퓨터: 점수표 평가(열린 넷·막힌 넷·열린 셋…) + 쉬움(위 3수 중 무작위, 막기 50%)/보통(1수 평가)/어려움(위 12수 × 상대 최선 응수 2수 탐색 + 위협 우선). 컴퓨터 생각은 **메인 isolate에서 동기로**, 후보 수를 고정 개수로 묶어(시간이 아니라 개수 예산) 몇 ms 안에 끝낸다. '생각 중'을 보이려고 350ms `Timer` 뒤에 계산한다(isolate 없음 — 위젯 테스트 가짜 시간 문제, M1과 같은 이유). 마지막 수 빨간 점. 되돌리기 = 내 수와 컴퓨터 수 한 쌍(무제한, 수 목록이 곧 기록). 무승부(판이 가득 참) 처리. 기록: 이긴/진/비긴 판(버킷 all).
 - 테스트: 'M4 계획 확인 결과 > 테스트 목록'.
 
+### M4.5 새 첫 화면 (사용자 요청 2026-12-22)
+상세 결정은 아래 'M4.5 계획 확인 결과'를 따른다(이 절과 다르면 그 절이 우선). 브랜치 `m45-home-pager`, PR 하나.
+- 사용자 요청: "게임 처음 페이지를 이렇게 하지말고, 게임 첫화면 및 전체화면으로 보이고 옆으로 밀면서 다른 게임으로 보이도록, 중앙에 start 누르면 시작하도록". 새 디자인 Figma `01 홈 v2`(4장 표)를 사용자가 승인했다.
+- 옛 홈(01: 로고 + `Make play easy` + 이어 하기 카드 + 목록 6줄)을 **없애고** 가로로 넘기는 페이지 홈으로 바꾼다. 게임 화면·시트·기록과 설정 화면은 그대로.
+- 한 페이지 = 게임 하나: 도형으로 그린 그림(CustomPainter, 이미지 파일 없음), 게임 이름(크게), 한 줄 설명, 기록 요약, 가운데 START 알약, 하던 판이 있으면 그 아래 "이어서 해요 · 보통 · 12:34 · 47칸 남음".
+- START: 하던 판이 있으면 그 판 이어 하기, 없으면 난이도 게임은 05 시트 → 새 판, 난이도 없는 게임은 바로 새 판. 새 판을 원하면 게임 안 멈춤 시트(04)의 '새 게임'.
+- 앱을 열면 가장 최근에 저장된 판의 게임 페이지, 없으면 마지막으로 본 페이지, 그것도 없으면 첫 페이지(스도쿠).
+- 위(작은 `GAME` 로고, 기록과 설정 아이콘)와 아래 점 6개는 넘겨도 움직이지 않는다.
+- 키보드 ←/→, 화면 읽기(다음·이전 게임 동작, 페이지 알림), 작은 화면(320×568)·글자 1.3/2배 넘침 없음.
+- 테스트: 'M4.5 계획 확인 결과 > C'. 홈을 거치는 기존 테스트(이어 하기 카드·목록 줄 탭)는 모두 새 START로 바꾼다.
+
 ### M5 점검·출시 준비 (PR 6)
 - 통합 테스트(Linux): 각 게임 시작 → 몇 수 → 앱 재시작(저장 유지) → 이어 하기.
 - 접근성: 모든 버튼 `Semantics` 라벨, 글자 크기 1.3배에서 넘침 없음, 터치 영역 ≥ 44.
@@ -150,7 +163,7 @@ lib/
 | 화면 | 노드 |
 |---|---|
 | 00 디자인 메모 | 5:571 |
-| 01 홈 | 2:2 |
+| 01 홈 (옛 목록 홈, M4.5부터 안 씀) | 2:2 |
 | 02 기록과 설정 | 2:71 |
 | 03 규칙 보기 시트 | 5:2 |
 | 04 멈춤 시트 | 5:133 |
@@ -163,6 +176,15 @@ lib/
 | 14 솔리테어 | 4:199 |
 | 15 오목 | 4:330 |
 | 16 블록 내리기 끝 | 5:476 |
+| 01 홈 v2 메모 (동작 설명) | 8:225 |
+| 01 홈 v2 · 1 스도쿠 | 8:2 |
+| 01 홈 v2 · 2 블록 내리기 | 8:35 |
+| 01 홈 v2 · 3 지뢰 찾기 | 8:71 |
+| 01 홈 v2 · 4 숫자 합치기 | 8:120 |
+| 01 홈 v2 · 5 솔리테어 | 8:150 |
+| 01 홈 v2 · 6 오목 | 8:181 |
+
+(01 홈 2:2는 M4.5에서 `01 홈 v2`로 바뀌어 더 이상 쓰지 않는다. 기록과 설정 02는 그대로.)
 
 ## M0 계획 확인 결과 (계획 확인 스레드)
 
@@ -359,7 +381,7 @@ class GameInfo {
 }
 final List<GameInfo> gameRegistry; // 6개, 순서 = Figma 01 순서. M0에서는 모두 enabled:false
 ```
-- 홈 동작: 목록 줄 탭 → 그 게임 저장이 있으면 `ResumeGame`; 없고 난이도 게임이면 05 시트(미리 선택 = 기록의 `last` 없으면 `normal`) → `NewGame(d)`; 난이도 없으면 바로 `NewGame(null)`. 이어 하기 카드 탭 → `ResumeGame(latest)`.
+- 홈 동작(M4.5부터는 목록 줄이 아니라 각 페이지의 START, 이어 하기 카드는 없어짐 — 'M4.5 계획 확인 결과' B-5): 목록 줄 탭 → 그 게임 저장이 있으면 `ResumeGame`; 없고 난이도 게임이면 05 시트(미리 선택 = 기록의 `last` 없으면 `normal`) → `NewGame(d)`; 난이도 없으면 바로 `NewGame(null)`. 이어 하기 카드 탭 → `ResumeGame(latest)`.
 - 페이지에서 돌아오면 홈은 `SaveStore`·`RecordsStore` 알림으로 다시 그린다.
 - M0의 `buildPage`는 아직 없는 게임이라 `enabled:false`라 불리지 않는다. 각 단계에서 `enabled: true`와 실제 `buildPage`를 넣는다.
 
@@ -410,7 +432,7 @@ enum ResultAction { newGame, home }
 
 #### B-14. 접근성
 
-- 아이콘만 있는 버튼은 모두 `tooltip` 또는 `Semantics(label:)`(l10n). 홈 목록 줄은 `MergeSemantics`로 "스도쿠, 숫자 1~9로 칸을 채워요, 최고 04:12" 한 번에 읽힘. 이어 하기 카드도 버튼 하나로 읽힘.
+- 아이콘만 있는 버튼은 모두 `tooltip` 또는 `Semantics(label:)`(l10n). 홈 목록 줄은 `MergeSemantics`로 "스도쿠, 숫자 1~9로 칸을 채워요, 최고 04:12" 한 번에 읽힘. 이어 하기 카드도 버튼 하나로 읽힘. (M4.5에서 목록·카드가 없어짐 → 'M4.5 계획 확인 결과' B-8.)
 - 스위치 줄은 `SwitchListTile`처럼 줄 전체가 눌리고 라벨이 붙는다.
 - 터치 영역 ≥ 48(Material 기본). 홈·설정·시트·결과를 글자 크기 1.3배로 띄워 넘침(overflow) 없음을 위젯 테스트로 확인.
 - 색만으로 정보를 주지 않는다(선택된 난이도 줄은 테두리 굵기도 다름, `selected` 시맨틱).
@@ -1370,3 +1392,186 @@ const omokThinkDelay = Duration(milliseconds: 350);
 - `fromJson` 형 검사 안·끝난 판 부활 없음(솔리테어 이긴 판, 오목 다섯·꽉 찬 판).
 - 결과 지연 600ms × 생명주기·멈춤 시트·뒤로(M3 FIXED와 같은 겹침이 없는지).
 - 작은 화면: 19장 열, 오목 320 두 번 눌러 두기. 상표(A-13), 무늬 글자 없음(A-11).
+
+## M4.5 계획 확인 결과 (계획 확인 스레드)
+
+2026-12-22. 사용자 요청(가로로 넘기는 전체 화면 홈 + 가운데 START)과 승인된 Figma `01 홈 v2`(8:2·8:35·8:71·8:120·8:150·8:181, 메모 8:225)의 `get_metadata`·화면 픽셀을, main의 `screens/home_page.dart`·`app.dart`·`core/app_scope.dart`·`core/save_store.dart`·`games/registry.dart`·`widgets/difficulty_sheet.dart`·`widgets/game_icons.dart`, 그리고 홈을 거치는 테스트(`home_test`·`a11y_test`·`l10n_test`·`audit_matrix_test`·게임별 `*_page_test`·`m3/m4_audit_page_test`·`game_scaffold_test`·`integration_test/*`)에 대조했다.
+아래 결정이 M4.5 개발의 기준이다. 본문과 다르면 이 절을 따른다(본문 1·2·4장과 M0 B-11·B-14의 옛 홈 글은 그 자리에서 고쳤다).
+
+### A. 찾은 문제와 위험 (먼저 읽기)
+
+1. **홈을 거치는 테스트가 많다.** `ValueKey('continue-card')`·`ValueKey('game-<id>')`·`find.text('이어 하기')`를 쓰는 곳이 test 13개·integration 7개 파일(약 70곳)이다. 이 키들은 없어진다 → 테스트 도우미 두 개(B-10)로 한 번에 바꾸고, 각 테스트의 뜻(이어 하기 = 저장된 판으로 들어감, 새 판 = 05 시트 거침)은 그대로 지킨다. 테스트를 지우지 말고 바꾼다.
+2. **`PageView`는 보이는 페이지만 만든다.** 다른 페이지의 START는 `find`로 못 찾는다(그리고 `allowImplicitScrolling`이면 옆 페이지 하나가 더 만들어져 `findsOneWidget`이 '이름 6개 모두 보임' 같은 검사에 맞지 않는다) → 테스트는 페이지를 옮긴 뒤 찾는다(B-10 `showHomeGame`).
+3. **처음 페이지는 한 번만 정한다.** `latest()`를 `build`마다 다시 보면, 게임에서 돌아올 때(저장 시각이 바뀜) 페이지가 튄다. `PageController`는 홈 `State`가 처음 `didChangeDependencies`에서 한 번 만든다. 게임에서 돌아오면 사용자가 START를 누른 그 페이지 그대로.
+4. **마우스 끌기.** Flutter 기본 `ScrollBehavior`는 데스크톱(Linux)에서 마우스 끌기로 넘기지 않는다 → `PageView`에만 `ScrollConfiguration.of(context).copyWith(dragDevices: {touch, mouse, trackpad, stylus})`. (통합 테스트의 `tester.drag`는 터치라 상관없음.)
+5. **화면 읽기 알림 API.** `SemanticsService.announce`는 Flutter 3.50에서 사용 중단(쓰면 `flutter analyze` 실패) → `SemanticsService.sendAnnouncement(View.of(context), 글, Directionality.of(context))`만 쓴다(B-8).
+6. **START 두 번 누르기.** 빠르게 두 번 누르면 게임 화면이 두 번 열리거나 05 시트가 두 개 뜰 수 있다(옛 목록에도 있던 틈) → `_starting` 문지기(B-5).
+7. **작은 화면·큰 글자.** 393×852에서 Figma 세로 배치는 꽉 차지 않지만, 320×568 + 글자 2배에서는 이름(34×2)·설명·START·이어서 줄이 넘친다 → 간격은 늘어나는 칸(Spacer)으로, 그래도 모자라면 **페이지 안 세로 스크롤**(B-3). 가로 넘기기와 축이 달라 겹치지 않는다.
+8. **상표.** 그림은 우리 것만: 블록은 우리 조각 '플러스 +'(9종 중 하나), 먹색 한 가지 + 쌓인 칸 `blockLanded`. 합치기 그림은 2·4·16·128(‘2048’ 글자·노랑 계열 없음). 카드는 흰 바탕 + 무늬 `SuitPainter`(무늬 글자 금지 그대로). 'START'는 일반 영어 낱말.
+9. **꺼진 게임**(테스트의 가짜 목록에만 있음)은 페이지를 만들지 않고, 그 저장은 처음 페이지 고르기에 쓰지 않는다(`latest(enabled)` 그대로).
+
+### B. 결정 사항
+
+#### B-1. 파일
+
+```
+lib/src/core/home_memory.dart     # HomeMemory: 마지막으로 본 홈 페이지(키 `home`)
+lib/src/screens/home_page.dart    # 새 HomePage(StatefulWidget): 위 막대 + PageView + 점. startGame()
+lib/src/screens/home_art.dart     # HomeArt(id, size) + 게임 6개 그림 CustomPainter
+```
+- `AppScope`에 `final HomeMemory home;` 추가(`_GameAppState`가 `HomeMemory(widget.storage)`로 만듦, `updateShouldNotify`에도 추가). `AppScope(`를 직접 만드는 곳은 `app.dart` 하나뿐(확인함).
+- `registry.dart`·게임 페이지·`GameInfo`는 바꾸지 않는다. 그림은 `GameId`로 고른다(가짜 게임도 진짜 id를 쓰므로 그대로 그려짐).
+- 지우는 것: `_ContinueCard`, `_GameRow`, `startFromList`(→ `startGame`), `_Header`의 `Make play easy`. 쓰는 곳이 없어지는 `GameText.logo`·`tagline`·`listName`·`cardTitle`·`cardSmall`·`cardProgress`와 `GameColors.whiteSoft`는 지운다(남는 곳이 있으면 둔다 — `GameText.section`은 설정 화면이 씀).
+
+#### B-2. `HomeMemory` (키 `home`)
+
+```dart
+class HomeMemory {
+  HomeMemory(GameStorage storage);            // 만들 때 한 번 읽음(동기)
+  static const key = 'home', version = 1;
+  GameId? get lastViewed;                     // 없거나 형식 오류·모르는 id면 null
+  Future<void> setLastViewed(GameId id);      // 같은 값이면 쓰지 않음
+}
+```
+- 값: `{"v":1,"page":"blocks"}`(번호가 아니라 `GameId.name` — 게임 순서가 바뀌어도 안전). `v`가 1이 아니거나 JSON이 아니면 무시(지우지 않아도 됨, 다음 쓰기가 덮음). 쓰기 실패는 `GameStorage`가 삼킴.
+- `RecordsStore.clearAll`은 이 키를 건드리지 않는다(기록이 아님).
+- `ChangeNotifier` 아님(화면이 듣지 않는다).
+
+#### B-3. 화면 구조와 크기 (Figma 01 홈 v2, 393×852 `get_metadata`·픽셀)
+
+```
+Scaffold(white) → SafeArea → Focus(autofocus, onKeyEvent) → Column[
+  _TopBar,                                  // 넘겨도 고정
+  Expanded(PageView.builder(...)),          // 페이지 = _GamePage
+  _PageDots,                                // 넘겨도 고정
+]
+```
+| 부분 | 값 |
+|---|---|
+| 위 막대 | 높이 48, SafeArea 위에서 4 아래(393×852에서 로고 글자 y 60 ≈ 상태 막대 47 + 13). 왼쪽 여백 24 |
+| 작은 로고 | "GAME" 새 `GameText.logoSmall`: Inter Bold 22, `height: 27/22`, 자간 −0.66(−3%), `ink`. 아래 1 띄우고 밑줄 2.5 `ink`, 폭 = 글자 폭(`IntrinsicWidth`, 지금과 같은 방식). 393에서 글자 65×27(Figma). `Semantics(header: true)`. 글자 크기 확대에 맞춰 커져도 됨(막대 높이는 최소 48, 글자가 크면 늘어남) |
+| 기록과 설정 | 오른쪽, 24 아이콘 `LineIcon.settings`(지금 것), 아이콘 x 345 → 48 터치 상자를 오른쪽 여백 12로(아이콘 가운데 357). `tooltip: l.settingsTitle`(테스트가 `byTooltip('기록과 설정')`로 찾음 — 그대로) |
+| 그림 | 정사각형 한 변 `side = min(220, W − 96, bodyH × 0.34)` (393×852 → 220, 가운데 정렬). `HomeArt`(B-6) |
+| 이름 | Figma 글자 상자 높이 41 → 새 `GameText.homeName`: Inter Bold 34, `height: 41/34`, `ink`, 가운데, `maxLines: 2`. 그림 아래 48 |
+| 설명 | `game.tagline(l)`, 새 `GameText.homeTagline`: 15, `height: 18/15`, `sub`, 가운데, `maxLines: 2`. 이름 아래 13 |
+| 기록 요약 | `game.homeSummary(l, records.of(id))`, `GameText.small`(13 `sub`) + `tabular`, 가운데, `maxLines: 1` + 말줄임. 설명 아래 12. **비어 있어도 자리(한 줄 높이)를 남긴다** — 페이지마다 START 높이가 같게 |
+| START | 200×60(최소), 모서리 30, `ink` 채움, 글자 "START" 새 `GameText.homeStart`: Inter Bold 18, 자간 1.8, 흰색. 요약 아래 72(가변). 폭은 `min(200, W − 48)`, 글자가 커지면 높이만 늘어남(`ConstrainedBox(minHeight: 60)` + 세로 안쪽 여백 16). 눌림 `InkWell` 물결(흰 12%) |
+| 이어서 줄 | START 아래 16. `GameText.small` + `tabular`, 가운데, `maxLines: 2`. 저장이 없으면 **자리 없이** 숨김(아래 가변 간격이 흡수) |
+| 점 | 아래 고정, 세로 가운데 y 793(393×852): 막대 위 가변 간격 아래, SafeArea 아래 위로 22. 지금 페이지 18×6 `ink`, 나머지 6×6 `border` #D9D9D9, 모두 모서리 3, 사이 8(Figma x 152.5부터 14 간격). 폭 변화 `AnimatedContainer` 250ms `easeOutCubic`(`disableAnimations`면 0). 게임이 1개 이하면 점 줄 없음 |
+
+- **세로 배치**(`_GamePage`): `LayoutBuilder` → `SingleChildScrollView(physics: ClampingScrollPhysics)` → `ConstrainedBox(minHeight: 높이)` → `IntrinsicHeight` → `Column`:
+  `Spacer(flex: 82)` · 그림 · `SizedBox(48)` · 이름 · `SizedBox(13)` · 설명 · `SizedBox(12)` · 요약 · `SizedBox(24)` + `Spacer(flex: 48)` · START · (이어서 줄이 있으면 `SizedBox(16)` + 줄) · `SizedBox(16)` + `Spacer(flex: 70)`.
+  393×852(SafeArea 47/34)에서 각 위치가 Figma와 ±4 이내여야 한다(그림 y 172, 이름 440, START 612, 점 790 — 위젯 테스트로 `getRect` 확인, C). 공간이 모자라면 Spacer가 0이 되고 그다음 세로 스크롤.
+- 페이지 좌우 여백 24(글자 줄의 최대 폭 = W − 48).
+- `bodyH` = `PageView`가 받은 높이(LayoutBuilder).
+
+#### B-4. `PageView`와 넘기기
+
+- `PageView.builder(key: ValueKey('home-pager'), controller: _controller, itemCount: games.length, allowImplicitScrolling: true, onPageChanged: _onPageChanged, itemBuilder: (_, i) => _GamePage(key: ValueKey('home-page-${games[i].id.name}'), game: games[i], index: i, total: n))`. 직접 만든 가로 끌기 대신 `PageView`를 쓴다(손가락 속도로 넘김·접근성 스크롤 동작·키보드 `animateToPage`가 다 들어 있음).
+- 끝에서 넘기면 멈춘다(마지막 → 처음으로 돌아가는 무한 넘기기 없음 — 점 6개의 뜻이 분명하게). `physics`는 기본(플랫폼 튕김).
+- `_onPageChanged(i)`: `setState(_page = i)`(점), `unawaited(scope.home.setLastViewed(games[i].id))`, 화면 읽기 알림(B-8). 피드백(진동)은 하지 않는다.
+- **처음 페이지** `_initialPage()`(A-3, 한 번): ① `saves.latest(enabled ids)`가 있으면 그 게임의 번호 ② 없으면 `home.lastViewed`가 켜진 게임이면 그 번호 ③ 없으면 0. START를 누른 게임은 이미 그 페이지가 `lastViewed`라 "마지막으로 한 게임"이 된다(저장이 끝난 판으로 지워져도).
+- 게임이 0개면 `PageView`·점 없이 가운데에 `l.homeEmpty`(지금 키, M0 동작 유지). 위 막대는 보인다.
+- `_controller`는 `dispose`에서 정리.
+
+#### B-5. START 동작 (`startGame`)
+
+```dart
+/// 홈 START: 저장이 있으면 이어 하기, 난이도 게임이면 05 시트, 아니면 새 판.
+Future<void> startGame(BuildContext context, GameInfo game);   // 지금 startFromList 내용 그대로 + 이름만 바꿈
+Future<void> openGame(BuildContext context, GameInfo game, GameLaunch launch); // 그대로
+```
+- 순서(지금과 같음): `feedback.tap()` → `saves.load(id)`가 있으면 `ResumeGame(save)`(시트 없음) → 난이도 없으면 `NewGame()` → 있으면 `showDifficultySheet(initial: records.of(id).last ?? normal)` → 고르면 `NewGame(d)`, 닫으면 아무것도 안 함.
+- 이어 하기의 '새 판'은 홈에 두지 않는다(Figma 메모): 게임 안 ‖ → 04 '새 게임'.
+- 문지기: `_GamePage`(또는 홈 State)의 `bool _starting` — START 누름에서 true, `startGame`의 Future가 끝나면(게임 화면에서 돌아옴·시트 닫힘) false. true인 동안 START·Enter 무시.
+- 키: START `ValueKey('home-start-${id.name}')`, 이어서 줄 `ValueKey('home-resume-${id.name}')`.
+
+#### B-6. 그림 (`home_art.dart`)
+
+`HomeArt({required GameId id, required double size})` = `ExcludeSemantics(RepaintBoundary(CustomPaint(size: Size.square(size), painter: _painterOf(id))))`. 모든 그림은 **220×220 좌표**로 그리고 `canvas.scale(size / 220)`. 글자는 `TextPainter`(Inter, `TextScaler.noScaling`). 색은 `GameColors`만. `shouldRepaint`는 id가 다를 때만. 좌표는 그림 상자 왼쪽 위 기준(Figma 상자 x 86.5, y 172).
+
+| 게임 | 그림 (Figma 노드 값) |
+|---|---|
+| 스도쿠 8:2 | 220 상자 흰 채움 + `ink` 2 테두리, 모서리 8. 안 줄 `ink` 1.5: 세로 x 72.6·145.9, 가로 y 72.6·145.9. 숫자 Inter Regular 38 `ink`, 칸 가운데: (0,0)5 (0,2)3 (2,0)9 (2,2)1, 가운데 (1,1) 7은 `blue` |
+| 블록 내리기 8:35 | 칸 32×32, 모서리 5. 먹색 '플러스' 5칸: (94,12)(58,48)(94,48)(130,48)(94,84). `blockLanded` 칸: y 150에 x 22·58·130·166, y 186에 x 22·58·94·130·166 |
+| 지뢰 찾기 8:71 | 4×4 칸 50×50, 간격 6(피치 56), 시작 (1,0), 모서리 6. 닫힌 칸 `surface2` 채움(테두리 없음); 열린 칸 흰 채움 + `divider` 1 테두리. 배치(행마다, C=닫힘, F=깃발 닫힘, 숫자=열림, _=빈 열림): `C C 1 _` / `C 2 1 _` / `1 F 1 _` / `1 1 1 _`. 숫자 Inter SemiBold 22 `ink`. 깃발은 기존 `FlagPainter`를 28×28로 칸 가운데 |
+| 숫자 합치기 8:120 | 타일 100×100, 모서리 12, 자리 (4,0)=2, (116,0)=4, (4,112)=16, (116,112)=128. 바탕 `GameColors.mergeTile(v)`, 2는 `divider` 1 테두리, 글자 `mergeTileText(v)` Inter Bold 38(128은 32) |
+| 솔리테어 8:150 | 카드 96×136, 모서리 8, 흰 채움 + `border` 1. 그리는 순서: K(가운데 (63,126.9), −14° 회전, 검정 스페이드), A(왼쪽 위 (62,40), 회전 없음, 빨강 `cardRed` 하트), 7(가운데 (187,126.9), +14°, 스페이드). 카드 안: 숫자 Inter SemiBold 24 (10,6), 큰 무늬 36×36 (30,54). 무늬는 `solitaire_board.dart`의 `SuitPainter` 재사용 |
+| 오목 8:181 | 220 상자 `surface` 채움, 모서리 12. 줄 7×7 `border` 1, 첫 줄 19.5, 간격 30(끝 199.5). 돌 지름 26, 교차점 (열,행): 흑 `ink` (2,2)(3,3)(4,4); 백(흰 채움 + `ink` 1.5 선) (4,2)(2,3)(5,5). (5,5) 백 돌 가운데 지름 8 `red` 점(마지막 수) |
+
+#### B-7. 페이지 글과 이어서 줄
+
+- 이어서 줄 = `[l.homeResume, if (게임에 난이도 있고 save.difficulty != null) difficultyLabel(l, d), formatClock(save.elapsedMs), if (progress != null) progressLabel(l, progress)].join(dotSeparator)`. 예: "이어서 해요 · 보통 · 12:34 · 47칸 남음", 블록 "이어서 해요 · 03:10 · 8,420점", en "Continue · Normal · 12:34 · 47 cells left". Figma 예시("이어서 해요 · 보통 · 12:34")에 옛 이어 하기 카드의 진행 글을 뒤에 붙인다(옛 카드가 주던 정보를 잃지 않게 — 결정). `progressLabel`은 지금 함수 그대로.
+- 각 페이지는 `ListenableBuilder(listenable: Listenable.merge([saves, records]))`로 자기 게임의 `saves.load(id)`·`records.of(id)`만 읽는다(게임에서 돌아오면 줄이 생기거나 사라지고 요약이 바뀜). 끝난 판(저장 삭제)이면 줄이 사라진다.
+- 기록 요약은 `GameInfo.homeSummary` 그대로(Figma: "최고 04:12", "최고 12,480", "최고 01:36", "최고 8,420", "이긴 판 7", "이긴 판 3").
+
+#### B-8. 접근성·키보드
+
+- **화면 읽기 구조**: 각 `_GamePage` = `Semantics(container: true, explicitChildNodes: true, label: l.homePageSemantics(i + 1, n), customSemanticsActions: {다음 게임: …, 이전 게임: …})` (첫 페이지는 '이전' 없음, 마지막은 '다음' 없음; 동작은 `animateToPage`). 그 안에서 이름은 `Semantics(header: true)`, 설명·요약은 글자 그대로, 그림은 `ExcludeSemantics`.
+- **START**: `Semantics(button: true, label: 저장 있으면 l.continueSemantics(nameWithDifficulty(...)) 아니면 l.homeStartSemantics(이름), excludeSemantics: true, onTap: 같은 동작)` — 글자 "START"만 읽히지 않게. 이어서 줄은 따로 글자로 읽힌다.
+- **넘긴 뒤 알림**: `_onPageChanged`에서 `MediaQuery.accessibleNavigationOf(context)`가 true일 때만 `SemanticsService.sendAnnouncement(View.of(context), '${이름}, ${l.homePageSemantics(i + 1, n)}', Directionality.of(context))`. (A-5. 화면 읽기가 꺼져 있으면 채널을 부르지 않는다.)
+- `PageView`의 `allowImplicitScrolling: true` → VoiceOver/TalkBack이 마지막 요소 다음에 옆 페이지로 넘어갈 수 있고 세 손가락/두 손가락 넘기기도 된다.
+- 점은 `ExcludeSemantics`(뜻은 페이지 라벨이 줌). 점 줄을 눌러 옮기기는 없음(6px — 터치 영역 규칙 때문에 장식만).
+- **키보드**(`Focus(autofocus: true)`, 홈 경로가 맨 위일 때만 포커스): → / ← = 다음/이전 페이지(`animateToPage`, 250ms `easeOutCubic`, `disableAnimations`면 `jumpToPage`), Enter·NumpadEnter·Space = 지금 페이지 START(문지기 B-5). 끝에서는 아무것도 안 함. 처리한 키만 `KeyEventResult.handled`.
+- 터치 영역: START ≥ 200×60, 설정 48×48.
+
+#### B-9. l10n (en/ko 모두)
+
+| 키 | ko | en | 비고 |
+|---|---|---|---|
+| `homeStart` | START | START | Figma: 두 언어 모두 영어 'START' |
+| `homeResume` | 이어서 해요 | Continue | 이어서 줄 맨 앞 |
+| `homeStartSemantics(game)` | {game} 시작 | Start {game} | START 버튼 라벨(저장 없음) |
+| `homePageSemantics(index, total)` | {total}개 중 {index}번째 게임 | Game {index} of {total} | 정수 placeholder |
+| `homeNextGame` | 다음 게임 | Next game | 화면 읽기 동작 |
+| `homePrevGame` | 이전 게임 | Previous game | 화면 읽기 동작 |
+
+- 그대로 쓰는 키: `appTitle`, `settingsTitle`, `homeEmpty`, `continueSemantics`(저장 있을 때 START 라벨 "스도쿠 · 보통 이어 하기"), `progress*`, `summary*`, 난이도 이름.
+- 지우는 키(쓰는 곳이 없어짐): `tagline`("Make play easy"), `gamesSection`("게임"), `continueLabel`("이어 하기"). 지운 뒤 `flutter gen-l10n`으로 생성 파일 갱신.
+
+#### B-10. 테스트 도우미 (`test/support/harness.dart`)
+
+```dart
+/// 홈 PageView를 [id] 게임 페이지로 옮긴다(jumpToPage + pumpAndSettle).
+Future<void> showHomeGame(WidgetTester tester, GameId id);
+/// 그 페이지의 START를 누른다(showHomeGame + tap(home-start-<id>) + pumpAndSettle).
+Future<void> tapHomeStart(WidgetTester tester, GameId id);
+```
+- 바꾸는 법: `tap(find.byKey(ValueKey('continue-card')))` → `tapHomeStart(tester, <그 게임>)`(앱을 다시 띄운 직후면 그 게임이 이미 처음 페이지라는 것도 같이 확인); `tap(find.byKey(ValueKey('game-<id>')))` → `tapHomeStart(tester, id)`; `find.text('이어 하기')` → `find.byKey(ValueKey('home-resume-<id>'))` 또는 `find.textContaining('이어서 해요')`; 진행 글 검사(`textContaining('남은 카드 52장')` 등)는 이어서 줄에 그대로 있으므로 유지.
+- 통합 테스트(`integration_test/`)는 `harness.dart`를 쓰지 않으면 같은 두 함수를 그 파일 안 도우미로 둔다(또는 `integration_test/support/`로 공유).
+
+### C. 테스트 목록 (M4.5 완료 기준)
+
+- `test/home_memory_test.dart`: 없음 → null; 왕복(새 인스턴스로 다시 읽기); `v:2`·JSON 아님·모르는 id·숫자 → null; 같은 값 두 번이면 한 번만 씀; `clearAll`이 `home`을 안 건드림.
+- `test/home_test.dart`(다시 씀):
+  - 게임 0개: 로고·설정 아이콘 + `homeEmpty`, PageView·점 없음.
+  - 실제 목록: 6페이지 Figma 순서(페이지마다 옮겨 가며 이름·설명 확인), 점 6개.
+  - 처음 페이지: 저장 없음·기억 없음 → 스도쿠; 저장 둘 → `savedAt` 큰 게임; 꺼진 게임 저장은 무시; 저장 없고 `home` = blocks → 블록; `home`이 모르는 id·꺼진 게임 → 처음; 저장이 기억보다 우선.
+  - 넘기기: `drag(home-pager, Offset(-300, 0))` → 다음 페이지 + 점 바뀜 + `home` 키 저장; 첫 페이지에서 오른쪽으로 끌면 그대로; → / ← 키, 끝에서 무시.
+  - START: 난이도 없음 → `NewGame(null)`; 난이도 → 05 → 시작 → `NewGame(normal)`; 05에서 다른 난이도; 05 닫기 → 아무것도 안 열림; 05 미리 선택 = `records.last`; 저장 있음 → 시트 없이 `ResumeGame`; 빠르게 두 번 탭 → 화면 하나; Enter 키 = START.
+  - 이어서 줄: 저장 있을 때만, "이어서 해요 · 보통 · 12:34 · 47칸 남음"(ko), en "Continue · Normal · 12:34 · 47 cells left"(실제 en 문구로), 난이도 없는 게임은 난이도 없이, 모르는 progress면 진행 없이; 게임에서 뒤로 오면 줄이 생기고 같은 페이지 그대로; 결과로 저장이 지워지면 줄이 사라짐.
+  - 기록 요약 표시(마지막 난이도), 기록 없으면 빈 줄이어도 START 위치가 같은 높이(두 페이지 `getRect` 비교).
+  - 설정 아이콘 → 기록과 설정.
+  - Figma 위치(393×852, `MediaQuery` 패딩 위 47·아래 34 주입): 로고·그림·이름·START·점의 `getRect`가 B-3 값 ±4.
+  - 아주 큰 기록 요약(옛 테스트) → 말줄임, 넘침 없음.
+- `test/home_art_test.dart`: 6개 그림이 220·120·80 크기에서 예외 없이 그려짐, 시맨틱 노드 없음, `shouldRepaint` 같은 id false.
+- `test/a11y_test.dart`: '홈(이어 하기 카드 포함)' → '홈(이어서 줄 포함)' 6페이지 각각; '목록 줄 한 번에 읽힘'·'이어 하기 카드' 두 개 → START 라벨(`스도쿠 시작` / `스도쿠 · 보통 이어 하기`), 시맨틱 onTap으로 열림, 페이지 라벨 "6개 중 1번째 게임", 사용자 지정 동작 '다음 게임'으로 페이지가 넘어감(첫 페이지에 '이전 게임' 없음); `accessibleNavigation: true`에서 넘기면 `SystemChannels.accessibility`로 알림 하나(`TestDefaultBinaryMessenger`로 확인); START 터치 영역 ≥ 48.
+- 크기: 6페이지 × 393×852 / 375×667 / 320×568 × 글자 1.0·1.3·2.0 × en/ko × (저장 있음·없음) 넘침 없음(`takeException` null), 320×568 글자 2.0에서 START를 스크롤해 찾아 누를 수 있음.
+- `test/l10n_test.dart`: '한국어로 홈 "게임"'/'영어 "Games"' → 홈에 "START"가 있고 START 시맨틱 라벨이 언어별("스도쿠 시작" / "Start Sudoku"); 키 집합·플레이스홀더 검사는 그대로(지운 키는 en/ko 함께 지움).
+- `test/source_rules_test.dart`: `home_art.dart`에 이미지 자산·`Image.` 없음, '2048' 글자 없음(lib 전체 기존 검사로 충분하면 그대로).
+- 고칠 기존 테스트(뜻은 그대로, B-10 도우미로): `home_test`, `a11y_test`, `l10n_test`, `audit_matrix_test`(01 홈 줄), `game_scaffold_test`(`'이어 하기'` 2곳), `sudoku/blocks/mines/merge/solitaire/omok_page_test`, `m3_audit_page_test`, `m4_audit_page_test`. `settings_page_test`·엔진 테스트는 그대로.
+- 통합 테스트(Linux, xvfb): 7개 파일의 `continue-card`·`game-<id>`·'이어 하기'를 바꾼다(다시 띄우면 그 게임 페이지가 처음 → START → 같은 판). 새 `integration_test/home_pager_flow_test.dart`: 빈 저장으로 시작 → 스도쿠 페이지 → 손가락으로 왼쪽 두 번 밀기 → 지뢰 찾기 → START → 05 쉬움 → 한 칸 열기 → 뒤로 → 앱 다시 띄움 → 지뢰 찾기 페이지가 처음 + "이어서 해요 · 쉬움 · …" → START → 같은 판; 그다음 오목 페이지까지 밀고 다시 띄우면(저장은 지뢰가 최신) 지뢰 페이지(저장 우선) 확인.
+
+### D. 검정 스레드에 넘기는 메모
+
+- 처음 페이지 규칙 3단계와 경계(꺼진 게임·모르는 id·손상 `home` 값·저장 손상으로 `load`가 지운 경우).
+- START 문지기(두 번 탭, Enter + 탭, 시트 열린 채 넘기기 불가 확인), 게임에서 돌아올 때 페이지가 튀지 않음.
+- 작은 화면·큰 글자에서 세로 스크롤 + 가로 넘기기가 서로 먹지 않는지(320×568 글자 2배에서 세로로 끌어도 페이지가 안 넘어감).
+- 화면 읽기: START 라벨, 페이지 라벨, 다음/이전 동작, 알림이 화면 읽기 꺼짐에서 안 나감.
+- 그림이 Figma와 같은지(좌표·색, 6개 스크린샷 대조), 상표(A-8).
+- 지운 l10n 키·`GameText`·`GameColors`가 다른 곳에서 안 쓰이는지, `flutter gen-l10n` diff 없음.
+
+### E. 검정에서 바뀐 것 (M4.5 검정 스레드)
+
+- 멈춤 시트(04)·결과 카드(06)의 아래 버튼 글 "목록으로 / Back to list" → **"처음으로 / Home"**(홈이 더 이상 목록이 아님). 키 `backToList` → `backToHome`, `PauseAction.backToHome`. 위 본문의 '목록으로'는 이 글로 읽는다.
+- 홈 키보드: Enter·Space는 홈 자체에 포커스가 있을 때만 START, 옆 페이지는 `ExcludeFocus`, 넘기면 START 포커스가 새 페이지로 따라감. 빈 기록 요약 자리는 시맨틱에서 뺌. 상세는 `docs/qa/m45-audit.md`.

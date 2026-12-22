@@ -2,29 +2,48 @@ import 'package:flutter/widgets.dart';
 
 import 'game_colors.dart';
 
-/// 글자 모양. 크기와 굵기는 Figma 01~06에서 잰 값이다.
+/// 글자 모양. 크기와 굵기는 Figma 01 홈 v2·02~06에서 잰 값이다.
 abstract final class GameText {
   static const family = 'Inter';
 
   /// 시간·점수처럼 바뀌는 숫자가 흔들리지 않게 같은 폭 숫자를 쓴다.
   static const tabular = [FontFeature.tabularFigures()];
 
-  /// 홈 로고 `GAME`
-  static const logo = TextStyle(
+  /// 홈 위 막대의 작은 로고 `GAME`(Figma 01 홈 v2: 22, 자간 −3%)
+  static const logoSmall = TextStyle(
+    fontFamily: family,
+    fontSize: 22,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.66,
+    height: 27 / 22,
+    color: GameColors.ink,
+  );
+
+  /// 홈 페이지의 큰 게임 이름
+  static const homeName = TextStyle(
     fontFamily: family,
     fontSize: 34,
     fontWeight: FontWeight.w700,
-    letterSpacing: -1.0,
     height: 41 / 34,
     color: GameColors.ink,
   );
 
-  /// 로고 아래 부제
-  static const tagline = TextStyle(
+  /// 홈 페이지의 한 줄 설명
+  static const homeTagline = TextStyle(
     fontFamily: family,
-    fontSize: 14,
-    height: 17 / 14,
+    fontSize: 15,
+    height: 18 / 15,
     color: GameColors.sub,
+  );
+
+  /// 홈 가운데 START 글자
+  static const homeStart = TextStyle(
+    fontFamily: family,
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 1.8,
+    height: 22 / 18,
+    color: GameColors.white,
   );
 
   /// 위 막대 제목
@@ -36,7 +55,7 @@ abstract final class GameText {
     color: GameColors.ink,
   );
 
-  /// 섹션 이름('게임', '기록', '설정')
+  /// 섹션 이름('기록', '설정')
   static const section = TextStyle(
     fontFamily: family,
     fontSize: 13,
@@ -44,16 +63,7 @@ abstract final class GameText {
     color: GameColors.sub,
   );
 
-  /// 홈 목록 게임 이름
-  static const listName = TextStyle(
-    fontFamily: family,
-    fontSize: 16,
-    fontWeight: FontWeight.w600,
-    height: 19 / 16,
-    color: GameColors.ink,
-  );
-
-  /// 작은 보조 글(목록 설명, 기록 요약)
+  /// 작은 보조 글(기록 요약, 이어서 줄)
   static const small = TextStyle(
     fontFamily: family,
     fontSize: 13,
@@ -76,32 +86,6 @@ abstract final class GameText {
     fontSize: 15,
     height: 18 / 15,
     color: GameColors.ink,
-  );
-
-  /// 이어 하기 카드 제목
-  static const cardTitle = TextStyle(
-    fontFamily: family,
-    fontSize: 20,
-    fontWeight: FontWeight.w700,
-    height: 24 / 20,
-    color: GameColors.white,
-  );
-
-  /// 이어 하기 카드 작은 글
-  static const cardSmall = TextStyle(
-    fontFamily: family,
-    fontSize: 12,
-    height: 16 / 12,
-    color: GameColors.whiteSoft,
-  );
-
-  /// 이어 하기 카드 진행 글
-  static const cardProgress = TextStyle(
-    fontFamily: family,
-    fontSize: 13,
-    height: 16 / 13,
-    color: GameColors.whiteSoft,
-    fontFeatures: tabular,
   );
 
   /// 시트 제목

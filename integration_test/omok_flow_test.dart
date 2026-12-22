@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/app.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/omok/omok_board.dart';
 import 'package:game/src/games/omok/omok_engine.dart';
@@ -8,8 +9,10 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../test/support/harness.dart';
+
 /// 실제 앱(Linux)에서: 오목을 쉬움으로 시작해 가운데에 두고 컴퓨터 응수를 기다린 뒤
-/// 나가고, 앱을 다시 띄워 이어 하기 카드로 같은 돌이 돌아오는지 본다.
+/// 나가고, 앱을 다시 띄워 홈의 START(이어서 줄)로 같은 돌이 돌아오는지 본다.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -29,9 +32,8 @@ void main() {
     await prefs.clear();
 
     await launch(tester);
-    expect(find.text('이어 하기'), findsNothing);
-    await tester.tap(find.text('오목'));
-    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('home-resume-omok')), findsNothing);
+    await tapHomeStart(tester, GameId.omok);
     expect(find.text('난이도를 골라요'), findsOneWidget);
     await tester.tap(find.text('쉬움'));
     await tester.pump();
@@ -61,7 +63,7 @@ void main() {
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
     expect(find.byType(OmokPage), findsNothing);
-    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-omok')), findsOneWidget);
 
     // 앱을 다시 띄운다.
     await tester.pumpWidget(const SizedBox());
@@ -69,11 +71,12 @@ void main() {
     await prefs.reload();
     await launch(tester);
 
-    expect(find.text('이어 하기'), findsOneWidget);
-    expect(find.text('오목 · 쉬움'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-resume-omok')), findsOneWidget);
+    expect(find.textContaining('이어서 해요 · 쉬움 · '), findsOneWidget);
     expect(find.textContaining('2수'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('continue-card')));
-    await tester.pumpAndSettle();
+    // 다시 띄우면 그 게임 페이지가 처음 → START로 같은 판.
+    expect(currentHomeGame(tester), GameId.omok);
+    await tapHomeResume(tester, GameId.omok);
     expect(page(tester).engine.moves, moves);
     expect(find.text('내 차례'), findsOneWidget);
 
