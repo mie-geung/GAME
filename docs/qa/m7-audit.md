@@ -55,4 +55,8 @@
 
 - `flutter gen-l10n` 뒤 바뀐 파일 없음, `dart format` 0 changed, `flutter analyze` No issues.
 - `flutter test`: 공통 틀을 바꿨으므로 전체를 반으로 나눠 모두 돌렸다. 853 + 1,973 = 2,826개 모두 통과.
-- Linux 통합 테스트(`all_games_flow_test`)는 이번 검정에서 다시 돌리지 않았다.
+- Linux 통합 테스트(`all_games_flow_test`, 8게임): 최종 검정에서 돌려 통과.
+
+## 최종 검정에서 나온 것
+
+- 점수가 판 오른쪽 끝이 아니라 화면 가운데쯤에 떠 있었다(Figma와 다름) → 오른쪽 끝에 맞춤. 테스트: `shooter_page_test` '시작하면 저장되고, 위아래 글자가 Figma와 같다'.

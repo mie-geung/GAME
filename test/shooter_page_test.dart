@@ -86,6 +86,11 @@ void main() {
     expect(sky.width, closeTo(361, 1));
     expect(sky.height, closeTo(560, 2));
     expect(tester.getRect(_bomb).right, closeTo(387, 1));
+    // 짧은 점수도 오른쪽 끝이 판 끝에 맞는다.
+    expect(
+      tester.getRect(find.byKey(const ValueKey('shooter-score'))).right,
+      closeTo(sky.right, 1),
+    );
     await unmount(tester);
   });
 

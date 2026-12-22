@@ -354,7 +354,7 @@ class ShooterPageState extends State<ShooterPage>
               ),
             ),
             const SizedBox(width: 12),
-            Flexible(
+            Expanded(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,

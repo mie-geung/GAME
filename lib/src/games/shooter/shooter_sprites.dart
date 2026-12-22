@@ -69,8 +69,7 @@ abstract final class ShooterSprites {
     canvas.restore();
   }
 
-  /// 모서리가 살짝 둥근 채운 도형. 반투명해도 겹친 곳이 진해지지 않게
-  /// 색이 투명하면 [saveLayer] 쪽(부르는 곳)에서 옅게 한다.
+  /// 모서리가 살짝 둥근 채운 도형. 불투명한 색만 쓴다(겹친 곳이 진해지지 않게).
   static void _solid(Canvas canvas, Path path, Color color) {
     canvas
       ..drawPath(path, Paint()..color = color)
