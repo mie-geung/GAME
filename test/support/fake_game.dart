@@ -20,6 +20,9 @@ class FakeGames {
   /// onSave가 불린 횟수.
   int saveCalls = 0;
 
+  /// true면 onSave가 예외를 던진다(저장 실패 흉내).
+  bool failSave = false;
+
   /// 난이도 있는 가짜 게임(스도쿠 자리).
   late final GameInfo withDifficulty = _info(GameId.sudoku);
 
@@ -99,6 +102,7 @@ class FakeGamePageState extends State<FakeGamePage> {
 
   Future<void> save() async {
     widget.games.saveCalls++;
+    if (widget.games.failSave) throw StateError('저장 실패 흉내');
     await AppScope.of(context).saves.save(
       SavedGame(
         game: widget.id,

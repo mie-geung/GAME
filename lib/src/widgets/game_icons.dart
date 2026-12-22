@@ -144,20 +144,23 @@ class LineIconPainter extends CustomPainter {
 
 /// 선 아이콘 위젯.
 class GameIcon extends StatelessWidget {
-  const GameIcon(
-    this.icon, {
-    super.key,
-    this.size = 24,
-    this.color = GameColors.ink,
-  });
+  const GameIcon(this.icon, {super.key, this.size = 24, this.color});
 
   final LineIcon icon;
   final double size;
-  final Color color;
+
+  /// 색. null이면 둘레의 [IconTheme] 색(없으면 먹색)을 따른다.
+  /// 그래서 꺼진(disabled) IconButton 안에서는 흐린 색이 된다.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: size,
-    child: CustomPaint(painter: LineIconPainter(icon, color: color)),
+    child: CustomPaint(
+      painter: LineIconPainter(
+        icon,
+        color: color ?? IconTheme.of(context).color ?? GameColors.ink,
+      ),
+    ),
   );
 }

@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/core/difficulty.dart';
 import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
+import 'package:game/src/theme/game_colors.dart';
+import 'package:game/src/widgets/game_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_game.dart';
@@ -284,6 +286,79 @@ void main() {
     await tester.tap(find.text('새 게임'));
     await tester.pumpAndSettle();
     expect(pauseButton().onPressed, isNotNull);
+    await unmount(tester);
+  });
+
+  testWidgets('저장이 실패(예외)해도 뒤로 가면 목록으로 나간다', (tester) async {
+    final fakes = await _open(tester);
+    fakes.failSave = true;
+    await tester.tap(find.byTooltip('뒤로'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(fakes.saveCalls, greaterThan(0));
+    expect(find.byType(FakeGamePage), findsNothing);
+    expect(find.text('게임'), findsOneWidget);
+  });
+
+  testWidgets('저장이 실패(예외)해도 앱 숨김·돌아오기는 오류 없이 멈춤 시트를 띄운다', (tester) async {
+    final fakes = await _open(tester);
+    fakes.failSave = true;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(find.text('잠시 멈췄어요'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('‖ → 새 게임: 멈춤(true)을 알렸으면 새 판에서 풀림(false)도 알린다', (tester) async {
+    await _open(tester);
+    final page = fakePage(tester);
+    await tester.tap(find.byTooltip('멈춤'));
+    await tester.pumpAndSettle();
+    expect(page.lastPaused, isTrue);
+    await tester.tap(find.text('새 게임'));
+    await tester.pumpAndSettle();
+    expect(page.lastPaused, isFalse);
+    expect(page.clock.isRunning, isTrue);
+    await unmount(tester);
+  });
+
+  testWidgets('‖ → 새 게임 → 05에서 고르면 멈춤 풀림(false)을 알린다', (tester) async {
+    await _open(tester, difficulty: true);
+    final page = fakePage(tester);
+    await tester.tap(find.byTooltip('멈춤'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('새 게임'));
+    await tester.pumpAndSettle();
+    expect(page.lastPaused, isTrue);
+    await tester.tap(find.text('시작하기'));
+    await tester.pumpAndSettle();
+    expect(fakePage(tester).lastPaused, isFalse);
+    await unmount(tester);
+  });
+
+  testWidgets('끝난 판의 꺼진 멈춤 아이콘은 흐린 색으로 그린다', (tester) async {
+    Color pauseColor() {
+      final paint = tester.widget<CustomPaint>(
+        find.descendant(
+          of: find.byTooltip('멈춤'),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+      return (paint.painter! as LineIconPainter).color;
+    }
+
+    await _open(tester);
+    expect(pauseColor(), GameColors.ink);
+    await tester.tap(find.byKey(const ValueKey('fake-win')));
+    await tester.pumpAndSettle();
+    expect(pauseColor(), isNot(GameColors.ink));
+    expect(pauseColor().a, lessThan(1));
     await unmount(tester);
   });
 }

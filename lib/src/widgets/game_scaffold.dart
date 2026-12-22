@@ -105,6 +105,15 @@ class GameScaffoldState extends State<GameScaffold> {
     super.dispose();
   }
 
+  /// 저장. 페이지의 저장이 실패(예외)해도 앱이 멈추거나 화면에 갇히지 않게 잡는다.
+  Future<void> _safeSave() async {
+    try {
+      await widget.onSave();
+    } on Object catch (e) {
+      debugPrint('게임 저장 실패: ${widget.game.id.name} $e');
+    }
+  }
+
   // ---- 시계 ----
 
   void _hold() {
@@ -130,7 +139,7 @@ class GameScaffoldState extends State<GameScaffold> {
       _hold();
       _pauseWhenBack = true;
     }
-    unawaited(widget.onSave());
+    unawaited(_safeSave());
   }
 
   void _onHide() {
@@ -139,7 +148,7 @@ class GameScaffoldState extends State<GameScaffold> {
       _hold();
       if (!_overlayOpen) _pauseWhenBack = true;
     }
-    unawaited(widget.onSave());
+    unawaited(_safeSave());
   }
 
   void _onResume() {
@@ -193,12 +202,18 @@ class GameScaffoldState extends State<GameScaffold> {
         _release();
         return;
       }
-      _shouldResume = false;
-      widget.onNewGame(d);
+      _startNew(d);
     } else {
-      _shouldResume = false;
-      widget.onNewGame(null);
+      _startNew(null);
     }
+  }
+
+  /// 새 판을 열고, 멈춤(true)을 알렸던 것을 풀어(false) 짝을 맞춘다.
+  void _startNew(Difficulty? d) {
+    final wasHeld = _shouldResume;
+    _shouldResume = false;
+    widget.onNewGame(d);
+    if (wasHeld) widget.onPausedChanged?.call(false);
   }
 
   /// 뒤로·목록으로: 끝나지 않은 판이면 저장하고 나간다.
@@ -207,7 +222,7 @@ class GameScaffoldState extends State<GameScaffold> {
     _leaving = true;
     if (!widget.isOver) {
       widget.clock.pause();
-      await widget.onSave();
+      await _safeSave();
     }
     if (!mounted) return;
     Navigator.of(context).pop();
