@@ -1398,8 +1398,8 @@ const omokThinkDelay = Duration(milliseconds: 350);
 
 ### A. 찾은 문제와 위험 (먼저 읽기)
 
-1. **홈을 거치는 테스트가 많다.** `ValueKey('continue-card')`·`ValueKey('game-<id>')`·`find.text('이어 하기')`를 쓰는 곳이 test 13개·integration 7개 파일(약 70곳)이다. 이 키들은 없어진다 → 테스트 도우미 두 개(B-9)로 한 번에 바꾸고, 각 테스트의 뜻(이어 하기 = 저장된 판으로 들어감, 새 판 = 05 시트 거침)은 그대로 지킨다. 테스트를 지우지 말고 바꾼다.
-2. **`PageView`는 보이는 페이지만 만든다.** 다른 페이지의 START는 `find`로 못 찾는다(그리고 `allowImplicitScrolling`이면 옆 페이지 하나가 더 만들어져 `findsOneWidget`이 '이름 6개 모두 보임' 같은 검사에 맞지 않는다) → 테스트는 페이지를 옮긴 뒤 찾는다(B-9 `showHomeGame`).
+1. **홈을 거치는 테스트가 많다.** `ValueKey('continue-card')`·`ValueKey('game-<id>')`·`find.text('이어 하기')`를 쓰는 곳이 test 13개·integration 7개 파일(약 70곳)이다. 이 키들은 없어진다 → 테스트 도우미 두 개(B-10)로 한 번에 바꾸고, 각 테스트의 뜻(이어 하기 = 저장된 판으로 들어감, 새 판 = 05 시트 거침)은 그대로 지킨다. 테스트를 지우지 말고 바꾼다.
+2. **`PageView`는 보이는 페이지만 만든다.** 다른 페이지의 START는 `find`로 못 찾는다(그리고 `allowImplicitScrolling`이면 옆 페이지 하나가 더 만들어져 `findsOneWidget`이 '이름 6개 모두 보임' 같은 검사에 맞지 않는다) → 테스트는 페이지를 옮긴 뒤 찾는다(B-10 `showHomeGame`).
 3. **처음 페이지는 한 번만 정한다.** `latest()`를 `build`마다 다시 보면, 게임에서 돌아올 때(저장 시각이 바뀜) 페이지가 튄다. `PageController`는 홈 `State`가 처음 `didChangeDependencies`에서 한 번 만든다. 게임에서 돌아오면 사용자가 START를 누른 그 페이지 그대로.
 4. **마우스 끌기.** Flutter 기본 `ScrollBehavior`는 데스크톱(Linux)에서 마우스 끌기로 넘기지 않는다 → `PageView`에만 `ScrollConfiguration.of(context).copyWith(dragDevices: {touch, mouse, trackpad, stylus})`. (통합 테스트의 `tester.drag`는 터치라 상관없음.)
 5. **화면 읽기 알림 API.** `SemanticsService.announce`는 Flutter 3.50에서 사용 중단(쓰면 `flutter analyze` 실패) → `SemanticsService.sendAnnouncement(View.of(context), 글, Directionality.of(context))`만 쓴다(B-8).
@@ -1459,7 +1459,7 @@ Scaffold(white) → SafeArea → Focus(autofocus, onKeyEvent) → Column[
 
 - **세로 배치**(`_GamePage`): `LayoutBuilder` → `SingleChildScrollView(physics: ClampingScrollPhysics)` → `ConstrainedBox(minHeight: 높이)` → `IntrinsicHeight` → `Column`:
   `Spacer(flex: 82)` · 그림 · `SizedBox(48)` · 이름 · `SizedBox(13)` · 설명 · `SizedBox(12)` · 요약 · `SizedBox(24)` + `Spacer(flex: 48)` · START · (이어서 줄이 있으면 `SizedBox(16)` + 줄) · `SizedBox(16)` + `Spacer(flex: 70)`.
-  393×852(SafeArea 47/34)에서 각 위치가 Figma와 ±4 이내여야 한다(그림 y 172, 이름 440, START 612, 점 790 — 위젯 테스트로 `getRect` 확인, B-9). 공간이 모자라면 Spacer가 0이 되고 그다음 세로 스크롤.
+  393×852(SafeArea 47/34)에서 각 위치가 Figma와 ±4 이내여야 한다(그림 y 172, 이름 440, START 612, 점 790 — 위젯 테스트로 `getRect` 확인, C). 공간이 모자라면 Spacer가 0이 되고 그다음 세로 스크롤.
 - 페이지 좌우 여백 24(글자 줄의 최대 폭 = W − 48).
 - `bodyH` = `PageView`가 받은 높이(LayoutBuilder).
 
@@ -1468,7 +1468,7 @@ Scaffold(white) → SafeArea → Focus(autofocus, onKeyEvent) → Column[
 - `PageView.builder(key: ValueKey('home-pager'), controller: _controller, itemCount: games.length, allowImplicitScrolling: true, onPageChanged: _onPageChanged, itemBuilder: (_, i) => _GamePage(key: ValueKey('home-page-${games[i].id.name}'), game: games[i], index: i, total: n))`. 직접 만든 가로 끌기 대신 `PageView`를 쓴다(손가락 속도로 넘김·접근성 스크롤 동작·키보드 `animateToPage`가 다 들어 있음).
 - 끝에서 넘기면 멈춘다(마지막 → 처음으로 돌아가는 무한 넘기기 없음 — 점 6개의 뜻이 분명하게). `physics`는 기본(플랫폼 튕김).
 - `_onPageChanged(i)`: `setState(_page = i)`(점), `unawaited(scope.home.setLastViewed(games[i].id))`, 화면 읽기 알림(B-8). 피드백(진동)은 하지 않는다.
-- **처음 페이지** `_initialPage()`(B-A3, 한 번): ① `saves.latest(enabled ids)`가 있으면 그 게임의 번호 ② 없으면 `home.lastViewed`가 켜진 게임이면 그 번호 ③ 없으면 0. START를 누른 게임은 이미 그 페이지가 `lastViewed`라 "마지막으로 한 게임"이 된다(저장이 끝난 판으로 지워져도).
+- **처음 페이지** `_initialPage()`(A-3, 한 번): ① `saves.latest(enabled ids)`가 있으면 그 게임의 번호 ② 없으면 `home.lastViewed`가 켜진 게임이면 그 번호 ③ 없으면 0. START를 누른 게임은 이미 그 페이지가 `lastViewed`라 "마지막으로 한 게임"이 된다(저장이 끝난 판으로 지워져도).
 - 게임이 0개면 `PageView`·점 없이 가운데에 `l.homeEmpty`(지금 키, M0 동작 유지). 위 막대는 보인다.
 - `_controller`는 `dispose`에서 정리.
 
