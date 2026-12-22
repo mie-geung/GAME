@@ -340,7 +340,10 @@ class SolitaireEngine {
     } else {
       final c = to - column0;
       final col = _cols[c];
-      if (col.length - count < _down[c]) return false;
+      // 빼고 남은 열의 맨 위는 앞면이어야 한다(놓을 때 맨 위가 앞면이었으므로).
+      // 남은 장수 == 뒷면 장수 > 0이면 맨 위가 뒷면이 되는 거짓 기록이다.
+      final rest = col.length - count;
+      if (rest < _down[c] || (rest == _down[c] && rest > 0)) return false;
       moved = col.sublist(col.length - count);
     }
 

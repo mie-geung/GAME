@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
@@ -193,6 +194,10 @@ class SolitaireBoardState extends State<SolitaireBoard> {
             behavior: HitTestBehavior.opaque,
             // 화면 읽기는 카드마다 단 동작을 쓴다(판 전체 끌기 동작은 숨김).
             excludeFromSemantics: true,
+            // 끌기 시작 자리 = 손가락을 댄 곳. 기본값(start)이면 손가락이 끌기 문턱
+            // (약 18~36px)만큼 움직인 뒤의 자리로 카드를 찾아서, 열의 좁은 띠(앞면 24,
+            // 뒷면 12)를 잡고 끌면 옆·위 카드가 잡히고 카드가 손가락보다 뒤처진다.
+            dragStartBehavior: DragStartBehavior.down,
             onTapUp: _tapUp,
             onPanStart: _panStart,
             onPanUpdate: _panUpdate,
