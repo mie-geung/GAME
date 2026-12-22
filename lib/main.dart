@@ -18,6 +18,7 @@ Future<void> main() async {
   // 세로 화면만 쓴다.
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
 
-  final storage = await PrefsStorage.open();
+  // 저장소를 못 열어도 앱은 뜬다(그때는 이번 실행 동안만 기억).
+  final storage = await openStorage();
   runApp(GameApp(storage: storage));
 }

@@ -59,6 +59,18 @@ class PrefsStorage implements GameStorage {
   }
 }
 
+/// 앱 시작 때 저장소를 연다. 기기 저장소를 열지 못하면(플랫폼 오류 등)
+/// 흰 화면에서 멈추지 않도록 메모리 저장소로 시작한다(이번 실행 동안만 유지).
+/// [open]은 테스트에서 바꿔 넣는다.
+Future<GameStorage> openStorage({Future<GameStorage> Function()? open}) async {
+  try {
+    return await (open ?? PrefsStorage.open)();
+  } on Object catch (e) {
+    debugPrint('저장소 열기 실패, 메모리로 시작: $e');
+    return MemoryStorage();
+  }
+}
+
 /// 메모리에만 두는 저장소(테스트용).
 class MemoryStorage implements GameStorage {
   MemoryStorage([Map<String, String>? initial]) : values = {...?initial};

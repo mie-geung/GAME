@@ -49,4 +49,24 @@ void main() {
       expect(s.getString('big'), isNull);
     });
   });
+
+  group('openStorage', () {
+    test('기기 저장소를 열지 못하면 메모리 저장소로 시작한다(앱이 멈추지 않음)', () async {
+      final s = await openStorage(
+        open: () async => throw StateError('플랫폼 오류 흉내'),
+      );
+      expect(s, isA<MemoryStorage>());
+      await s.setString('a', 'b');
+      expect(s.getString('a'), 'b');
+    });
+
+    test('열리면 그 저장소를 그대로 쓴다', () async {
+      final mem = MemoryStorage({'k': 'v'});
+      expect(await openStorage(open: () async => mem), same(mem));
+    });
+
+    test('기본은 기기 저장소(PrefsStorage)', () async {
+      expect(await openStorage(), isA<PrefsStorage>());
+    });
+  });
 }
