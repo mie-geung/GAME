@@ -666,4 +666,261 @@ class AppLocalizationsEn extends AppLocalizations {
   String omokPointLast(String content) {
     return '$content, last move';
   }
+
+  @override
+  String get finaleName => 'Untitled';
+
+  @override
+  String get finaleTagline => 'Each door, a new game';
+
+  @override
+  String get finaleRule1 =>
+      'Go through the shining door and a different game begins.';
+
+  @override
+  String get finaleRule2 =>
+      'Seven doors and the last board make one lap. Laps 2 and 3 add a new rule.';
+
+  @override
+  String get finaleRule3 =>
+      'If you get caught, you start again from the same stage. The first 5 seconds are practice.';
+
+  @override
+  String finaleReached(int lap, int stage) {
+    return 'Reached lap $lap, stage $stage';
+  }
+
+  @override
+  String finaleReachedLast(int lap) {
+    return 'Reached lap $lap, the last board';
+  }
+
+  @override
+  String finaleFarthest(int lap, int stage) {
+    return 'Farthest: lap $lap, stage $stage';
+  }
+
+  @override
+  String finaleFarthestLast(int lap) {
+    return 'Farthest: lap $lap, the last board';
+  }
+
+  @override
+  String finaleLapTime(int lap, String time) {
+    return 'Lap $lap $time';
+  }
+
+  @override
+  String progressStage(int lap, int stage) {
+    return 'Lap $lap, stage $stage';
+  }
+
+  @override
+  String progressStageLast(int lap) {
+    return 'Lap $lap, last board';
+  }
+
+  @override
+  String get finaleBlocks => 'Blocks';
+
+  @override
+  String get finaleSudoku => 'Sudoku';
+
+  @override
+  String get finaleMines => 'Mines';
+
+  @override
+  String get finaleMerge => 'Merge';
+
+  @override
+  String get finaleCards => 'Solitaire';
+
+  @override
+  String get finaleOmok => 'Omok';
+
+  @override
+  String get finalePlane => 'Plane';
+
+  @override
+  String get finaleLast => 'The last board';
+
+  @override
+  String get finaleBlocksGuide => 'Hold the left or right side to move';
+
+  @override
+  String get finaleSudokuGuide => 'Swipe to run. The dark fills your path';
+
+  @override
+  String get finaleMinesGuide => 'Slide to scan, tap a safe square to walk';
+
+  @override
+  String get finaleMergeGuide =>
+      'Swipe to run. Merge equals, avoid bigger ones';
+
+  @override
+  String get finaleCardsGuide => 'Tap left or right. Alternate red and black';
+
+  @override
+  String get finaleOmokGuide =>
+      'Pull and let go to bump. Five in a row ends it';
+
+  @override
+  String get finalePlaneGuide => 'Slide to steer. Dodge until the door';
+
+  @override
+  String get finaleLastGuide => 'Touch the floor to walk. Hide under the light';
+
+  @override
+  String get finaleBlocksLap2 => 'New rule: blocks fly in from the sides too';
+
+  @override
+  String get finaleBlocksLap3 => 'New rule: the left and right edges connect';
+
+  @override
+  String get finaleSudokuLap2 => 'New rule: walls move and paths change';
+
+  @override
+  String get finaleSudokuLap3 => 'New rule: you only see around you';
+
+  @override
+  String get finaleMinesLap2 => 'New rule: 18 squares, in the fog';
+
+  @override
+  String get finaleMinesLap3 => 'New rule: 24 squares, and mines walk';
+
+  @override
+  String get finaleMergeLap2 => 'New rule: make 128. Big numbers merge too';
+
+  @override
+  String get finaleMergeLap3 => 'New rule: make 256. Some squares halve you';
+
+  @override
+  String get finaleCardsLap2 => 'New rule: numbers must go down by one';
+
+  @override
+  String get finaleCardsLap3 =>
+      'New rule: two walk together, floor and ceiling';
+
+  @override
+  String get finaleOmokLap2 => 'New rule: 12 stones, two at a time';
+
+  @override
+  String get finaleOmokLap3 => 'New rule: 16 stones on a tilting board';
+
+  @override
+  String get finalePlaneLap2 => 'New rule: 45 seconds, through clouds';
+
+  @override
+  String get finalePlaneLap3 => 'New rule: 60 seconds. Leave the red circle';
+
+  @override
+  String get finaleLastLap2 => 'New rule: the empty square moves';
+
+  @override
+  String get finaleLastLap3 => 'New rule: one of two squares closes';
+
+  @override
+  String get finaleBlocksStatus => 'Climb to the door at the top right';
+
+  @override
+  String get finaleSudokuStatus => 'The door is at the top right';
+
+  @override
+  String finaleMinesStatus(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count squares to the door',
+      one: '1 square to the door',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finaleMergeStatus(int goal) {
+    return 'Make $goal to open the door';
+  }
+
+  @override
+  String finaleCardsStatus(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count cards left',
+      one: '1 card left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finaleOmokStatus(int done, int goal) {
+    return 'Stones knocked off $done / $goal';
+  }
+
+  @override
+  String finalePlaneStatus(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seconds to the door',
+      one: '1 second to the door',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String finaleLastStatus(int done, int goal) {
+    return '$done / $goal';
+  }
+
+  @override
+  String get finaleOpenStatus => 'The door is open';
+
+  @override
+  String get finaleDoorGuide => 'You can\'t be hurt while it turns';
+
+  @override
+  String finaleProgress(int stage, int lap) {
+    return 'Stage $stage of 7, lap $lap';
+  }
+
+  @override
+  String get finaleRetry => 'Try this stage again';
+
+  @override
+  String get finaleCaught => 'Caught';
+
+  @override
+  String finaleLapDone(int lap) {
+    return 'Lap $lap complete';
+  }
+
+  @override
+  String finaleBest(String time) {
+    return 'Fastest $time';
+  }
+
+  @override
+  String finaleNextRules(int lap) {
+    return 'A new rule appears in every stage of lap $lap';
+  }
+
+  @override
+  String finaleStartLap(int lap) {
+    return 'Start lap $lap';
+  }
+
+  @override
+  String get finaleAllDone => 'You can now pick any stage';
+
+  @override
+  String get finalePick => 'Pick a stage';
+
+  @override
+  String finalePickLap(int lap) {
+    return 'Lap $lap';
+  }
+
+  @override
+  String get finaleFromStart => 'Start from lap 1';
 }

@@ -8,6 +8,8 @@ import '../core/save_store.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/game_icons.dart';
 import 'blocks/blocks_page.dart';
+import 'finale/finale_page.dart';
+import 'finale/finale_text.dart';
 import 'merge/merge_page.dart';
 import 'mines/mines_page.dart';
 import 'omok/omok_page.dart';
@@ -143,7 +145,7 @@ String winsSummary(AppLocalizations l, GameRecord r) {
   return b.isEmpty ? '' : l.summaryWins(formatNumber(b.wins, l.localeName));
 }
 
-/// 앱에 들어 있는 게임 6개. 순서는 Figma 01 순서.
+/// 앱에 들어 있는 게임 7개. 순서는 Figma 01 순서이고 마지막 게임이 맨 뒤다.
 /// M4부터 모두 켜져 있다(`enabled: true`).
 final List<GameInfo> gameRegistry = [
   GameInfo(
@@ -242,6 +244,16 @@ final List<GameInfo> gameRegistry = [
       );
     },
   ),
+  GameInfo(
+    id: GameId.finale,
+    name: (l) => l.finaleName,
+    tagline: (l) => l.finaleTagline,
+    rules: (l) => [l.finaleRule1, l.finaleRule2, l.finaleRule3],
+    enabled: true,
+    buildPage: (launch) => FinalePage(launch: launch),
+    homeSummary: finaleHomeSummary,
+    recordSummary: finaleRecordSummary,
+  ),
 ];
 
 /// 이어 하기 카드 둘째 줄의 진행 글자("47칸 남음").
@@ -251,4 +263,5 @@ String progressLabel(AppLocalizations l, SaveProgress p) => switch (p.kind) {
   ProgressKind.minesLeft => l.progressMinesLeft(p.value),
   ProgressKind.cardsLeft => l.progressCardsLeft(p.value),
   ProgressKind.moves => l.progressMoves(p.value),
+  ProgressKind.stage => finaleProgressLabel(l, p.value),
 };

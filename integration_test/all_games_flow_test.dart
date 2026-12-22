@@ -3,6 +3,9 @@ import 'package:game/src/app.dart';
 import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/blocks/blocks_page.dart';
+import 'package:game/src/games/finale/finale_page.dart';
+import 'package:game/src/games/finale/finale_scene.dart';
+import 'package:game/src/games/finale/finale_stage.dart';
 import 'package:game/src/games/merge/merge_page.dart';
 import 'package:game/src/games/mines/mines_page.dart';
 import 'package:game/src/games/omok/omok_board.dart';
@@ -17,9 +20,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../test/support/harness.dart';
 
-/// M5: 실제 앱(Linux)에서 새 홈의 6개 게임을 차례로 다 해 본다.
-/// 빈 저장 → 손가락으로 밀며 6게임을 홈 순서대로 한 판씩 시작해 몇 수 → 뒤로
-/// → 앱 다시 띄움 → 처음 페이지는 가장 최근 저장(오목) → 거꾸로 6페이지 모두
+/// M5: 실제 앱(Linux)에서 새 홈의 7개 게임을 차례로 다 해 본다.
+/// 빈 저장 → 손가락으로 밀며 7게임을 홈 순서대로 한 판씩 시작해 몇 수 → 뒤로
+/// → 앱 다시 띄움 → 처음 페이지는 가장 최근 저장(마지막 게임) → 거꾸로 6페이지 모두
 /// "이어서 해요" 줄이 있고 START가 같은 판으로 들어감 → 마지막에 기록과 설정.
 /// 블록 내리기 화면에 있는 동안은 Ticker 때문에 pumpAndSettle을 쓰지 않는다.
 void main() {
@@ -85,7 +88,7 @@ void main() {
   T stateOf<T extends State>(WidgetTester tester, Type page) =>
       tester.state<T>(find.byType(page));
 
-  testWidgets('6게임을 홈에서 차례로 → 앱 다시 띄움 → 거꾸로 모두 이어 하기 → 기록과 설정', (tester) async {
+  testWidgets('7게임을 홈에서 차례로 → 앱 다시 띄움 → 거꾸로 모두 이어 하기 → 기록과 설정', (tester) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.clear();
     final saved = <GameId, String>{};
@@ -198,13 +201,33 @@ void main() {
     saved[GameId.omok] = omok.toJson().toString();
     await backHome(tester, GameId.omok);
 
+    // ---- 7. 마지막 게임: START → 첫 문 통과 → 둘째 스테이지에서 뒤로 ----
+    await swipe(tester, next: true);
+    await pressStart(tester, GameId.finale);
+    await run(tester, 800);
+    final finale = stateOf<FinalePageState>(tester, FinalePage);
+    expect(finale.stage.id, StageId.blocks);
+    finale.stage.clear();
+    await run(tester, 2500);
+    expect(finale.phase, FinalePhase.play);
+    expect(finale.stage.id, StageId.sudoku);
+    await backHome(tester, GameId.finale);
+
     // ---- 앱 다시 띄움 ----
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
     await prefs.reload();
     await launch(tester);
-    // 가장 최근 저장 = 오목.
-    expect(currentHomeGame(tester), GameId.omok);
+    // 가장 최근 저장 = 마지막 게임. 스테이지 처음부터 이어진다.
+    expect(currentHomeGame(tester), GameId.finale);
+    await pressStart(tester, GameId.finale);
+    await run(tester, 800);
+    expect(
+      stateOf<FinalePageState>(tester, FinalePage).run.stage,
+      StageId.sudoku,
+    );
+    await backHome(tester, GameId.finale);
+    await swipe(tester, next: false);
 
     // ---- 거꾸로: 오목 → 솔리테어 → 합치기 → 지뢰 → 블록 → 스도쿠 ----
     Future<void> resume(GameId id) async {

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/l10n/app_localizations_en.dart';
 import 'package:game/src/theme/game_text.dart';
 
-/// M5 B-5: 영어 홈 설명 6개가 320 폭(글자 줄 272) × 글자 1.3배에서 한 줄.
+/// M5 B-5: 영어 홈 설명 7개가 320 폭(글자 줄 272) × 글자 1.3배에서 한 줄.
 /// 위젯 테스트 기본 글꼴(Ahem)로는 폭을 잴 수 없어서 Inter를 직접 읽어 잰다.
 void main() {
   setUpAll(() async {
@@ -24,6 +24,7 @@ void main() {
     'merge': en.mergeTagline,
     'solitaire': en.solitaireTagline,
     'omok': en.omokTagline,
+    'finale': en.finaleTagline,
   };
 
   test('바뀐 영어 문구 3개', () {

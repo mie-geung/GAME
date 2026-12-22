@@ -5,7 +5,10 @@ enum GameId {
   mines,
   merge,
   solitaire,
-  omok;
+  omok,
+
+  /// 마지막 게임(이름 미정)
+  finale;
 
   /// 새 게임을 시작할 때 난이도를 고르는 게임인지.
   bool get hasDifficulty => this == sudoku || this == mines || this == omok;

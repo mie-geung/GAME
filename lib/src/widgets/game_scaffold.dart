@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/difficulty.dart';
@@ -13,6 +14,28 @@ import 'difficulty_sheet.dart';
 import 'game_icons.dart';
 import 'pause_sheet.dart';
 import 'rules_sheet.dart';
+
+/// 판이 화면 전체를 채우고 위 막대가 그 위에 뜨는 모양(마지막 게임).
+class FullScreenLook {
+  const FullScreenLook({
+    required this.title,
+    required this.dark,
+    required this.below,
+    this.rules,
+  });
+
+  /// 위 막대 제목(스테이지 이름).
+  final String title;
+
+  /// 어두운 화면이면 위 막대 글자와 아이콘이 흰색.
+  final bool dark;
+
+  /// 위 막대 바로 아래(진행 줄과 안내).
+  final Widget below;
+
+  /// 규칙 시트의 줄. 없으면 게임 규칙.
+  final List<String>? rules;
+}
 
 /// 모든 게임 화면의 공통 틀.
 ///
@@ -37,6 +60,7 @@ class GameScaffold extends StatefulWidget {
     this.showInfo = true,
     this.infoLeading,
     this.infoBar,
+    this.fullScreen,
   }) : assert(
          infoBar == null || (showInfo && infoLeading == null),
          'infoBar는 showInfo·infoLeading과 함께 쓰지 않는다',
@@ -88,6 +112,9 @@ class GameScaffold extends StatefulWidget {
   /// 정보 줄 안을 통째로 바꿀 위젯(오목: 돌 표시 + 차례 알약).
   /// 주면 왼쪽 글·시간 글자를 그리지 않는다(시계는 그대로 잰다).
   final Widget? infoBar;
+
+  /// 주면 판([board])이 화면 전체를 채운다. 정보 줄·도구·안내는 쓰지 않는다.
+  final FullScreenLook? fullScreen;
 
   @override
   State<GameScaffold> createState() => GameScaffoldState();
@@ -183,7 +210,7 @@ class GameScaffoldState extends State<GameScaffold> {
     if (_overlayOpen) return;
     _hold();
     _overlayOpen = true;
-    await showRulesSheet(context, widget.game);
+    await showRulesSheet(context, widget.game, rules: widget.fullScreen?.rules);
     _overlayOpen = false;
     _release();
   }
@@ -249,74 +276,114 @@ class GameScaffoldState extends State<GameScaffold> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final look = widget.fullScreen;
     return PopScope<Object?>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(leave());
       },
-      child: Scaffold(
-        backgroundColor: GameColors.background,
-        body: SafeArea(
-          bottom: false,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _TopBar(
-                title: widget.game.name(l),
-                onBack: () => unawaited(leave()),
-                onRules: () => unawaited(openRules()),
-                onPause: widget.isOver ? null : () => unawaited(openPause()),
-              ),
-              if (!widget.showInfo)
-                const SizedBox(height: 20)
-              else if (widget.infoBar != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  child: widget.infoBar,
-                )
-              else
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 15),
-                  child: Row(
-                    children: [
-                      if (widget.infoLeading != null) ...[
-                        ExcludeSemantics(child: widget.infoLeading!),
-                        const SizedBox(width: 4),
-                      ],
-                      Expanded(
+      child: look != null
+          ? _buildFullScreen(context, look)
+          : Scaffold(
+              backgroundColor: GameColors.background,
+              body: SafeArea(
+                bottom: false,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _TopBar(
+                      title: widget.game.name(l),
+                      onBack: () => unawaited(leave()),
+                      onRules: () => unawaited(openRules()),
+                      onPause: widget.isOver
+                          ? null
+                          : () => unawaited(openPause()),
+                    ),
+                    if (!widget.showInfo)
+                      const SizedBox(height: 20)
+                    else if (widget.infoBar != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                        child: widget.infoBar,
+                      )
+                    else
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 15),
+                        child: Row(
+                          children: [
+                            if (widget.infoLeading != null) ...[
+                              ExcludeSemantics(child: widget.infoLeading!),
+                              const SizedBox(width: 4),
+                            ],
+                            Expanded(
+                              child: Text(
+                                widget.infoLeft,
+                                style: GameText.info,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            ListenableBuilder(
+                              listenable: widget.clock,
+                              builder: (context, _) => Text(
+                                formatClock(widget.clock.elapsedMs),
+                                style: GameText.info,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    widget.board,
+                    if (widget.tools != null) widget.tools!,
+                    if (widget.hint != null)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
                         child: Text(
-                          widget.infoLeft,
-                          style: GameText.info,
-                          maxLines: 1,
+                          widget.hint!,
+                          style: GameText.hint,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      ListenableBuilder(
-                        listenable: widget.clock,
-                        builder: (context, _) => Text(
-                          formatClock(widget.clock.elapsedMs),
-                          style: GameText.info,
-                        ),
-                      ),
-                    ],
-                  ),
+                    SizedBox(height: MediaQuery.viewPaddingOf(context).bottom),
+                  ],
                 ),
-              widget.board,
-              if (widget.tools != null) widget.tools!,
-              if (widget.hint != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
-                  child: Text(
-                    widget.hint!,
-                    style: GameText.hint,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+              ),
+            ),
+    );
+  }
+
+  /// 판이 화면 전체, 위 막대는 그 위에.
+  Widget _buildFullScreen(BuildContext context, FullScreenLook look) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: look.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      child: Scaffold(
+        backgroundColor: look.dark ? GameColors.night : GameColors.paper,
+        body: Stack(
+          fit: StackFit.expand,
+          children: [
+            widget.board,
+            SafeArea(
+              bottom: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _TopBar(
+                    title: look.title,
+                    color: look.dark ? GameColors.white : GameColors.ink,
+                    onBack: () => unawaited(leave()),
+                    onRules: () => unawaited(openRules()),
+                    onPause: widget.isOver
+                        ? null
+                        : () => unawaited(openPause()),
                   ),
-                ),
-              SizedBox(height: MediaQuery.viewPaddingOf(context).bottom),
-            ],
-          ),
+                  look.below,
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -330,12 +397,14 @@ class _TopBar extends StatelessWidget {
     required this.onBack,
     required this.onRules,
     required this.onPause,
+    this.color = GameColors.ink,
   });
 
   final String title;
   final VoidCallback onBack;
   final VoidCallback onRules;
   final VoidCallback? onPause;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
@@ -352,7 +421,7 @@ class _TopBar extends StatelessWidget {
                   header: true,
                   child: Text(
                     title,
-                    style: GameText.barTitle,
+                    style: GameText.barTitle.copyWith(color: color),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -369,6 +438,7 @@ class _TopBar extends StatelessWidget {
               iconSize: 20,
               tooltip: l.back,
               onPressed: onBack,
+              color: color,
             ),
           ),
           Positioned(
@@ -381,11 +451,13 @@ class _TopBar extends StatelessWidget {
                   icon: Icons.help_outline,
                   tooltip: l.rules,
                   onPressed: onRules,
+                  color: color,
                 ),
                 BarIconButton(
                   iconWidget: const GameIcon(LineIcon.pause),
                   tooltip: l.pause,
                   onPressed: onPause,
+                  color: color,
                 ),
               ],
             ),
@@ -405,6 +477,7 @@ class BarIconButton extends StatelessWidget {
     required this.tooltip,
     required this.onPressed,
     this.iconSize = 24,
+    this.color = GameColors.ink,
   }) : assert(icon != null || iconWidget != null);
 
   /// Material 아이콘(뒤로, ?).
@@ -415,6 +488,7 @@ class BarIconButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback? onPressed;
   final double iconSize;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -425,7 +499,7 @@ class BarIconButton extends StatelessWidget {
       tooltip: tooltip,
       padding: EdgeInsets.zero,
       iconSize: iconSize,
-      color: GameColors.ink,
+      color: color,
       icon: iconWidget ?? Icon(icon),
     ),
   );

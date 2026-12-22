@@ -8,22 +8,29 @@ import 'pill_button.dart';
 import 'sheet_frame.dart';
 
 /// 03 규칙 보기 시트.
-Future<void> showRulesSheet(BuildContext context, GameInfo game) {
+Future<void> showRulesSheet(
+  BuildContext context,
+  GameInfo game, {
+  List<String>? rules,
+}) {
   return showGameSheet<void>(
     context,
-    builder: (context) => RulesSheet(game: game),
+    builder: (context) => RulesSheet(game: game, rules: rules),
   );
 }
 
 class RulesSheet extends StatelessWidget {
-  const RulesSheet({super.key, required this.game});
+  const RulesSheet({super.key, required this.game, this.rules});
 
   final GameInfo game;
+
+  /// 게임 규칙 대신 보일 줄(스테이지마다 다른 마지막 게임).
+  final List<String>? rules;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final rules = game.rules(l);
+    final rules = this.rules ?? game.rules(l);
     return SheetFrame(
       children: [
         Semantics(

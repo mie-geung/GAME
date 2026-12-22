@@ -69,4 +69,24 @@ abstract final class GameColors {
 
   /// 숫자 합치기 타일 글자 색(16 이상 흰색).
   static Color mergeTileText(int value) => value >= 16 ? white : ink;
+
+  // ---- 마지막 게임(Figma 20~31) ----
+
+  /// 어둠
+  static const night = Color(0xFF161616);
+  static const nightSoft = Color(0xFF1E1E1E);
+
+  /// 밝은 스테이지의 바탕
+  static const paper = Color(0xFFF2F2F2);
+
+  /// 어두운 화면의 보조 글자(night 위 9.6:1)
+  static const nightSub = Color(0xFFB4B4B4);
+
+  /// 회색 단계 0(검정)~255(흰색). [alpha]는 0~1.
+  static Color gray(int level, [double alpha = 1]) => Color.fromRGBO(
+    level.clamp(0, 255),
+    level.clamp(0, 255),
+    level.clamp(0, 255),
+    alpha.clamp(0.0, 1.0),
+  );
 }
