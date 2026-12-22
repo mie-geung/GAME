@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 8+ 적응형 아이콘: 흰 바탕 + 먹색 GAME·밑줄(tool/make_icons.py 가 만든 앞면).
+     monochrome 은 Android 13 테마 아이콘용(같은 그림의 모양만 씀). -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>

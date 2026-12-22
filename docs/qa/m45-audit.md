@@ -43,6 +43,7 @@
 - 그림 6개는 위젯 테스트(Ahem 글꼴)라 픽셀 대조 대신 좌표·크기 값을 계획 B-6·Figma 메타데이터와 코드에서 대조, 스도쿠 8:2 스크린샷과 배치를 눈으로 비교.
 - `continueSemantics`의 arb 설명이 아직 "continue card"(번역에는 안 보임).
 - CI(GitHub Actions)는 결제 문제로 안 돎 → 로컬 관문으로 대신.
+- (M5에서 바로잡음) GitHub 결제가 풀려 CI가 다시 돈다 — M4.5 머지 후 main의 check·android 초록.
 
 ## 표
 

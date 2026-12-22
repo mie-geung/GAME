@@ -242,6 +242,25 @@ void main() {
     }
   });
 
+  test('화면 글·스토어 글·방침·README에 다른 게임 상표 이름이 없다(M5)', () {
+    // trademark-check.md·qa·계획 문서는 '피한 이름'을 적어야 하므로 뺀다.
+    // lib 코드의 MergeEngine.target = 2048 상수는 화면 글이 아니라 뺀다.
+    final banned = RegExp(
+      r'tetris|테트리스|2048|minesweeper|마인스위퍼|othello|오델로|threes|renju|렌주',
+      caseSensitive: false,
+    );
+    for (final path in [
+      'lib/src/l10n/app_en.arb',
+      'lib/src/l10n/app_ko.arb',
+      'docs/store.md',
+      'docs/privacy.md',
+      'README.md',
+    ]) {
+      final m = banned.firstMatch(File(path).readAsStringSync());
+      expect(m, isNull, reason: '$path: ${m?.group(0)}');
+    }
+  });
+
   test('홈 그림은 도형으로만 그린다(이미지·자산 없음, 상표 글자 없음)', () {
     final art = File('lib/src/screens/home_art.dart').readAsStringSync();
     for (final banned in [

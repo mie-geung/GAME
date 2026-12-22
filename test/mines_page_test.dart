@@ -547,6 +547,64 @@ void main() {
     await unmount(tester);
   });
 
+  testWidgets('M5 B-6: 화면 읽기 동작은 실제로 무언가 할 때만(깃발 칸·열린 칸)', (tester) async {
+    final handle = tester.ensureSemantics();
+    final storage = MemoryStorage({'save.mines': easySave()});
+    await pumpGameApp(tester, storage: storage, games: minesGames());
+    await resume(tester);
+    SemanticsData cell(String label) =>
+        tester.getSemantics(find.bySemanticsLabel(label)).getSemanticsData();
+    // 길게 누르기 힌트는 '덮어쓴 동작'(custom action)으로 들어간다.
+    bool longHint(SemanticsData d, String hint) =>
+        d.customSemanticsActionIds?.contains(
+          CustomSemanticsAction.getIdentifier(
+            CustomSemanticsAction.overridingAction(
+              hint: hint,
+              action: SemanticsAction.longPress,
+            ),
+          ),
+        ) ??
+        false;
+
+    // 열기 모드에서 깃발을 꽂는다(길게 누르기).
+    tester.semantics.longPress(find.semantics.byLabel('5행 5열, 닫힌 칸'));
+    await tester.pump();
+    expect(engineOf(tester).isFlagged(40), isTrue);
+    // 열기 모드 깃발 칸: 탭은 아무 일도 안 해서 동작 없음, 길게 누르기(깃발 뽑기)는 있음.
+    var d = cell('5행 5열, 깃발');
+    expect(d.hasAction(SemanticsAction.tap), isFalse);
+    expect(d.hasAction(SemanticsAction.longPress), isTrue);
+    expect(longHint(d, '깃발'), isTrue);
+    // 열린 칸(코드): 탭 있음, 길게 누르기 없음.
+    d = cell('9행 9열, 빈칸');
+    expect(d.hasAction(SemanticsAction.tap), isTrue);
+    expect(d.hasAction(SemanticsAction.longPress), isFalse);
+
+    // 깃발 모드로 바꾼다.
+    await tester.tap(find.byKey(const ValueKey('mines-mode-flag')));
+    await tester.pump();
+    expect(engineOf(tester).flagMode, isTrue);
+    // 깃발 모드 깃발 칸: 탭(깃발 뽑기) 있음, 길게 누르기(열기 안 됨) 없음.
+    d = cell('5행 5열, 깃발');
+    expect(d.hasAction(SemanticsAction.tap), isTrue);
+    expect(d.hasAction(SemanticsAction.longPress), isFalse);
+    // 깃발 모드 닫힌 칸: 길게 누르기 힌트는 '열기'.
+    d = cell('6행 6열, 닫힌 칸');
+    expect(d.hasAction(SemanticsAction.tap), isTrue);
+    expect(d.hasAction(SemanticsAction.longPress), isTrue);
+    expect(longHint(d, '열기'), isTrue);
+    // 열린 칸은 모드와 상관없이 길게 누르기 없음.
+    d = cell('9행 9열, 빈칸');
+    expect(d.hasAction(SemanticsAction.tap), isTrue);
+    expect(d.hasAction(SemanticsAction.longPress), isFalse);
+    // 실제로 탭하면 깃발이 뽑힌다(동작과 결과가 같음).
+    tester.semantics.tap(find.semantics.byLabel('5행 5열, 깃발'));
+    await tester.pump();
+    expect(engineOf(tester).isFlagged(40), isFalse);
+    handle.dispose();
+    await unmount(tester);
+  });
+
   testWidgets('영어: 정보 줄·모드·라벨', (tester) async {
     final handle = tester.ensureSemantics();
     final storage = MemoryStorage({'save.mines': easySave()});
@@ -620,6 +678,57 @@ void main() {
               },
             );
           }
+        }
+      }
+    }
+  });
+
+  // M5 검정 매트릭스(B-6): 칸 4종 × 모드 2 × 동작 2 = 16가지.
+  // 닫힌 칸·깃발 칸은 "화면 읽기 동작이 있다 ⟺ 실제 동작이 판을 바꾼다"를 실제로 눌러 대조한다.
+  // 열린 칸의 탭은 코드(깃발 수가 맞을 때만 열림)라 계획 B-6대로 늘 있음.
+  group('M5 검정: 지뢰 칸 화면 읽기 동작 = 실제 결과', () {
+    const kinds = {'닫힌 칸': 44, '깃발 칸': 50, '열린 숫자 칸': 10, '열린 빈칸': 80};
+    for (final kind in kinds.entries) {
+      for (final flagMode in [false, true]) {
+        for (final long in [false, true]) {
+          final name =
+              '${kind.key} · ${flagMode ? '깃발' : '열기'} 모드 · ${long ? '길게 누르기' : '탭'}';
+          testWidgets(name, (tester) async {
+            final handle = tester.ensureSemantics();
+            final storage = MemoryStorage({
+              'save.mines': easySave(
+                open: easyOpenAllBut(easyTopMines, {44, 50}),
+                flags: {50},
+                flagMode: flagMode,
+              ),
+            });
+            await pumpGameApp(tester, storage: storage, games: minesGames());
+            await resume(tester);
+            final i = kind.value;
+            final e = engineOf(tester);
+            expect(e.flagMode, flagMode);
+            final data = tester.getSemantics(cell(i)).getSemanticsData();
+            final has = data.hasAction(
+              long ? SemanticsAction.longPress : SemanticsAction.tap,
+            );
+            final before = jsonEncode(e.toJson());
+            if (long) {
+              page(tester).longPressCell(i);
+            } else {
+              page(tester).tapCell(i);
+            }
+            await tester.pump();
+            final changed = jsonEncode(engineOf(tester).toJson()) != before;
+            if (kind.key.startsWith('열린') && !long) {
+              // 열린 칸 탭(코드): 깃발 수가 모자라면 아무 일도 없지만 동작은 알림(계획 B-6).
+              expect(has, isTrue, reason: name);
+            } else {
+              expect(has, changed, reason: name);
+            }
+            handle.dispose();
+            await tester.pump(minesResultDelay);
+            await unmount(tester);
+          });
         }
       }
     }

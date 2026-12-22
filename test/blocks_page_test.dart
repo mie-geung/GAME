@@ -10,6 +10,7 @@ import 'package:game/src/games/blocks/blocks_engine.dart';
 import 'package:game/src/games/blocks/blocks_page.dart';
 import 'package:game/src/games/blocks/blocks_pieces.dart';
 import 'package:game/src/games/registry.dart';
+import 'package:game/src/widgets/game_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support/blocks_fixtures.dart';
@@ -327,6 +328,78 @@ void main() {
     await unmount(tester);
   });
 
+  group('M5 B-3: 위 막대 버튼에 포커스가 있어도 키는 게임으로', () {
+    /// 위 막대 버튼([tooltip])에 키보드 포커스를 둔다(Tab으로 옮긴 것과 같음).
+    Future<void> focusBar(WidgetTester tester, String tooltip) async {
+      final icon = find.descendant(
+        of: find.byTooltip(tooltip),
+        matching: find.byWidgetPredicate((w) => w is Icon || w is GameIcon),
+      );
+      final node = Focus.of(tester.element(icon.first));
+      node.requestFocus();
+      await tester.pump();
+      expect(node.hasPrimaryFocus, isTrue, reason: '$tooltip 버튼에 포커스');
+    }
+
+    testWidgets('멈춤 버튼 포커스 + Space → 떨어뜨리기(시트 없음), Enter → 멈춤 시트', (
+      tester,
+    ) async {
+      await startGame(tester);
+      await freshPiece(tester);
+      final e = engineOf(tester);
+      await focusBar(tester, '멈춤');
+      final locks = e.lockCount;
+      final score = e.score;
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(e.lockCount, locks + 1);
+      expect(e.score, greaterThan(score));
+      expect(find.text('잠시 멈췄어요'), findsNothing);
+      // Enter는 게임이 쓰지 않으므로 포커스된 버튼이 눌린다.
+      await focusBar(tester, '멈춤');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text('잠시 멈췄어요'), findsOneWidget);
+      // 시트 안의 Space는 시트 버튼(게임 키가 아님): 포커스된 '계속하기'.
+      final locks2 = e.lockCount;
+      final cont = Focus.of(tester.element(find.text('계속하기')));
+      cont.requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      // 다시 달리므로 pumpAndSettle 대신 시트가 닫히는 시간만 흘린다.
+      await tester.pump();
+      expect(e.lockCount, locks2, reason: '시트의 Space는 조각을 떨어뜨리지 않음');
+      await advance(tester, 400);
+      expect(find.text('잠시 멈췄어요'), findsNothing);
+      expect(e.lockCount, locks2, reason: '시트의 Space는 조각을 떨어뜨리지 않음');
+      await unmount(tester);
+    });
+
+    testWidgets('규칙 버튼 포커스 + 화살표 → 조각 이동(규칙 시트 안 열림)', (tester) async {
+      await startGame(tester);
+      await rotatablePiece(tester);
+      final e = engineOf(tester);
+      await focusBar(tester, '규칙 보기');
+      final x0 = e.x;
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+      await tester.pump();
+      expect(e.x, x0 - 1);
+      final r0 = e.rotation;
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pump();
+      expect(e.rotation, (r0 + 1) % 4);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(find.text('알겠어요'), findsNothing, reason: '규칙 시트(03)가 열리지 않음');
+      await focusBar(tester, '뒤로');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pump();
+      // 뒤로 버튼이 눌리지 않았다(아직 블록 화면).
+      expect(find.byType(BlocksPage), findsOneWidget);
+      await unmount(tester);
+    });
+  });
+
   testWidgets('‖ → 04 시트 동안 조각이 그대로, 계속하기 → 다시 떨어진다', (tester) async {
     await startGame(tester);
     final e = engineOf(tester);
@@ -642,6 +715,94 @@ void main() {
             },
           );
         }
+      }
+    }
+  });
+
+  // M5 검정 매트릭스(B-3): 포커스 자리 4곳 × 키 10개 = 40가지.
+  // 게임 키는 어디에 포커스가 있든 게임 동작, Enter는 포커스된 버튼만, Tab은 그대로 포커스 이동.
+  group('M5 검정: 포커스 × 키 매트릭스', () {
+    const targets = ['판', '뒤로', '규칙 보기', '멈춤'];
+    final keys = <String, LogicalKeyboardKey>{
+      'left': LogicalKeyboardKey.arrowLeft,
+      'right': LogicalKeyboardKey.arrowRight,
+      'down': LogicalKeyboardKey.arrowDown,
+      'up': LogicalKeyboardKey.arrowUp,
+      'x': LogicalKeyboardKey.keyX,
+      'space': LogicalKeyboardKey.space,
+      'esc': LogicalKeyboardKey.escape,
+      'p': LogicalKeyboardKey.keyP,
+      'enter': LogicalKeyboardKey.enter,
+      'tab': LogicalKeyboardKey.tab,
+    };
+    for (final target in targets) {
+      for (final entry in keys.entries) {
+        testWidgets('$target 포커스 + ${entry.key}', (tester) async {
+          await startGame(tester);
+          await rotatablePiece(tester);
+          final e = engineOf(tester);
+          // 가운데쯤에 두어 좌우 이동이 막히지 않게.
+          FocusNode node;
+          if (target == '판') {
+            node = Focus.of(tester.element(board));
+          } else {
+            final icon = find.descendant(
+              of: find.byTooltip(target),
+              matching: find.byWidgetPredicate(
+                (w) => w is Icon || w is GameIcon,
+              ),
+            );
+            node = Focus.of(tester.element(icon.first));
+          }
+          node.requestFocus();
+          await tester.pump();
+          final x0 = e.x, r0 = e.rotation, locks0 = e.lockCount;
+          final rev0 = e.revision;
+          await tester.sendKeyEvent(entry.value);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 300));
+          final paused = find.text('잠시 멈췄어요').evaluate().isNotEmpty;
+          final rules = find.text('알겠어요').evaluate().isNotEmpty;
+          final onPage = find.byType(BlocksPage).evaluate().isNotEmpty;
+          final r = '$target+${entry.key}';
+          switch (entry.key) {
+            case 'left':
+              expect(e.x, x0 - 1, reason: r);
+            case 'right':
+              expect(e.x, x0 + 1, reason: r);
+            case 'down':
+              expect(e.revision, isNot(rev0), reason: r);
+            case 'up' || 'x':
+              expect(e.rotation, (r0 + 1) % 4, reason: r);
+            case 'space':
+              expect(e.lockCount, locks0 + 1, reason: r);
+            case 'esc' || 'p':
+              expect(paused, isTrue, reason: r);
+            case 'enter':
+              // 판(버튼 아님)에서는 아무 일도 없음, 버튼이면 그 버튼이 눌림.
+              switch (target) {
+                case '판':
+                  expect(paused || rules || !onPage, isFalse, reason: r);
+                case '뒤로':
+                  await tester.pumpAndSettle();
+                  expect(find.byType(BlocksPage), findsNothing, reason: r);
+                case '규칙 보기':
+                  expect(rules, isTrue, reason: r);
+                case '멈춤':
+                  expect(paused, isTrue, reason: r);
+              }
+            case 'tab':
+              // 게임 동작 없음, 시트 없음, 포커스만 옮겨 감.
+              expect(e.lockCount, locks0, reason: r);
+              expect(e.x, x0, reason: r);
+              expect(paused || rules, isFalse, reason: r);
+          }
+          // 게임 키는 버튼을 누르지 않는다(시트·나가기 없음).
+          if (entry.key != 'enter' && entry.key != 'esc' && entry.key != 'p') {
+            expect(paused || rules || !onPage, isFalse, reason: r);
+          }
+          await unmount(tester);
+        });
       }
     }
   });

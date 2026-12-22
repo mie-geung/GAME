@@ -1,0 +1,98 @@
+# 스토어 글 (App Store · Google Play)
+
+> (제안) 표시는 사용자가 등록할 때 확정한다. 글자 수는 `python3`로 센 값(공백 포함).
+> 다른 게임의 상표 이름은 넣지 않는다(`docs/trademark-check.md`, 자동 검사 `test/source_rules_test.dart`).
+
+## 공통
+
+| 항목 | 값 |
+|---|---|
+| 앱 이름(기기 홈 화면) | `GAME` |
+| 스토어 이름 (제안) | `GAME by MIE` (11자, en/ko 같음 — iOS·Play 한도 30) |
+| 번들 ID / 패키지 이름 | `app.mie.game` |
+| 카테고리 | iOS: 게임 › 퍼즐 (보조: 보드) / Play: 게임 › 퍼즐 |
+| 연령 등급 | iOS 4+ / Play 전체 이용가(IARC 설문: 폭력·도박·구매·채팅 모두 '없음') |
+| 가격 | 무료, 앱 내 구매 없음, 광고 없음 |
+| App Privacy (iOS) | "데이터를 수집하지 않음 / Data Not Collected" |
+| 데이터 보안 (Play) | 수집하는 데이터 없음, 공유하는 데이터 없음, 전송 중 암호화 해당 없음(네트워크 안 씀), 데이터 삭제 요청: 앱 삭제로 모두 지워짐 |
+| 개인정보 처리방침 URL | `docs/privacy.md`를 공개한 주소(`docs/release.md` 4단계) |
+| 지원 URL | (사용자가 정함) 처리방침과 같은 공개 저장소의 페이지 |
+
+## 한국어
+
+**부제 (iOS, 30자 한도)**: `Make play easy` (14자 — MIE 브랜드 문구라 두 언어 모두 영어 그대로)
+
+**홍보 문구 (iOS, 170자 한도)** — 64자:
+
+> 광고도 가입도 없는 고전 게임 6개. 스도쿠부터 오목까지, 인터넷 없이 바로 시작하고 기록은 내 휴대폰에만 남아요.
+
+**짧은 설명 (Play, 80자 한도)** — 37자:
+
+> 광고·가입 없이 바로 하는 고전 게임 6개. 기록은 내 휴대폰에만.
+
+**설명 (iOS·Play 공통, 4000자 한도)**:
+
+> GAME은 오래 사랑받은 게임 6개를 조용하고 깔끔한 화면에 모았어요.
+> 옆으로 넘겨 게임을 고르고, 가운데 START를 누르면 바로 시작해요. 하던 판은 저절로 저장돼서 언제든 이어서 할 수 있어요.
+>
+> • 스도쿠 — 숫자 1~9로 칸을 채워요. 쉬움·보통·어려움, 메모와 되돌리기.
+> • 블록 내리기 — 떨어지는 블록으로 줄을 채워요. 3~5칸짜리 조각 9가지.
+> • 지뢰 찾기 — 숫자를 보고 지뢰를 피해요. 깃발 모드로 정확하게.
+> • 숫자 합치기 — 같은 숫자를 밀어서 합쳐요. 목표 숫자에 도전하세요.
+> • 솔리테어 — 카드를 무늬별로 모아요. 탭 한 번으로 알맞은 자리로.
+> • 오목 — 컴퓨터와 다섯 줄 만들기. 세 단계 실력.
+>
+> 이렇게 만들었어요
+> • 광고 없음, 가입 없음, 앱 내 구매 없음
+> • 데이터를 모으지 않아요. 기록과 설정은 내 휴대폰에만 남아요
+> • 인터넷 없이 동작해요(비행기 모드에서도)
+> • 큰 글자·화면 읽기(VoiceOver/TalkBack)를 지원해요
+>
+> Make play easy — MIE
+
+**키워드 (iOS, 100자 한도, 쉼표 구분·공백 없음)** — 59자:
+
+`스도쿠,블록,퍼즐,지뢰찾기,숫자,합치기,솔리테어,카드,오목,보드게임,고전게임,광고없음,오프라인,두뇌,MIE`
+
+## English
+
+**Subtitle (iOS, 30 max)**: `Make play easy` (14)
+
+**Promotional text (iOS, 170 max)** — 116:
+
+> Six classic games with no ads and no sign-up. From Sudoku to Omok, play offline and keep your records on your phone.
+
+**Short description (Play, 80 max)** — 66:
+
+> Six classic games. No ads, no sign-up. Records stay on your phone.
+
+**Description (iOS & Play, 4000 max)**:
+
+> GAME brings six well-loved games together on one calm, clean screen.
+> Swipe to pick a game and tap START in the middle to play. Your game saves itself, so you can pick it up any time.
+>
+> • Sudoku — Fill the grid with 1 to 9. Easy, Normal and Hard, with notes and undo.
+> • Block Drop — Fill rows with falling blocks. Nine pieces of three to five cells.
+> • Mines — Read numbers, dodge mines. Flag mode for precise taps.
+> • Number Merge — Slide and merge numbers and reach the target.
+> • Solitaire — Sort the cards by suit. One tap sends a card where it fits.
+> • Omok — Five in a row vs. computer, at three levels.
+>
+> How it's made
+> • No ads, no sign-up, no in-app purchases
+> • No data collected. Records and settings stay on your phone
+> • Works without the internet (even in airplane mode)
+> • Supports large text and screen readers (VoiceOver/TalkBack)
+>
+> Make play easy — MIE
+
+**Keywords (iOS, 100 max, comma-separated, no spaces)** — 96:
+
+`sudoku,blocks,puzzle,mines,numbers,merge,solitaire,cards,omok,gomoku,board,classic,offline,brain`
+
+## 스크린샷 규격 메모
+
+- iPhone 6.9형: 1320×2868(세로). 6.5형은 6.9형으로 대신할 수 있다. iPhone 전용 앱이라 iPad 스크린샷은 필요 없다.
+- Play 휴대폰: 최소 2장, 16:9 또는 9:16, 한 변 320~3840px(예: 1080×1920 또는 1080×2400).
+- Play 대표 그림 1024×500: `store/feature-graphic.png`. Play 아이콘 512×512: `store/icon-512.png` (`python3 tool/make_icons.py`로 다시 만듦).
+- 권장 장면(6~8장): 홈(스도쿠 페이지), 스도쿠, 블록 내리기, 지뢰 찾기, 숫자 합치기, 솔리테어, 오목, 기록과 설정. 화면에 실제 개인정보가 보이지 않게.

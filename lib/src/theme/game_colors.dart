@@ -9,8 +9,9 @@ abstract final class GameColors {
   /// 빨강: 틀린 숫자·깃발·오목 마지막 수·기록 지우기에만
   static const red = Color(0xFFFF383C);
 
-  /// 보조 글자
-  static const sub = Color(0xFF757575);
+  /// 보조 글자. M5에서 #757575 → #6B6B6B로 조금 짙게 했다
+  /// (흰 바탕 5.33:1, 옅은 바탕 #F5F5F5 4.89:1 — 글자 대비 기준 4.5:1을 넘김).
+  static const sub = Color(0xFF6B6B6B);
 
   /// 테두리(테두리 버튼, 시트 손잡이)
   static const border = Color(0xFFD9D9D9);

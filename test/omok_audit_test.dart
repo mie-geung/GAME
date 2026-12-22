@@ -180,7 +180,15 @@ int refChoose(OmokEngine e, Difficulty d, Random random) {
   }
   switch (d) {
     case Difficulty.easy:
-      if (block != null && random.nextBool()) return block;
+      if (block != null) {
+        if (random.nextBool()) return block;
+        final rest = [
+          for (final (i, _) in ranked)
+            if (!refFive(b, i, 1)) i,
+        ];
+        if (rest.isEmpty) return block;
+        return rest[random.nextInt(min(3, rest.length))];
+      }
       return ranked[random.nextInt(min(3, ranked.length))].$1;
     case Difficulty.normal:
       return ranked.first.$1;
@@ -421,9 +429,9 @@ void main() {
     expect(easyBlock, greaterThan(0));
     expect(easyNoBlock, greaterThan(0));
     final ratio = easyBlock / (easyBlock + easyNoBlock);
-    // 계획 B-7: 50%는 바로 막고, 나머지 50%는 점수 위 3개 중 무작위인데 막는 칸이
-    // 대개 1등이라 그 안에 든다 → 실제로 막는 비율은 50%보다 높다(NOTE).
-    expect(ratio, inInclusiveRange(0.5, 0.95), reason: '쉬움 막기 비율 $ratio');
+    // M5 B-4: 50%는 막고, 나머지 50%는 위협 칸을 모두 뺀 위 3개 중 무작위.
+    // 위협 칸 말고 둘 곳이 없을 때만 막으므로 거의 정확히 반반.
+    expect(ratio, inInclusiveRange(0.4, 0.6), reason: '쉬움 막기 비율 $ratio');
   });
 
   test('컴퓨터끼리 무작위 대국 300판: 늘 빈칸, 판이 거의 찼을 때도, 끝까지 예외 없음', () {

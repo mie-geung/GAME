@@ -6,7 +6,7 @@
   },
   "continueSemantics": "Continue {game}",
   "@continueSemantics": {
-    "description": "Screen reader label for the continue card",
+    "description": "Screen reader label for the home START button when the game has a saved game",
     "placeholders": {
       "game": {
         "type": "String"
@@ -228,7 +228,7 @@
   "blocksRule2": "A full row disappears and gives you points.",
   "blocksRule3": "The game ends when blocks reach the top.",
   "minesName": "Mines",
-  "minesTagline": "Read the numbers, avoid the mines",
+  "minesTagline": "Read numbers, dodge mines",
   "minesRule1": "Tap a cell to open it. A number shows how many mines touch it.",
   "minesRule2": "Long-press a cell to put a flag on a mine.",
   "minesRule3": "Open every safe cell to win.",
@@ -236,7 +236,7 @@
   "minesHintNormal": "12×12, 24 mines",
   "minesHintHard": "14×14, 36 mines",
   "mergeName": "Number Merge",
-  "mergeTagline": "Slide equal numbers together",
+  "mergeTagline": "Slide and merge numbers",
   "mergeRule1": "Swipe to move every tile that way.",
   "mergeRule2": "Two equal numbers merge into one.",
   "mergeRule3": "The game ends when nothing can move.",
@@ -246,7 +246,7 @@
   "solitaireRule2": "In the columns, stack cards one lower in alternating colors.",
   "solitaireRule3": "Tap a card to move it where it can go.",
   "omokName": "Omok",
-  "omokTagline": "Five in a row against the computer",
+  "omokTagline": "Five in a row vs. computer",
   "omokRule1": "You play black and go first.",
   "omokRule2": "Line up five stones in any direction to win.",
   "omokRule3": "Block the computer before it makes five.",

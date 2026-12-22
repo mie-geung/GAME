@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// **'GAME'**
   String get appTitle;
 
-  /// Screen reader label for the continue card
+  /// Screen reader label for the home START button when the game has a saved game
   ///
   /// In en, this message translates to:
   /// **'Continue {game}'**
@@ -512,7 +512,7 @@ abstract class AppLocalizations {
   /// No description provided for @minesTagline.
   ///
   /// In en, this message translates to:
-  /// **'Read the numbers, avoid the mines'**
+  /// **'Read numbers, dodge mines'**
   String get minesTagline;
 
   /// No description provided for @minesRule1.
@@ -560,7 +560,7 @@ abstract class AppLocalizations {
   /// No description provided for @mergeTagline.
   ///
   /// In en, this message translates to:
-  /// **'Slide equal numbers together'**
+  /// **'Slide and merge numbers'**
   String get mergeTagline;
 
   /// No description provided for @mergeRule1.
@@ -620,7 +620,7 @@ abstract class AppLocalizations {
   /// No description provided for @omokTagline.
   ///
   /// In en, this message translates to:
-  /// **'Five in a row against the computer'**
+  /// **'Five in a row vs. computer'**
   String get omokTagline;
 
   /// No description provided for @omokRule1.

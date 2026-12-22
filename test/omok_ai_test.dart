@@ -265,4 +265,149 @@ void main() {
       reason: '최대 ${worstMs.toStringAsFixed(2)}ms',
     );
   });
+
+  group('M5 B-4 쉬움 = 상대 다섯 막기 정확히 50%', () {
+    // 상대(흑) 다섯 위협이 하나: (7,3)~(7,6), 왼쪽은 백이 막음 → (7,7)만 위협.
+    OmokEngine oneThreat() => position(
+      [pt(7, 3), pt(7, 4), pt(7, 5), pt(7, 6), pt(14, 14)],
+      [pt(7, 2), pt(0, 0), pt(0, 3), pt(0, 6)],
+    );
+
+    test('위협 칸 하나 × seed 2000개 → 막는 비율 45~55%, 안 막기는 위협 칸이 아님', () {
+      final e = oneThreat();
+      var blocked = 0;
+      for (var seed = 0; seed < 2000; seed++) {
+        final m = chooseOmokMove(e, Difficulty.easy, Random(seed));
+        final willBlock = Random(seed).nextBool();
+        if (willBlock) {
+          expect(m, pt(7, 7), reason: 'seed $seed');
+          blocked++;
+        } else {
+          expect(m, isNot(pt(7, 7)), reason: 'seed $seed');
+          expect(e.at(m), Stone.none);
+        }
+      }
+      final ratio = blocked / 2000;
+      expect(ratio, inInclusiveRange(0.45, 0.55), reason: '$ratio');
+    });
+
+    test('위협 칸이 둘(열린 넷)이어도 안 막기 쪽은 둘 다 피한다', () {
+      final e = position(
+        [pt(7, 3), pt(7, 4), pt(7, 5), pt(7, 6), pt(14, 14)],
+        [pt(0, 0), pt(0, 3), pt(0, 6), pt(0, 9)],
+      );
+      final threats = {pt(7, 2), pt(7, 7)};
+      var blocked = 0, missed = 0;
+      for (var seed = 0; seed < 400; seed++) {
+        final m = chooseOmokMove(e, Difficulty.easy, Random(seed));
+        if (Random(seed).nextBool()) {
+          expect(threats, contains(m));
+          blocked++;
+        } else {
+          expect(threats, isNot(contains(m)), reason: 'seed $seed');
+          missed++;
+        }
+      }
+      expect(blocked, greaterThan(150));
+      expect(missed, greaterThan(150));
+    });
+
+    test('내가 바로 다섯이면 쉬움도 늘 그 수(상대 위협이 있어도)', () {
+      // 백 넷 (3,3)~(3,6) + 흑 위협 (7,7).
+      final f = position(
+        [pt(7, 3), pt(7, 4), pt(7, 5), pt(7, 6), pt(14, 14), pt(14, 0)],
+        [pt(7, 2), pt(3, 3), pt(3, 4), pt(3, 5), pt(3, 6)],
+      );
+      expect(f.toPlay, Stone.white);
+      for (var seed = 0; seed < 200; seed++) {
+        final m = chooseOmokMove(f, Difficulty.easy, Random(seed));
+        expect({pt(3, 2), pt(3, 7)}, contains(m), reason: 'seed $seed');
+      }
+    });
+
+    test('위협이 없는 판은 고치기 전과 같은 수(seed 고정)', () {
+      final r = Random(77);
+      final got = <int>[];
+      var boards = 0;
+      while (boards < 8) {
+        final e = randomMidGame(r, 11 + 2 * r.nextInt(12));
+        if (_anyFive(e, Stone.black) || _anyFive(e, Stone.white)) continue;
+        boards++;
+        for (var seed = 0; seed < 5; seed++) {
+          got.add(chooseOmokMove(e, Difficulty.easy, Random(seed)));
+        }
+      }
+      expect(got, _easyBefore);
+    });
+  });
 }
+
+/// 빈칸 하나에 [p]를 두면 다섯 이상이 되는 칸이 있는지(판 전체 훑기).
+bool _anyFive(OmokEngine e, Stone p) {
+  const n = OmokEngine.size;
+  for (var i = 0; i < n * n; i++) {
+    if (e.at(i) != Stone.none) continue;
+    final r = i ~/ n, c = i % n;
+    for (final (dr, dc) in const [(0, 1), (1, 0), (1, 1), (-1, 1)]) {
+      var count = 1;
+      for (final s in const [1, -1]) {
+        var rr = r + dr * s, cc = c + dc * s;
+        while (rr >= 0 &&
+            rr < n &&
+            cc >= 0 &&
+            cc < n &&
+            e.at(rr * n + cc) == p) {
+          count++;
+          rr += dr * s;
+          cc += dc * s;
+        }
+      }
+      if (count >= 5) return true;
+    }
+  }
+  return false;
+}
+
+/// M5 고치기 전 코드로 잰 값(위협 없는 8판 × seed 0~4).
+const List<int> _easyBefore = [
+  110,
+  110,
+  110,
+  159,
+  110,
+  157,
+  157,
+  157,
+  173,
+  157,
+  130,
+  130,
+  130,
+  115,
+  130,
+  143,
+  143,
+  143,
+  190,
+  143,
+  66,
+  66,
+  66,
+  81,
+  66,
+  139,
+  139,
+  139,
+  83,
+  139,
+  115,
+  115,
+  115,
+  158,
+  115,
+  161,
+  161,
+  161,
+  144,
+  161,
+];
