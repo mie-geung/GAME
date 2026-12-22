@@ -124,8 +124,9 @@ lib/
 - 테스트: 'M2 계획 확인 결과 > 테스트 목록'.
 
 ### M3 지뢰 찾기 + 숫자 합치기 (PR 4)
-- 지뢰 찾기: 쉬움 9×9/10, 보통 12×12(화면 맞춤)/24, 어려움 14×14/36 (제안, 393폭에서 칸 ≥ 24). 첫 탭은 그 칸과 주변 8칸에 지뢰가 없도록 그때 배치. 0이면 퍼지며 열기(BFS, 재귀 금지). 열린 숫자 칸을 누르면 주변 깃발 수가 같을 때 나머지 열기(코드). 길게 누르기 = 깃발, 아래 열기/깃발 토글. 지면 모든 지뢰 보이기(빨강은 밟은 지뢰만). 기록: 난이도별 가장 빠른 시간.
-- 숫자 합치기: 4×4, 시작 타일 2개, 새 타일 90% 2 / 10% 4, 밀기 규칙(한 번 합쳐진 타일은 같은 이동에 다시 합쳐지지 않음), 움직임 없으면 새 타일 없음, 2048 달성 시 '계속하기' 가능, 움직일 수 없으면 끝. 되돌리기 1단계(최근 한 수)… (제안: 무제한 대신 직전 한 수만). 점수 = 합쳐진 값의 합, 최고 점수, 가장 큰 수 기록. 스와이프 4방향(+ 키보드 화살표).
+상세 결정은 아래 'M3 계획 확인 결과'를 따른다(이 절과 다르면 그 절이 우선).
+- 지뢰 찾기: 쉬움 9×9/10, 보통 12×12/24, 어려움 14×14/36(판은 폭에 맞춤, 스크롤·확대 없음. 393폭 어려움 칸 ≈24, 320폭은 더 작음 — M5 예외). 첫 탭은 그 칸과 주변 8칸에 지뢰가 없도록 그때 배치. 0이면 퍼지며 열기(BFS, 재귀 금지). 열린 숫자 칸을 누르면 주변 깃발 수가 같을 때 나머지 열기(코드). 길게 누르기 = 지금 모드의 반대 동작(열기 모드면 깃발), 아래 열기/깃발 토글. 시간은 첫 열기에서 시작. 지면 모든 지뢰 보이기(빨강은 밟은 지뢰만). 기록: 난이도별 가장 빠른 시간.
+- 숫자 합치기: 4×4, 시작 타일 2개, 새 타일 90% 2 / 10% 4, 밀기 규칙(한 번 합쳐진 타일은 같은 이동에 다시 합쳐지지 않음), 움직임 없으면 새 타일 없음, 목표 수(2048 타일) 달성 시 '계속하기' 가능(화면 글에는 '2048'을 쓰지 않고 '목표 숫자'), 움직일 수 없으면 끝. 되돌리기는 직전 한 수만. 점수 = 합쳐진 값의 합, 최고 점수, 가장 큰 수 기록. 스와이프 4방향(+ 키보드 화살표).
 - 테스트: 지뢰 배치 안전성, 퍼짐, 승패 판정, 합치기 규칙 표준 사례 전부, 게임 끝 판정, 직렬화.
 
 ### M4 솔리테어 + 오목 (PR 5)
@@ -820,3 +821,263 @@ class BlocksPageState extends State<BlocksPage> with SingleTickerProviderStateMi
 - `fromJson`의 모든 접근이 형 검사 안, 겹친 조각·꽉 찬 줄 거부.
 - 성능: 프레임마다 build 없음, `RepaintBoundary` 3곳, painter가 매 프레임 새 객체를 만들지 않음.
 - 상표: 9종·9×16·한 색·그림자 조각 없음·'테트리스' 글자 없음. Figma 11 둘째 미리보기의 4칸 일자는 의도된 차이(A-3).
+
+## M3 계획 확인 결과 (계획 확인 스레드)
+
+2026-12-22. M3 글을 main의 코드(M0 `core/`·`widgets/game_scaffold.dart`·`result_dialog.dart`·`tool_button.dart`·`game_icons.dart`, M1·M2 페이지·엔진·테스트 패턴, `registry.dart`의 지뢰·합치기 항목과 기존 l10n 키), `docs/qa/m0~m2-audit.md` NOTE, Figma 12(4:2)·13(4:143)의 `get_metadata`와 화면 픽셀에 대조했다.
+아래 결정이 M3 개발의 기준이다. 본문 M3와 다르면 이 절을 따른다(본문의 모순은 이미 고쳤다).
+
+### A. 찾은 문제와 위험 (먼저 읽기)
+
+1. **지뢰 찾기 정보 줄은 난이도가 아니라 "⚑ 남은 지뢰 8"이다**(Figma 12: 깃발 아이콘 18 + 글 14 `sub`). 지금 `GameScaffold.infoLeft`는 글자만 받는다 → `infoLeading` 위젯 매개변수 추가(B-7). 숫자 합치기(Figma 13)는 정보 줄이 없고 점수·최고 카드가 그 자리에 있다 → `showInfo: false`(M2에서 만든 것 그대로).
+2. **시간은 첫 열기에서 시작한다.** 새 판의 `GameClock`은 만들기만 하고 `start()`하지 않는다. `GameScaffold._hold/_release`는 "달리던 시계만" 다시 돌리므로 첫 탭 전에 규칙·멈춤 시트를 열고 닫아도 시계가 돌지 않는다(코드 확인). 첫 탭 전에 앱을 숨겨도 04 시트가 안 뜬다(M0-0804 NOTE와 같은 의도 동작).
+3. **첫 탭 전의 판은 저장하지 않는다.** 지뢰가 아직 없는 판은 진행이 아니다. `_save()`는 `!engine.started`면 `saves.delete(mines)`를 한다(멈춤 시트 '새 게임'으로 옛 저장을 버린 경우도 이것으로 정리됨). 그래서 첫 탭 전에 꽂은 깃발은 나가면 사라진다(허용, 점검 기록에 NOTE).
+4. **작은 화면 칸 크기.** 판은 폭에 맞춘다(스크롤·확대 없음, 결정). 393 폭(판 361)에서 칸 피치: 쉬움 40.4, 보통 ≈30, 어려움 ≈25.8(칸 ≈24). 375 폭 어려움 ≈23, **320 폭 어려움 ≈19로 24보다 작다.** 확대/스크롤은 탭·길게 누르기·끌기가 서로 다투고 v1 범위를 키우므로 하지 않는다. 대신 깃발 모드·코드(chord)로 정확한 탭 부담을 줄이고, M5 접근성 점검에 "지뢰 어려움 작은 화면 칸 < 44" 예외로 적는다. 난이도별 판 크기(9×9/10, 12×12/24, 14×14/36)는 이미 l10n 힌트 글에 있으므로 그대로 확정.
+5. **상표 거리.** 지뢰 찾기 숫자는 Figma처럼 모두 먹색 한 가지(숫자마다 다른 색 쓰지 않음), 웃는 얼굴 버튼·회색 입체 칸 없음. 숫자 합치기는 '2048'이라는 글자를 이름·제목·안내·결과 어디에도 쓰지 않는다(타일에 그 값이 숫자로 보이는 것만 허용). 목표 도달 대화상자 글은 "목표 숫자"로 쓴다. 타일 색은 Figma 회색 단계(노랑·주황 계열 금지).
+6. **`pumpAndSettle` 사용 가능**(두 게임 모두 Ticker 고리가 없다). 다만 결과 카드는 판을 잠깐 보여 준 뒤 `Timer`로 띄우므로(B-4, B-10) 테스트는 그 시간만큼 `pump`해야 하고, 페이지 `dispose`에서 그 Timer를 꼭 취소한다(테스트 끝에 남는 Timer 오류 방지).
+7. **합치기 빈칸 색은 Figma에서 `#ECECEC`**(픽셀 확인)로 `GameColors` 어디에도 없다. 4 타일(`#E6E6E6`)과 너무 비슷한 `divider`를 쓰면 빈칸과 4가 구별되지 않는다 → 새 이름 `GameColors.mergeSlot`(B-11).
+8. **합치기 되돌리기로 새 타일 다시 뽑기**가 된다(되돌린 뒤 같은 수를 두면 새 무작위 자리). 한 단계만이라 허용(일반적인 동작). 점검 기록에 NOTE.
+
+### B. 결정 사항
+
+#### B-1. 파일
+
+```
+lib/src/games/mines/
+  mines_engine.dart   # MinesConfig, MinesEngine, toJson/fromJson (순수 Dart, dart:math만)
+  mines_page.dart     # MinesPage: GameScaffold + 판 + 모드 토글, 저장·끝
+  mines_board.dart    # MinesBoard(칸 위젯 + 판 전체 제스처), MinesModeToggle, MinePainter, FlagPainter
+lib/src/games/merge/
+  merge_engine.dart   # MergeDirection, MergeTile, MergeMove, MergeEngine, toJson/fromJson (순수 Dart)
+  merge_page.dart     # MergePage: GameScaffold + 카드 + 판 + 되돌리기, 스와이프·키, 저장·끝
+  merge_board.dart    # ScoreCards, MergeBoard(애니메이션 타일), 목표 도달 대화상자 열기
+```
+`registry.dart`: 지뢰 `enabled: true`, `buildPage: (l) => MinesPage(launch: l)`; 합치기 `enabled: true`, `buildPage: (l) => MergePage(launch: l)`. 이제 6개 중 4개가 켜진다. `source_rules_test`에 "mines_engine·merge_engine에 flutter import 없음" 추가.
+
+#### B-2. 지뢰 엔진 (`MinesEngine`)
+
+```dart
+class MinesConfig { final int rows, cols, mines;
+  static MinesConfig of(Difficulty d); } // easy 9×9/10, normal 12×12/24, hard 14×14/36
+enum MinesStatus { playing, won, lost }
+class MinesEngine {
+  MinesEngine(Difficulty d, {required Random random}); // 지뢰는 아직 없음(started=false)
+  static MinesEngine? fromJson(Object? json, {required Difficulty difficulty, required Random random});
+  Map<String, Object?> toJson();
+  int get rows, cols, mineCount, cellCount;   // 칸 번호 i = row*cols + col
+  bool get started;                           // 지뢰를 놓았는지(첫 열기 뒤 true)
+  MinesStatus get status;
+  bool isOpen(int i); bool isFlagged(int i);
+  bool isMine(int i);        // started 전엔 늘 false. 화면은 끝난 판에서만 씀
+  bool isWrongFlag(int i);   // 졌을 때: 깃발인데 지뢰 아님
+  bool isExploded(int i);    // 졌을 때: 이번에 밟은 지뢰(빨강)
+  int adjacent(int i);       // 둘레 8칸 지뢰 수
+  int get flagCount; int get minesLeft;       // minesLeft = mineCount - flagCount (음수 가능)
+  int get openedSafe;                         // 열린 칸 수
+  bool get flagMode; void setFlagMode(bool on);
+  bool open(int i);          // 바뀐 게 있으면 true
+  bool toggleFlag(int i);
+  bool chord(int i);
+}
+```
+규칙(단위 테스트로 고정):
+- **첫 열기**(`started == false`인 `open(i)`): 그 칸과 둘레 8칸(판 안의 것만)을 뺀 칸을 행 우선 목록으로 만들고, 부분 Fisher–Yates로 `mineCount`개를 고른다(`for k in 0..mines-1: j = k + random.nextInt(len-k); swap(k, j)`). 이 순서를 고정해 같은 seed = 같은 판. 깃발은 배치에 영향 없음(첫 칸 둘레에 깃발이 있어도 그 칸은 지뢰가 아니게 됨). 빼는 칸은 최대 9개, 가장 많은 비율(어려움 196−9=187 ≥ 36)도 늘 충분.
+- `open(i)`: 끝난 판·범위 밖·열린 칸·깃발 칸이면 false. 지뢰면 `status=lost`, 그 칸 exploded. 아니면 **반복 BFS**(`Queue<int>` 또는 리스트 + 머리 번호, 재귀 금지): 칸을 열고, `adjacent == 0`이면 둘레 중 닫혔고 **깃발 아닌** 칸을 큐에 넣는다(넣을 때 표시해 중복 없음). 깃발 칸은 퍼지기로 열지 않는다.
+- `chord(i)`: 열린 숫자 칸(`adjacent > 0`)이고 둘레 깃발 수 == `adjacent`일 때만, 둘레의 닫힌·깃발 아닌 칸을 모두 `open`과 같은 규칙으로 연다. 그중 지뢰가 있으면 `lost`이고 **이번에 연 지뢰 모두** exploded. 아니면 false(아무것도 안 함).
+- `toggleFlag(i)`: 닫힌 칸만, 끝난 판이면 false. 깃발 수 제한 없음(`minesLeft`는 음수가 될 수 있음).
+- 이김: 열린 칸 수 == `cellCount - mineCount`이 되는 순간 `status=won`, 남은 지뢰 칸에 깃발을 모두 꽂는다(`minesLeft == 0`). `open`·`chord` 끝에서 검사.
+- 짐: 모든 지뢰를 보이게(화면이 `isMine`으로 그림), 맞게 꽂은 깃발은 깃발 그대로, 틀린 깃발은 `isWrongFlag`.
+- 끝난 판에서는 모든 입력이 false이고 상태가 안 바뀐다.
+
+`state`(SavedGame.state) JSON:
+```json
+{"rows":9,"cols":9,"count":10,
+ "mines":"000100…(rows*cols자, '1' 지뢰)","cells":"ccoof…(rows*cols자, c 닫힘·o 열림·f 깃발)",
+ "flagMode":false}
+```
+- `fromJson` 검사(하나라도 틀리면 null → 페이지가 `saves.delete` 후 같은 난이도 새 판): rows/cols/count가 `MinesConfig.of(difficulty)`와 같음; 두 글자열 길이 = rows*cols, 허용 글자만; '1' 개수 == count; 지뢰 칸이 'o'가 아님; 'o'가 1개 이상(started); 이미 이긴 판(열린 칸 == 칸−지뢰)이면 null; `flagMode`가 bool 아니면 false. 모든 `as`는 `try … on Object` 안. 열린 칸의 퍼지기 일관성은 검사하지 않는다(해 없음).
+- `SavedGame(game: mines, difficulty: d, elapsedMs, progress: SaveProgress(ProgressKind.minesLeft, max(0, minesLeft)), state)`. 크기 < 1KB. `save.difficulty == null`이면 `normal`로 보고 검사(맞지 않으면 null).
+
+#### B-3. 지뢰 입력
+
+- 판 전체에 `RawGestureDetector` 하나: `TapGestureRecognizer`(onTapUp) + `LongPressGestureRecognizer(duration: 400ms)`(onLongPressStart). 위치 → 칸(간격 위면 가까운 칸). 칸 196개에 제스처를 따로 달지 않는다.
+- **열기 모드**: 탭 = 닫힌 칸 열기 / 열린 숫자 칸 코드. 길게 = 깃발 토글.
+- **깃발 모드**: 탭 = 닫힌 칸 깃발 토글 / 열린 숫자 칸 코드. 길게 = 열기(반대 동작).
+- 깃발 칸을 열기로 누르면 아무것도 안 함(실수 방지). 열린 빈칸(0) 탭·길게는 무시.
+- 피드백: 열기 `tap()`, 깃발 `place()`(길게 누름 확인 겸), 짐 `error()`, 이김 `success()`.
+- 모드 토글(Figma 12): 200×44 알약 `surface`, 안쪽 선택 96×36 `ink` + 흰 글자 14 SemiBold, 다른 쪽 글자 `sub`. 각 반쪽 `Semantics(button, selected, label)`. `flagMode`는 저장된다. 판 아래 29 간격.
+- 하드웨어 키보드: Esc/P 멈춤 시트만(칸 커서는 만들지 않음 — 화면 읽기는 B-9 시맨틱으로 됨).
+
+#### B-4. 지뢰 페이지 흐름 (`MinesPage`)
+
+```dart
+class MinesPage extends StatefulWidget {
+  const MinesPage({super.key, required this.launch, this.random});
+  final GameLaunch launch; final Random? random;
+}
+```
+- `NewGame(d)`: `d ?? normal`로 엔진, `GameClock()`(시작 안 함, A-2). 저장 안 함(A-3).
+- `ResumeGame(save)`: `fromJson`; null이면 삭제 + 같은 난이도 새 판. 시계 `GameClock(initialMs)..start()`(이어 하는 판은 늘 started).
+- 첫 열기 성공 → `clock.start()`(이미 달리면 무시). 깃발만으로는 시작 안 함.
+- 상태가 바뀐 입력마다 `unawaited(_save())`. `_save`: `isOver`면 무시, `!started`면 delete, 아니면 save.
+- 끝(`status != playing`): 즉시 `clock.pause()` + `setState(isOver = true)` + 피드백 → 판(모든 지뢰)을 보여 주고 **600ms 뒤**(`Timer`, dispose에서 취소) `finishGame(result: GameResult(game: mines, difficulty: d, outcome: won|lost, elapsedMs), title: won ? l.resultWon : l.resultLost, headline: formatClock(elapsedMs))`. 기록 규칙은 M0 B-7 그대로(진 판 시간은 기록 안 함, `bestMs`는 이긴 판만).
+- `onNewGame(d)`: 옛 시계 dispose, 새 엔진·시계(시작 안 함), `isOver=false`, `_save()`(= 옛 저장 삭제).
+- `GameScaffold(infoLeft: l.minesLeftInfo(minesLeft), infoLeading: FlagIcon(18, sub), difficulty: d, hint: flagMode ? l.minesHintFlag : l.minesHint, …)`.
+
+#### B-5. 지뢰 화면 (Figma 12, 393 폭 `get_metadata`·픽셀)
+
+| 부분 | 값 |
+|---|---|
+| 정보 줄 | 깃발 아이콘 18×18 `sub` 선, 4 띄고 "남은 지뢰 8" 14 `sub`, 오른쪽 시간 |
+| 판 | x 16.5, y 150(정보 줄 아래 ≈25), 9×9에서 한 변 ≈361 = 폭−32. 바탕 없음 |
+| 칸 | 393·쉬움: 칸 38, 간격 2.4(피치 40.4). 모든 난이도: `g = clamp(side × 2.4/361.2, 1, 2.4)`, `cell = (side − (n−1)·g) / n`. 모서리 `cell × 6/38`(최소 3) |
+| 닫힌 칸 | `surface2` #F0F0F0 |
+| 열린 칸 | 흰색 + 1px `divider` #E6E6E6 테두리. 숫자 1~8 Inter SemiBold, 크기 `cell × 18/38`, **모두 `ink`**, 0은 빈칸 |
+| 깃발 | 닫힌 칸 바탕 위 `cell × 22/38` 상자: 깃대 `ink` 선 + 삼각 깃발 `red` 채움(`FlagPainter`, `game_icons.dart`에 추가해 정보 줄 선 아이콘과 같은 모양) |
+| 지뢰(짐) | 닫힌 칸 바탕 + `ink` 원(지름 cell×0.42) + 짧은 가시 8개(`MinePainter`). 밟은 지뢰 칸은 바탕 `red`, 지뢰 `white` |
+| 틀린 깃발(짐) | 깃발 위에 `ink` × 선 2개(1.5) |
+| 모드 토글 | B-3. 판 아래 29, 가운데 |
+| 안내 | `GameScaffold.hint`(B-4) |
+
+- 배치: `board`에 `Flexible(LayoutBuilder)`. `side = min(W − 32, H − toggleH − 29 − 8)`(`toggleH = max(44, scaler.scale(17)+27)`), 위 정렬. 판 숫자·깃발은 `TextScaler.noScaling`(칸 크기를 따름), 토글·안내는 시스템 글자 크기.
+- 칸은 각자 위젯(196개 이하, `Semantics`용), 판 전체 `RepaintBoundary`. 테스트용 `Key('mines-cell-$i')`.
+
+#### B-6. 합치기 엔진 (`MergeEngine`)
+
+```dart
+enum MergeDirection { left, right, up, down }
+class MergeTile { final int id; final int value; }            // id는 화면 애니메이션용, 저장 안 함
+class MergeMove {
+  final List<({int id, int from, int to})> slides;             // 움직인(또는 제자리) 모든 옛 타일
+  final List<({int id, int at, int value})> merged;            // 새로 생긴 합친 타일
+  final ({int id, int at, int value})? spawned;
+  final int gained; final bool reachedTarget; final bool isOver;
+}
+class MergeEngine {
+  static const size = 4, target = 2048, maxValue = 131072;     // 2^17: 4×4에서 나올 수 있는 최대
+  MergeEngine({required Random random});                       // 타일 2개 놓고 시작
+  static MergeEngine? fromJson(Object? json, {required Random random});
+  Map<String, Object?> toJson();
+  MergeTile? tileAt(int i); int get score; int get maxTile;
+  bool get targetReached; bool get isOver; bool get canUndo;
+  MergeMove? move(MergeDirection d);   // 아무것도 안 움직이면 null(새 타일·되돌리기 상태 바뀌지 않음)
+  bool undo();
+}
+```
+규칙(단위 테스트로 고정):
+- **한 줄 처리**: 미는 방향 쪽 끝부터 읽는다(left: 열 0→3, right: 3→0, up: 행 0→3, down: 3→0). 0을 건너뛰고 차례로 놓되, 바로 앞에 놓인 타일과 값이 같고 **그 타일이 이번 수에 합쳐져 생긴 것이 아니면** 합친다(값×2, 점수 += 값×2). 즉 한 타일은 한 수에 한 번만 합쳐지고, 미는 방향 쪽 짝이 먼저 합쳐진다.
+  - 표준 사례: `[2,2,2,2]`←`[4,4,0,0]`, `[2,2,2,0]`←`[4,2,0,0]` / →`[0,0,2,4]`, `[4,4,8,0]`←`[8,8,0,0]`(16 아님), `[2,2,4,4]`←`[4,8,0,0]`, `[2,0,0,2]`←`[4,0,0,0]`, `[8,0,8,8]`←`[16,8,0,0]` / →`[0,0,8,16]`, `[2,4,2,4]` 움직임 없음, `[0,0,0,2]`← 움직임(점수 0).
+- 움직였으면: 되돌리기 상태 = 이 수 **전의** 판·점수·`targetReached`(한 단계만), 그다음 새 타일 하나.
+- **새 타일**: 빈칸을 행 우선 목록으로 만들고 `cell = empties[random.nextInt(empties.length)]`, 그다음 `value = random.nextInt(10) == 0 ? 4 : 2`(10% 4). 이 호출 순서 고정. 시작 타일 2개도 같은 방법.
+- **목표**: 합친 값이 처음으로 `target` 이상이 되면 `targetReached = true`, `MergeMove.reachedTarget = true`(한 판에 한 번). 그 뒤에도 계속 둘 수 있다.
+- **끝**: 새 타일을 놓은 뒤 빈칸이 없고 가로·세로로 붙은 같은 값이 없으면 `isOver = true`. 끝난 판에서 `move`는 null, `undo`는 false.
+- `undo()`: 되돌리기 상태가 있으면 판·점수·`targetReached`를 돌리고 상태를 비움(`canUndo = false`). 타일 id는 새로 매긴다(애니메이션 없이 바로 그림).
+- 점수는 `0..2³¹−1`로 자른다. `maxTile` = 판에서 가장 큰 값.
+
+`state` JSON:
+```json
+{"grid":[2,0,4,2, 0,8,16,4, 4,32,64,8, 2,128,256,512],"score":2148,"target":false,
+ "prev":{"grid":[…16개],"score":2140,"target":false}}
+```
+- `fromJson` 검사(틀리면 null → 삭제 + 새 판): `grid` 정확히 16개 정수, 각 0 또는 2^k(1 ≤ k ≤ 17); 타일 1개 이상; **움직일 수 없는 판이면 null**(끝난 판 부활 방지); `score` 0..2³¹−1 정수; `target`이 bool 아니면 false, 판에 `target` 이상 타일이 있으면 true로 바로잡음. `prev`는 없거나 null이면 되돌리기 없음, 있는데 틀리면 **prev만 버림**(판은 살림).
+- `SavedGame(game: merge, difficulty: null, elapsedMs, progress: SaveProgress(ProgressKind.score, score), state)`. 크기 < 1KB.
+
+#### B-7. `GameScaffold` 고침
+
+- `final Widget? infoLeading;` — 주면 정보 줄 왼쪽 글 앞에 놓고 4 띄움(지뢰 깃발 아이콘). `ExcludeSemantics`로 감싼다(글이 같은 뜻). 기존 테스트 그대로 통과 + "infoLeading이 보임" 테스트 1개.
+
+#### B-8. 합치기 페이지·입력·애니메이션 (`MergePage`)
+
+```dart
+class MergePage extends StatefulWidget {
+  const MergePage({super.key, required this.launch, this.random});
+}
+class MergePageState extends State<MergePage> with SingleTickerProviderStateMixin { … }
+```
+- `NewGame` → 새 엔진, `GameClock()..start()`, 첫 프레임 뒤 저장. `ResumeGame` → `fromJson`(null이면 삭제 + 새 판), `GameClock(initialMs)..start()`(멈춤 시트 없이 바로 — 턴제).
+- 수(`_move(d)`): `_canPlay = !isOver && !_dialogOpen`이 아니면 무시. 애니메이션 중이면 지금 것을 끝으로 건너뛰고(`controller.value = 1`) 새 수를 바로 처리(큐 없음). `move`가 null이면 아무것도 안 함(피드백 없음). 아니면 `setState` + 애니메이션 시작 + `unawaited(_save())`. 피드백: 합침이 있으면 `place()`, 목표 도달 `success()`, 끝 `error()`.
+- **애니메이션(합계 250ms 이내)**: `AnimationController(duration: 250ms)` 하나. 0~150ms: 각 옛 타일이 `from → to`로 미끄러짐(`Curves.easeOutCubic`); 150~250ms: 합친 타일 크기 1.0→1.12→1.0, 새 타일 0→1(`easeOutCubic`). 합쳐지는 두 옛 타일은 150ms에 사라지고 합친 타일이 나타난다. 엔진 상태는 이미 끝 상태(저장·되돌리기는 애니메이션과 무관). `MediaQuery.disableAnimationsOf(context)`면 애니메이션 없이 바로 그림. 판은 `Stack` + 타일 `Positioned`(id 키), `RepaintBoundary`.
+- **스와이프**: 판 영역 전체(카드 아래~도구 위 `Flexible`)에 `GestureDetector(behavior: opaque, onPanStart/Update/End)`. 한 번의 끌기에 수 하나: `onPanUpdate` 누적이 **24px 이상**이고 큰 축이 작은 축보다 크면 그 방향으로 한 번 두고 그 끌기는 끝까지 무시. 24px에 못 미치고 끝나면 `onPanEnd` 속도가 **300px/s 이상**일 때만 큰 축 방향으로 한 번. 화면에 스크롤 뷰가 없으므로 다툼 없음. `PopScope(canPop: false)`라 iOS 가장자리 뒤로 끌기와도 겹치지 않는다.
+- **키보드**: 화살표 4개(KeyDown만, 반복 무시), Backspace·U·Ctrl/⌘+Z 되돌리기, Esc/P 멈춤 시트.
+- **목표 도달**: 그 수의 애니메이션이 끝난 뒤(`addStatusListener` completed 또는 300ms `Timer`, dispose에서 취소) `showResultDialog`로 작은 카드: 제목 `mergeTargetTitle`, 부제 `mergeScore`, 큰 숫자 = 지금 점수, detail `mergeTargetDetail`, 먹색 버튼 `l.resume`("계속하기"), 아래 글자 버튼 `mergeEndHere`("여기서 끝내기"), **시스템 뒤로 = 계속하기**. 열린 동안 시계 멈춤(`clock.pause()` 뒤 계속하면 `start()`), `_dialogOpen = true`. '여기서 끝내기' → `_finish()`.
+  - 이를 위해 `showResultDialog`/`ResultCard`에 선택 매개변수 `String? homeLabel`(아래 글자 버튼 글, 없으면 "목록으로"), `ResultAction backAction = ResultAction.home`(시스템 뒤로가 돌려줄 값) 추가. 기존 호출은 그대로.
+- **끝**: `move`가 `isOver`인 수를 돌려주면 **그 즉시** `clock.pause()` + `setState(isOver = true)`(입력·자동 저장 막기), 애니메이션이 보이도록 300ms 뒤(`Timer`, dispose·새 게임에서 취소) `_finish()` → `finishGame(result: GameResult(game: merge, outcome: ended, elapsedMs, score, maxTile), title: l.resultGameOver, subtitle: l.mergeScore, headline: formatNumber(score), detail: (u) => l.mergeResultDetail(best, tile), newGameLabel: l.playAgain)`. best = `u.after.bestScore`, tile = `u.after.bestTile`(없으면 `noRecord`). `home`이면 pop, 아니면 새 판.
+- 되돌리기: `ToolButton(icon: Icons.undo, label: l.toolUndo, onPressed: canUndo && _canPlay ? _undo : null)`. 피드백 `tap()`, 저장.
+- `onNewGame(_)`: 옛 시계 dispose, 새 엔진·시계 시작, `isOver=false`, 애니메이션 멈춤, 저장.
+- `GameScaffold(showInfo: false, infoLeft: '', hint: l.mergeHint, tools: 되돌리기 줄, …)`.
+
+#### B-9. 접근성
+
+- 지뢰 칸: `Semantics(button: true, label: l.minesCellLabel(row, col, 내용), onTap: 기본 동작, onLongPress: 반대 동작, onLongPressHint: 반대 동작 이름)`. 내용 = `minesCellClosed` / `minesCellFlagged` / `minesCellEmpty`(0) / `minesCellNumber(n)` / 끝난 판에서 `minesCellMine` / `minesCellExploded` / `minesCellWrongFlag`. 판 `Semantics(container, label: l.minesBoard)`. 끝난 판(`isOver`)에서는 칸 동작 없음.
+- 합치기 판: `Semantics(container, label: l.mergeBoard, value: 4줄 글 — 각 줄 l.mergeRowValue(row, "2, 빈칸, 4, 2"), customSemanticsActions: 4방향 `mergeSlideLeft/Right/Up/Down`)`. 타일 글자는 `ExcludeSemantics`. 점수 카드 `MergeSemantics`("점수, 2,148").
+- 색만으로 알리지 않음: 깃발·지뢰·밟은 지뢰·틀린 깃발 모두 라벨에 있음.
+
+#### B-10. 합치기 화면 (Figma 13, 393 폭 `get_metadata`·픽셀)
+
+| 부분 | 값 |
+|---|---|
+| 점수·최고 카드 | 위 막대 아래(정보 줄 대신 20), 두 개 174×64 사이 12(= `Expanded` 둘), 바탕 `surface`, 모서리 12. 안쪽 왼쪽 15.5·위 10: 이름 12 `sub`("점수"/"최고"), 4 아래 값 Inter Bold 20 `ink` tnum 쉼표. 최고 = `max(기록 bestScore, 지금 점수)` |
+| 판 | 카드 아래 28, x 16.5, 360×360, 바탕 `surface`, 모서리 12, 안쪽 여백 9, 타일 사이 9 → 타일 78.75 |
+| 빈칸 | `mergeSlot` #ECECEC, 모서리 8 |
+| 타일 | 모서리 8(`cell × 8/78.75`), 색 `GameColors.mergeTile(v)`(2 흰색 + 1px `divider` 테두리, 4 #E6E6E6, 8 #CFCFCF, 16 #B0B0B0, 32 #8F8F8F, 64 #6E6E6E, 128 #4D4D4D, 256 #3A3A3A, 512 이상 #2C2C2C). 글자 Inter SemiBold `ink`(16 이상 `white`), 크기 = 타일 비율로 1~2자리 30, 3자리 26, 4자리 22, 5자리 이상 18(× 타일/78.75), `TextScaler.noScaling`, 한 줄 |
+| 되돌리기 | 판 아래 32, 가운데 `ToolButton` |
+| 안내 | `GameScaffold.hint` "밀어서 같은 숫자를 합쳐요" |
+
+- 배치: `board`에 `Flexible(LayoutBuilder)`. 카드 높이 `max(64, scaler.scale(14)+scaler.scale(24)+24)`, 카드↔판 간격 `clamp(H − cardH − side, 12, 28)`, `side = min(W − 32, H − cardH − 12)`. 320×568·글자 1.3/2.0에서 넘침 없음(카드 값은 `FittedBox(scaleDown)`).
+
+#### B-11. 색·아이콘
+
+- `GameColors.mergeSlot = Color(0xFFECECEC)`, `static Color mergeTile(int v)`, `static Color mergeTileText(int v)`(v ≥ 16이면 white). 값 표는 B-10, `Color(0x…)`는 테마 파일에만.
+- `game_icons.dart`: `LineIcon.flag`(정보 줄 선 깃발, Figma 12 4:16 모양), `FlagPainter`(판 깃발: 깃대 ink + 깃발 red 채움), `MinePainter`(color 매개변수).
+
+#### B-12. l10n (새 키, en/ko 모두)
+
+| 키 | ko | en |
+|---|---|---|
+| `minesLeftInfo(count)` | 남은 지뢰 {count} | Mines left {count} |
+| `minesModeOpen` | 열기 | Open |
+| `minesModeFlag` | 깃발 | Flag |
+| `minesHint` | 길게 누르면 깃발을 꽂아요. 첫 칸은 언제나 안전해요. | Long-press to flag. Your first tap is always safe. |
+| `minesHintFlag` | 누르면 깃발, 길게 누르면 열어요. | Tap to flag, long-press to open. |
+| `minesBoard` | 지뢰 판 | Mine board |
+| `minesCellLabel(row,col,content)` | {row}행 {col}열, {content} | Row {row}, column {col}, {content} |
+| `minesCellClosed` | 닫힌 칸 | closed |
+| `minesCellFlagged` | 깃발 | flagged |
+| `minesCellEmpty` | 빈칸 | empty |
+| `minesCellNumber(count)` | 숫자 {count} | {count} |
+| `minesCellMine` | 지뢰 | mine |
+| `minesCellExploded` | 밟은 지뢰 | exploded mine |
+| `minesCellWrongFlag` | 잘못 꽂은 깃발 | wrong flag |
+| `mergeScore` | 점수 | Score |
+| `mergeBest` | 최고 | Best |
+| `mergeHint` | 밀어서 같은 숫자를 합쳐요 | Swipe to merge equal numbers |
+| `mergeBoard` | 숫자 판 | Number board |
+| `mergeEmpty` | 빈칸 | empty |
+| `mergeRowValue(row, cells)` | {row}줄: {cells} | Row {row}: {cells} |
+| `mergeSlideLeft/Right/Up/Down` | 왼쪽으로 밀기 / 오른쪽으로 밀기 / 위로 밀기 / 아래로 밀기 | Slide left / right / up / down |
+| `mergeTargetTitle` | 목표 숫자를 만들었어요 | Target number reached |
+| `mergeTargetDetail` | 계속해서 더 큰 수를 만들어 봐요 | Keep going for a bigger number |
+| `mergeEndHere` | 여기서 끝내기 | End here |
+| `mergeResultDetail(best, tile)` | 최고 점수 {best} · 가장 큰 수 {tile} | Best {best} · Top tile {tile} |
+
+`row, col, count`는 int, `content, cells, best, tile`은 String(쉼표 숫자). 재사용: `resultWon/resultLost/resultGameOver`, `resume`, `playAgain`, `toolUndo`, `progressMinesLeft`, `progressScore`, `noRecord`. 규칙 글(`minesRule1~3`, `mergeRule1~3`)은 그대로(이미 맞음).
+
+### C. 테스트 목록 (M3 완료 기준)
+
+- `test/mines_engine_test.dart`: 설정 3개; 첫 열기 안전(난이도 × 구석·가장자리·가운데 × seed 0~49: 그 칸·둘레 지뢰 0, 지뢰 수 정확); 같은 seed 같은 판; 첫 열기 전 `isMine` false·깃발 가능; 퍼지기(0 영역 + 경계 숫자, 깃발 칸은 안 열림, 큰 빈 판(지뢰 구석 1개를 저장으로 주입)에서 재귀 없이 끝남); 숫자 계산; 코드(깃발 수 같을 때만, 틀린 깃발이면 짐 + 연 지뢰 모두 exploded, 숫자 아닌 칸 무시); 깃발 토글(열린 칸 무시, 음수 minesLeft); 이김(마지막 칸 → 남은 지뢰 자동 깃발, minesLeft 0); 짐(exploded, wrong flag); 끝난 판 입력 무시.
+- 직렬화: 왕복; 손상 각각 null — 길이 틀림, 모르는 글자, 지뢰 수 틀림, 열린 지뢰, 열린 칸 0개, 이긴 판, rows가 난이도와 다름, 배열 state; flagMode 이상값 → false; 크기 < 1KB.
+- `test/merge_engine_test.dart`: B-6 표준 사례 전부 × 4방향(같은 줄을 돌려 넣어 확인); 한 수에 한 번만 합침; 점수 합; 움직임 없으면 null·새 타일 없음·`canUndo` 그대로; 새 타일은 빈칸에만, seed 고정 재현, 10000번 중 4의 비율 10%±1.5%; 시작 타일 2개; 끝 판정(가득 + 같은 이웃 없음 → over, 같은 이웃 하나 → 아님); 목표 한 번만 + 계속 가능; undo(판·점수·target 복구, 두 번째 undo false, 끝난 판 undo false); `MergeMove` slides/merged/spawned 일관(모든 옛 타일 id가 slides에 한 번씩).
+- 직렬화: 왕복(prev 포함); 손상 null — 15개, 3·1·0만 판, 2^18, 음수 점수, 움직일 수 없는 판; prev만 깨지면 판 살고 undo 없음; target 바로잡기; 크기 < 1KB.
+- `test/mines_page_test.dart`(`Random(seed)` 주입): 첫 탭 전 시간 00:00 그대로 + 저장 없음; 첫 탭 → 퍼지기 + 시간 흐름 + 저장(progress minesLeft); 길게 누르기 깃발 + 정보 줄 숫자 감소; 깃발 모드 토글(탭=깃발, 길게=열기, 안내 글 바뀜, 저장 유지); 깃발 칸 탭 무시; 코드; 짐 → 600ms 뒤 "졌어요" + losses 1 + 저장 삭제 + 모든 지뢰 라벨; 이김(저장 주입으로 한 칸 남김) → "이겼어요" + bestMs(그 난이도 버킷); 결과 '새 게임' → 05; 멈춤 '새 게임' → 옛 저장 삭제; `ResumeGame` 복원(열린 칸·깃발·모드·시간); 손상 저장 → 새 판 + 키 삭제; 끝난 뒤 뒤로·생명주기에 저장 부활 없음; 첫 탭 전 ? 시트 열고 닫아도 시계 안 돎.
+- `test/merge_page_test.dart`: 스와이프 4방향(24px 넘는 끌기, 짧고 빠른 튕기기, 짧고 느린 끌기는 무시, 대각은 큰 축); 한 끌기에 한 수; 키보드 화살표·Backspace; 되돌리기 버튼 켜짐/꺼짐; 점수 카드·최고 카드 값; 애니메이션 250ms 안에 끝남(`pump(250ms)` 뒤 `hasRunningAnimations` false), 애니메이션 중 새 수; 목표 도달(저장 주입 1024+1024) → 목표 카드 → 계속하기 → 계속 둘 수 있음, 다시 안 뜸; 시스템 뒤로 = 계속; '여기서 끝내기' → 16꼴 결과 + 기록 bestScore·bestTile; 끝(저장 주입 거의 막힌 판) → "게임이 끝났어요" + detail + '다시 하기'; 뒤로 → 저장 → 홈 카드 "· N점"; Resume·손상 저장; 끝난 판 저장 부활 없음; '2048' 글자가 화면 어디에도 없음(타일 숫자 제외 — 목표 카드·안내·규칙 문자열 검사).
+- 접근성·크기: 두 게임 393×852 / 375×667 / 320×568 × 글자 1.0·1.3·2.0 × en/ko 넘침 없음(지뢰는 세 난이도 모두); 지뢰 칸 라벨·onLongPress 시맨틱 동작; 합치기 판 value·4방향 시맨틱 동작으로 수 두기.
+- 고칠 기존 테스트: `home_test` enabled 목록 → `[sudoku, blocks, mines, merge]`, `registry_test`(두 게임 enabled + 페이지 형), `game_scaffold_test`(`infoLeading`), `result_dialog_test`(`homeLabel`, `backAction`), `source_rules_test`(B-1), `l10n_test` 그대로.
+- 통합 테스트(Linux, xvfb): `integration_test/mines_flow_test.dart`(홈 → 지뢰 찾기 → 05 쉬움 → 가운데 탭 → 뒤로 → 앱 다시 띄움 → 이어 하기 카드 "지뢰 N개 남음" → 눌러 같은 열린 칸), `integration_test/merge_flow_test.dart`(홈 → 숫자 합치기 → 스와이프 2번 → 뒤로 → 다시 띄움 → 이어 하기 → 같은 점수).
+
+### D. 검정 스레드에 넘기는 메모
+
+- 퍼지기가 재귀 없이 반복이고 중복 없이 끝나는지(14×14 지뢰 1개 판), 첫 열기 안전 수만 판 무작위 확인.
+- 합치기 규칙은 따로 짠 기준 함수(한 줄 합치기)와 무작위 대조, 4방향 대칭(판을 돌려 같은 결과).
+- `fromJson`의 모든 접근이 형 검사 안, 끝난 판(지뢰 이긴 판·합치기 막힌 판) 부활 없음.
+- 결과 지연 `Timer`가 dispose·새 게임에서 취소되는지, 그 사이 입력·저장이 막히는지.
+- 상표(A-5): '2048'·'마인스위퍼' 글자 없음, 숫자 색 한 가지, 회색 타일.
