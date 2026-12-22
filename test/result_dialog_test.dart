@@ -10,6 +10,9 @@ import 'support/harness.dart';
 Future<List<ResultAction>> _pump(
   WidgetTester tester, {
   required bool isNewBest,
+  String subtitle = '스도쿠 · 보통',
+  String? detail,
+  String? newGameLabel,
 }) async {
   usePhoneSize(tester);
   final results = <ResultAction>[];
@@ -28,9 +31,11 @@ Future<List<ResultAction>> _pump(
                   await showResultDialog(
                     context,
                     title: '다 풀었어요',
-                    subtitle: '스도쿠 · 보통',
+                    subtitle: subtitle,
                     headline: '04:48',
                     isNewBest: isNewBest,
+                    detail: detail,
+                    newGameLabel: newGameLabel,
                   ),
                 );
               },
@@ -88,5 +93,40 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('다 풀었어요'), findsNothing);
     expect(results, [ResultAction.home]);
+  });
+
+  testWidgets('detail·newGameLabel이 없으면 기본(새 게임, 작은 줄 없음)', (tester) async {
+    await _pump(tester, isNewBest: false);
+    expect(find.text('새 게임'), findsOneWidget);
+    expect(find.text('다시 하기'), findsNothing);
+  });
+
+  testWidgets('Figma 16: 부제 "점수", 작은 줄, "다시 하기" 순서', (tester) async {
+    final results = await _pump(
+      tester,
+      isNewBest: false,
+      subtitle: '점수',
+      detail: '최고 점수 12,480 · 줄 64',
+      newGameLabel: '다시 하기',
+    );
+    expect(find.text('점수'), findsOneWidget);
+    expect(find.text('최고 점수 12,480 · 줄 64'), findsOneWidget);
+    expect(find.text('새 게임'), findsNothing);
+    double y(String t) => tester.getTopLeft(find.text(t)).dy;
+    expect(y('다 풀었어요'), lessThan(y('점수')));
+    expect(y('점수'), lessThan(y('04:48')));
+    expect(y('04:48'), lessThan(y('최고 점수 12,480 · 줄 64')));
+    expect(y('최고 점수 12,480 · 줄 64'), lessThan(y('다시 하기')));
+    await tester.tap(find.text('다시 하기'));
+    await tester.pumpAndSettle();
+    expect(results, [ResultAction.newGame]);
+  });
+
+  testWidgets('작은 줄과 최고 기록 알약이 함께 보이면 알약이 아래', (tester) async {
+    await _pump(tester, isNewBest: true, detail: 'detail line');
+    expect(
+      tester.getTopLeft(find.text('detail line')).dy,
+      lessThan(tester.getTopLeft(find.text('최고 기록')).dy),
+    );
   });
 }

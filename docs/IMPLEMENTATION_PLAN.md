@@ -110,17 +110,18 @@ lib/
 - 테스트: 'M1 계획 확인 결과 > 테스트 목록'.
 
 ### M2 블록 내리기 (PR 3)
-- 독자 규칙·디자인: 판 9열 × 16행. 조각 세트(독자): 3칸 2종(I3, L3), 4칸 4종(O, T, S, L), 5칸 3종(플러스 +, U, 긴 L5) — 총 9종, 모두 먹색 한 가지. '7가지 4칸 조각 + 10×20 판 + 조각별 색' 조합을 쓰지 않는다.
+상세 결정은 아래 'M2 계획 확인 결과'를 따른다(이 절과 다르면 그 절이 우선).
+- 독자 규칙·디자인: 판 9열 × 16행(숨은 줄 없음). 조각 세트(독자): 3칸 2종(I3, L3), 4칸 4종(O, T, S, L4), 5칸 3종(플러스 +, U, 긴 L5 = 4칸 막대 + 끝 1칸) — 총 9종, 모두 먹색 한 가지(쌓인 칸은 `blockLanded`). '7가지 4칸 조각 + 10×20 판 + 조각별 색' 조합을 쓰지 않는다. 떨어질 자리 미리 보기(그림자 조각)도 넣지 않는다.
 - 생성: 9종을 섞은 가방(bag) 방식, 다음 2개 미리보기.
-- 회전: 시계 방향, 벽 차기(0, ±1, ±2 칸 옆, 위로 1칸 순서로 시도).
-- 낙하 속도: 단계 L에서 `max(100, 800 - (L-1)*70)` ms. 줄 10개마다 단계 +1.
-- 점수: 한 번에 지운 줄 1/2/3/4+ → 100/300/500/800 × 단계, 빠른 내리기 칸당 1, 떨어뜨리기 칸당 2.
-- 놓임 지연: 바닥에 닿은 뒤 400ms(움직이면 다시, 최대 15번).
-- 끝: 새 조각이 놓일 자리가 막히면 게임 끝(16). 최고 점수 기록.
-- 조작: 아래 5 버튼(왼쪽·돌리기·오른쪽·내리기·떨어뜨리기, 누르고 있으면 반복 170ms 후 50ms), 판 위 제스처(가로 끌기 = 칸 이동, 탭 = 돌리기, 아래로 빠르게 밀기 = 떨어뜨리기).
-- 엔진은 `tick()`과 입력 메서드만 가진 순수 Dart(시간은 밖에서 주입). 화면은 `Ticker`.
-- 앱이 백그라운드로 가면 자동 멈춤 + 저장, 돌아오면 멈춤 시트.
-- 테스트: 회전·벽 차기, 줄 지우기, 점수, 게임 끝, 가방 공정성, 직렬화, 위젯(버튼 동작).
+- 회전: 시계 방향만, 벽 차기 시도 순서 (0,0) → 왼쪽 1 → 오른쪽 1 → 왼쪽 2 → 오른쪽 2 → 위로 1 → 아래로 1(검정 후 추가: 나온 줄에서도 돌릴 수 있게, 아래 B-2).
+- 낙하 속도: 단계 L에서 `max(100, 800 - (L-1)*70)` ms. 단계 = `1 + 지운 줄 ~/ 10`(최대 99).
+- 점수: 한 번에 지운 줄 1/2/3/4 → 100/300/500/800 × (놓기 전 단계), 내리기 칸당 1, 떨어뜨리기 칸당 2.
+- 놓임 지연: 바닥에 닿은 뒤 400ms(움직이거나 돌리면 다시, 최대 15번 — 더 낮은 줄에 닿으면 횟수 초기화).
+- 끝: 새 조각이 나올 자리가 막히면 게임 끝(16). 최고 점수 기록.
+- 조작: 아래 5 버튼(왼쪽·돌리기·오른쪽·내리기·떨어뜨리기; 왼쪽·오른쪽·내리기는 누르고 있으면 170ms 뒤 50ms마다 반복), 판 위 제스처(가로 끌기 = 칸 이동, 탭 = 돌리기, 아래로 빠르게 밀기 = 떨어뜨리기), 키보드.
+- 엔진은 `tick(dtMs)`와 입력 메서드만 가진 순수 Dart(시간은 밖에서 주입). 화면은 `Ticker`.
+- 앱이 가려지면(inactive 포함) 자동 멈춤 + 저장, 돌아오면 멈춤 시트. 저장된 판을 이어 하면 멈춤 시트(04)부터 보인다.
+- 테스트: 'M2 계획 확인 결과 > 테스트 목록'.
 
 ### M3 지뢰 찾기 + 숫자 합치기 (PR 4)
 - 지뢰 찾기: 쉬움 9×9/10, 보통 12×12(화면 맞춤)/24, 어려움 14×14/36 (제안, 393폭에서 칸 ≥ 24). 첫 탭은 그 칸과 주변 8칸에 지뢰가 없도록 그때 배치. 0이면 퍼지며 열기(BFS, 재귀 금지). 열린 숫자 칸을 누르면 주변 깃발 수가 같을 때 나머지 열기(코드). 길게 누르기 = 깃발, 아래 열기/깃발 토글. 지면 모든 지뢰 보이기(빨강은 밟은 지뢰만). 기록: 난이도별 가장 빠른 시간.
@@ -441,7 +442,7 @@ DAY의 CI를 바탕으로:
 #### B-17. 뒤 단계로 넘기는 메모
 
 - M1~M4 각 단계: `registry.dart`에서 그 게임 `enabled: true` + `buildPage`, 엔진 `toJson/fromJson` + `progress` 채우기, `finishGame` 호출만 하면 기록·저장 삭제·결과 카드가 따라온다.
-- M2 블록 내리기: `pauseOnInactive: true`, `onPausedChanged`로 Ticker 멈춤. 16 화면은 `finishGame(title: 게임 끝, headline: 점수)`.
+- M2 블록 내리기: `pauseOnInactive: true`, `onPausedChanged`로 Ticker 멈춤. 16 화면은 `finishGame`에 매개변수를 더해 만든다(상세는 'M2 계획 확인 결과' B-6).
 - M4 솔리테어 무늬는 CustomPainter(A-6). 오목 기록은 버킷 `all`.
 - M5: iOS 앱 PrivacyInfo.xcprivacy(추적 없음·수집 없음; UserDefaults 이유 코드는 `shared_preferences_foundation`이 자체 포함), iOS 클릭 소리 점검, iPad 방향 결정.
 
@@ -613,3 +614,209 @@ class SudokuPage extends StatefulWidget {
 - `fromJson`의 모든 `as`/인덱스 접근이 `try`/형 검사 안에 있는지, 256KB·64KB 크기.
 - 처음 숫자 덮어쓰기 불가, 끝난 판 저장 부활 없음(`isOver`), 결과 뒤 뒤로 버튼.
 - Figma 10과 화면 비교(get_screenshot 3:2), 상표 없음('스도쿠'는 일반 이름).
+
+## M2 계획 확인 결과 (계획 확인 스레드)
+
+2026-12-22. M2 글을 main의 코드(M0 `core/`·`widgets/game_scaffold.dart`·`result_dialog.dart`·`tool_button.dart`, M1 `games/sudoku/*`와 테스트 패턴), `docs/qa/m0-audit.md`·`m1-audit.md` NOTE, Figma 11(3:121)·16(5:476)·03(5:2)·04(5:133)·06(5:347)의 `get_metadata`와 화면 픽셀에 대조했다.
+아래 결정이 M2 개발의 기준이다. 본문 M2와 다르면 이 절을 따른다(본문의 모순은 이미 고쳤다).
+
+### A. 찾은 문제와 위험 (먼저 읽기)
+
+1. **Figma 11에는 정보 줄(난이도·시간)이 없다.** 위 막대 바로 아래 20에 판(y 112)이 있고 점수·줄·단계는 오른쪽 옆 칸에 있다. 지금 `GameScaffold`는 정보 줄을 늘 그린다 → `showInfo` 매개변수 추가(B-7). 시간은 화면에 안 보여도 `GameClock`으로 재고 저장한다(홈 이어 하기 카드 "12:34 · 1,240점").
+2. **Figma 16은 06 결과 카드와 다르다.** 제목 "게임이 끝났어요", 부제 자리에 "점수", 큰 숫자 아래 "최고 점수 12,480 · 줄 64", 버튼 "다시 하기"/"목록으로". 지금 `finishGame`은 부제=게임 이름, 버튼=새 게임 고정 → 선택 매개변수 3개 추가(B-6). `resultGameOver` ko를 "게임 끝" → "게임이 끝났어요"로 바꾼다(아직 쓰는 곳 없음, M3 숫자 합치기도 같은 글을 쓴다).
+3. **Figma 11의 둘째 미리보기는 4칸 일자 막대다.** 우리 9종에는 4칸 일자가 없다(상표 거리 두기: 4칸 조각을 5종 이상 넣지 않는다). Figma의 그 그림은 예시일 뿐 → 우리 세트를 그대로 쓰고 점검 기록에 '의도된 차이'로 적는다. 첫 미리보기(L3), 떨어지는 조각(+), 16의 T는 우리 세트와 맞는다.
+4. **`pumpAndSettle` 금지(게임이 달리는 동안).** `Ticker`가 매 프레임을 요청하므로 게임 화면이 달릴 때 `pumpAndSettle`은 시간 초과로 실패한다. 위젯 테스트는 `tester.pump(Duration)`으로 시간을 밀고, 시트가 떠서 Ticker가 멈춘 뒤에만 `pumpAndSettle`을 쓴다. 테스트 끝에는 `unmount`(Ticker·시계 정리).
+5. **`GameScaffold.leave()`는 시계만 멈추고 `onPausedChanged`를 부르지 않는다.** 저장을 기다리는 사이에 조각이 계속 떨어질 수 있다 → Ticker 콜백 첫 줄에서 `clock.isRunning`이 아니면 아무것도 안 한다(B-4). `onPausedChanged`는 Ticker를 끄고 켜는 데만 쓰고, 진짜 문지기는 `clock.isRunning`이다.
+6. **모달 시트는 아래 화면의 `TickerMode`를 끄지 않는다**(불투명 route가 아님). 그래서 시트·규칙·멈춤 동안 멈추는 것은 오직 `onPausedChanged(true)`(+ A-5의 문지기)에 달려 있다. 테스트로 고정(C).
+7. **결과 카드를 Ticker 콜백 안에서 바로 열지 않는다.** 게임 끝은 `tick` 안에서 알게 되므로 `addPostFrameCallback`에서 `_finish()`를 부른다(프레임 처리 중 route push 피하기).
+8. **매 프레임 `setState` 금지.** 판은 `CustomPainter(repaint: Listenable)`로만 다시 그리고, 옆 칸(점수·줄·단계·다음)은 값이 바뀔 때만 `setState`(B-5). 위젯 테스트로 "조각이 떨어지기만 하면 페이지 build가 늘지 않음"을 고정.
+9. **반복 입력에 `Timer`를 쓰지 않는다.** 누르고 있기 반복은 같은 Ticker 안에서 센다(멈추면 반복도 자동으로 멈춤, 테스트 끝에 남는 Timer 없음).
+10. **저장된 판을 이어 하면 바로 떨어지기 시작하면 안 된다.** 이어 하기(`ResumeGame`)는 첫 프레임 뒤 `GameScaffoldState.openPause()`(GlobalKey)로 멈춤 시트부터 띄운다. 새 게임은 바로 시작.
+11. 숨은 줄이 없으므로 회전·벽 차기 결과 칸이 `y < 0`이면 막힌 것으로 본다(판 위로 나가는 조각 없음 → 'lock out' 규칙 불필요, 게임 끝은 '나올 자리 막힘' 하나). → 이 때문에 막 나온 3칸 막대(i3)가 세로로 서지 못했다(세로 윗칸이 -1행). 검정 뒤 벽 차기 끝에 '아래로 1'을 더해 고쳤다(B-2).
+
+### B. 결정 사항
+
+#### B-1. 파일
+
+```
+lib/src/games/blocks/
+  blocks_pieces.dart  # PieceKind, 모양·회전·벽 차기 표 (순수 Dart)
+  blocks_engine.dart  # BlocksEngine, toJson/fromJson (순수 Dart, dart:math만)
+  blocks_input.dart   # AutoRepeat(누르고 있기 반복 계산, 순수 Dart)
+  blocks_page.dart    # BlocksPage: GameScaffold + Ticker + 저장·끝
+  blocks_board.dart   # BlocksBoardPainter, NextPreview, BlocksSidePanel, BlocksControls(5 버튼)
+```
+`registry.dart`: 블록 `enabled: true`, `buildPage: (launch) => BlocksPage(launch: launch)`. `source_rules_test`에 "blocks_pieces/engine/input에 flutter import 없음" 추가.
+
+#### B-2. 조각 (`blocks_pieces.dart`)
+
+좌표 `(x, y)`, y는 아래로. 각 조각은 N×N 상자 안의 0번 회전 칸. 시계 방향 회전: `(x, y) → (N-1-y, x)`. 4회전은 미리 계산한 `const` 표.
+
+| kind(저장 이름) | N | 0번 회전 칸 |
+|---|---|---|
+| `i3` | 3 | (0,1) (1,1) (2,1) |
+| `l3` | 2 | (0,0) (1,0) (1,1) |
+| `o` | 2 | (0,0) (1,0) (0,1) (1,1) |
+| `t` | 3 | (1,0) (0,1) (1,1) (2,1) |
+| `s` | 3 | (1,0) (2,0) (0,1) (1,1) |
+| `l4` | 3 | (2,0) (0,1) (1,1) (2,1) |
+| `plus` | 3 | (1,0) (0,1) (1,1) (2,1) (1,2) |
+| `u` | 3 | (0,0) (2,0) (0,1) (1,1) (2,1) |
+| `l5` | 4 | (3,0) (0,1) (1,1) (2,1) (3,1) |
+
+- `enum PieceKind { i3, l3, o, t, s, l4, plus, u, l5 }` — 이름이 곧 저장 문자열(`PieceKind.values.byName`, 모르면 실패).
+- 나오는 자리: 상자 왼쪽 `x = (9 - N) ~/ 2`, `y = -(0번 회전의 가장 작은 y)` → 맨 윗줄이 판 0행. 회전 0.
+- `o`, `plus`는 돌려도 모양이 같다 → `rotate()`는 아무것도 안 하고 false(놓임 지연 초기화 횟수도 안 씀).
+- 벽 차기: `const kicks = [(0,0), (-1,0), (1,0), (-2,0), (2,0), (0,-1), (0,1)]` 순서로 첫 번째로 들어가는 자리. 모든 조각 공통.
+  - 마지막 `(0,1)`(아래로 1)은 M2 검정 NOTE 뒤 추가했다. 나오는 자리는 맨 윗줄이 0행이라, 가로로 나온 `i3`를 세우면 윗칸이 -1행으로 나가 옆·위 차기가 모두 막혔다(누른 돌리기가 아무 반응 없음). 아래로 1이면 `(3,0)`에 세로로 선다.
+  - 다른 방법(i3만 한 줄 아래에서 나오기)은 고르지 않았다: '맨 윗줄이 0행' 규칙·게임 끝 판정·저장 검사가 조각마다 달라지고, 맨 윗줄 근처에서 돌릴 때의 같은 문제(예: 위로 차기를 써서 0행에 붙은 조각)는 그대로 남는다. 차기 하나를 끝에 더하면 다른 모든 경우는 앞 차기가 먼저 맞으므로 지금 동작이 바뀌지 않는다.
+  - 시간 끌기 불가: 아래로 1은 조각을 내리기만 하므로 판 높이(16)만큼만 쓸 수 있다. 한 칸 내려간 것으로 보고 `_afterDown`(더 낮은 줄이면 놓임 지연 횟수 초기화)을 부른다 — 내리기와 같은 규칙. 점수는 주지 않는다. 낙하 시계(`fallAcc`)는 그대로 둔다.
+- 칸이 막힘 = `x<0 || x>=9 || y<0 || y>=16 || 쌓인 칸`.
+
+#### B-3. 엔진 (`BlocksEngine`)
+
+```dart
+class BlocksEngine {
+  static const cols = 9, rows = 16;
+  BlocksEngine({required Random random});   // 가방 섞기용. 시작 때 지금 조각 + 다음 2개 뽑음
+  static BlocksEngine? fromJson(Object? json, {required Random random});
+  Map<String, Object?> toJson();
+
+  bool isFilled(int x, int y);                // 쌓인 칸
+  PieceKind get kind; int get rotation, x, y; // 지금 조각
+  Iterable<(int, int)> get pieceCells;        // 판 좌표
+  List<PieceKind> get next;                   // 길이 2
+  int get score, lines, level;                // level = min(99, 1 + lines ~/ 10)
+  int get fallIntervalMs;                     // max(100, 800 - (level-1)*70)
+  bool get isOver;
+  int get revision;    // 판·조각 그림이 바뀔 때마다 +1 (그리기용)
+  int get statsRevision; // 점수·줄·단계·다음이 바뀔 때마다 +1 (옆 칸 setState용)
+  int get lockCount;   // 조각이 놓인 횟수(+1이면 페이지가 저장·피드백)
+  int get lastCleared; // 마지막으로 놓일 때 지운 줄 수(0~4)
+
+  bool moveLeft(); bool moveRight();
+  bool softDrop();    // 한 칸 아래. 성공하면 점수 +1, 떨어짐 누적 0으로. 바닥이면 false(놓지 않음)
+  int hardDrop();     // 바닥까지 내리고 바로 놓음. 내린 칸 수 반환, 점수 +2×칸
+  bool rotate();      // 시계 방향 + 벽 차기
+  void tick(int dtMs);
+}
+```
+규칙(단위 테스트로 고정):
+- `tick(dt)`: `dt`를 `0..250`으로 자른다(긴 멈칫 뒤 한꺼번에 떨어짐 방지). 끝난 판이면 무시.
+  - 바닥(한 칸 아래가 막힘)이 아니면: `fallAcc += dt`; `fallAcc >= fallIntervalMs`인 동안 한 칸씩 내린다(빼기). 내려가다 바닥에 닿으면 `fallAcc = 0`.
+  - 바닥이면: `lockAcc += dt`; `lockAcc >= 400`이면 놓는다.
+- 놓임 지연 초기화: 바닥에 있는 동안 `moveLeft/Right/rotate`가 **성공**하면 `lockAcc = 0`, `resets += 1`. `resets >= 15`이면 초기화하지 않는다(그 뒤 400ms 안에 놓임). 조각이 지금까지 닿은 가장 낮은 `y`보다 더 내려가면 `resets = 0`. 바닥에서 떨어지면(옆으로 옮겨 아래가 비면) `lockAcc = 0`이고 다시 떨어진다.
+- 놓기: 조각 칸을 판에 채움 → 꽉 찬 줄 지움(위 줄을 내림) → 점수 `[0,100,300,500,800][n] × (놓기 전 level)` → `lines += n` → 다음 조각 꺼냄. 나올 자리가 막히면 `isOver = true`(조각은 판에 그리지 않는다, `pieceCells`는 그 자리 그대로 둬도 됨).
+- 가방: 9종을 `random.shuffle`한 묶음에서 차례로 꺼낸다. 빈 가방이면 새로 섞는다. 처음부터 꺼낸 순서를 9개씩 자르면 언제나 9종 한 번씩.
+- 점수·줄은 `0..2³¹-1`로 자른다(`min`).
+- 끝난 판에서는 모든 입력이 false/0이고 상태가 바뀌지 않는다.
+
+`state`(SavedGame.state) JSON:
+```json
+{"grid":"000000000…(144자, 행 우선 y*9+x, '0' 빈칸 '1' 쌓임)",
+ "piece":{"k":"plus","r":0,"x":3,"y":0},"next":["l3","o"],"bag":["t","s","u"],
+ "score":1240,"lines":18}
+```
+- 단계는 저장하지 않는다(`lines`에서 계산). 떨어짐·놓임 지연 누적과 `resets`도 저장하지 않는다(이어 하면 0부터).
+- `fromJson` 검사(하나라도 틀리면 null → 페이지가 `saves.delete` 후 새 판): `grid` 길이 144·`0/1`만, **꽉 찬 줄 없음**; `piece`의 `k` 알려진 이름, `r` 0~3, `x`·`y` 정수이고 그 자리 칸이 막히지 않음; `next` 길이 정확히 2·알려진 이름; `bag` 길이 0~8·알려진 이름·중복 없음; `score`·`lines` 0~2³¹-1 정수. 모든 `as`는 `try … on Object` 안.
+- `SavedGame(game: blocks, difficulty: null, elapsedMs, progress: SaveProgress(ProgressKind.score, score), state)`. 크기 < 1KB.
+
+#### B-4. 페이지·게임 고리 (`BlocksPage`)
+
+```dart
+class BlocksPage extends StatefulWidget {
+  const BlocksPage({super.key, required this.launch, this.random});
+  final GameLaunch launch; final Random? random; // 테스트에서 Random(seed) 주입
+}
+class BlocksPageState extends State<BlocksPage> with SingleTickerProviderStateMixin { … }
+```
+- `initState`: `_ticker = createTicker(_onTick)`. `NewGame` → 새 엔진, `GameClock()..start()`, Ticker 시작, 첫 프레임 뒤 저장. `ResumeGame` → `fromJson`(null이면 삭제 + 새 판), `GameClock(initialMs: save.elapsedMs)..start()`, 첫 프레임 뒤 `_scaffoldKey.currentState?.openPause()`(A-10; `openPause`가 시계를 멈추고 `onPausedChanged(true)`를 부른다).
+- `_onTick(Duration elapsed)`: `dt = elapsed - _last`(Ticker를 새로 시작하면 `elapsed`가 0부터라 `_last = Duration.zero`로 맞춤). 첫 줄: `if (isOver || !clock.isRunning) return;`(A-5). 그다음 `AutoRepeat.advance(dt)`가 돌려준 횟수만큼 누른 동작 반복 → `engine.tick(dt)` → 변화 처리:
+  - `revision` 바뀜 → `_boardRepaint.notify()`(판만 다시 그림).
+  - `statsRevision` 바뀜 → `setState`.
+  - `lockCount` 바뀜 → `feedback.place()`(지운 줄이 있으면 `success()`), `unawaited(_save())`.
+  - `isOver` → Ticker 멈춤, `addPostFrameCallback(_finish)`(A-7).
+- 버튼·제스처·키 입력도 같은 '변화 처리'를 거친다(놓기·끝은 떨어뜨리기에서도 생김).
+- `onPausedChanged(true)` → `_ticker.stop()`, 반복 입력 풀기. `(false)` → `isOver`가 아니고 `clock.isRunning`이면 `_last = 0`, `_ticker.start()`. 이미 돌면 아무것도 안 함(여러 번 불려도 안전).
+- `onNewGame(_)`: 옛 시계 dispose, 새 엔진·시계 시작, `isOver = false`, 저장, Ticker 다시 시작(`GameScaffold._startNew`가 뒤이어 `onPausedChanged(false)`를 불러도 안전해야 함). 결과 카드 '다시 하기'도 같은 함수.
+- `_finish()`: `clock.pause()` → `setState(isOver = true)` → `feedback.error()` → `finishGame(result: GameResult(game: blocks, outcome: ended, elapsedMs, score), title: l.resultGameOver, subtitle: l.blocksScore, headline: formatNumber(score), detail: (u) => l.blocksResultDetail(best, lines), newGameLabel: l.playAgain)`. `home`이면 pop, 아니면 새 판.
+- `dispose`: `_ticker.dispose()` → `clock.dispose()` → `super.dispose()`.
+- `GameScaffold(key: _scaffoldKey, showInfo: false, infoLeft: '', pauseOnInactive: true, onPausedChanged: _onPaused, hint: l.blocksHint, …)`.
+- 입력 문지기: `_canPlay = !isOver && clock.isRunning`. 아니면 버튼·제스처·키 모두 무시.
+
+#### B-5. 화면 (Figma 11, 393 폭 기준 `get_metadata`·픽셀 확인)
+
+| 부분 | 값 |
+|---|---|
+| 판 | 위 막대 아래 20, x 16, 270×480(칸 30 × 9열 16행), 바탕 `surface` #F5F5F5, 모서리 8. 줄 선 없음 |
+| 블록 칸 | 칸 안쪽으로 2씩 줄인 26×26(= 칸×26/30), 모서리 칸×3/30. 쌓인 칸 `blockLanded` #C8C8C8, 지금 조각 `ink` |
+| 옆 칸 | 판 오른쪽 16(x 302), 폭 75. "다음" 12 `sub` → 6 → 첫 상자 75×75 → 6 → 둘째 상자 75×60(모서리 8, `surface`). 첫 상자 칸 15(간격 2, `ink`), 둘째 상자 칸 14(간격 2, `sub` #757575), 상자 가운데 정렬 |
+| 점수·줄·단계 | y 298부터 60 간격: 이름 12 `sub`, 아래 4, 값 Inter Bold 20 `ink` tnum(`NumberFormat` 쉼표) |
+| 버튼 | 판 아래 48, 지름 60 원 `surface`(누르는 동안 `divider`), 다섯 개 좌우 16 안에서 고르게(`spaceBetween`). 아이콘 26 `ink`: `Icons.chevron_left`·`Icons.refresh`·`Icons.chevron_right`·`Icons.expand_more`·떨어뜨리기는 `game_icons.dart`에 `LineIcon.drop`(아래 꺾쇠 + 밑줄) 새로 그림. 원 아래 8에 글자 11 `sub` |
+| 안내 | `GameScaffold.hint` "판을 밀거나 눌러도 움직여요" |
+
+- 크기 맞추기: `board`에 `Flexible(child: LayoutBuilder(...))`. `D = min(60, (W - 32 - 32) / 5)`, `labelH = scaler.scale(14)`, `controlsH = D + 8 + labelH`. `cell = floor(min((W - 32 - 16 - 75) / 9, (H - controlsH - 16) / 16))`(최소 8). 판과 버튼 사이 = `clamp(H - 16·cell - controlsH, 16, 48)`. 393×852에서 칸 30.
+- 옆 칸 상자 크기는 `cell / 30` 비율로 줄이고, 점수·줄·단계 묶음은 `Expanded + FittedBox(scaleDown, topLeft)`로 판 높이 안에 넣는다(320×568·글자 1.3배에서 넘침 없음).
+- 버튼 글자는 `FittedBox(scaleDown)` 한 줄(영어 "Drop" 등 짧게). 판 그림은 글자 크기와 무관.
+- 그리기 성능: 판 = `RepaintBoundary(CustomPaint(painter: BlocksBoardPainter(engine, repaint: _boardRepaint)))` 하나(칸 위젯 144개 만들지 않음). `shouldRepaint`는 `engine`/`cell`이 바뀔 때만. 옆 칸·버튼 줄은 각자 `RepaintBoundary`. 색은 `GameColors` 이름만.
+
+#### B-6. 결과 카드 (Figma 16)와 `finishGame` 고침
+
+`finishGame`·`showResultDialog`·`ResultCard`에 선택 매개변수 추가(기존 호출은 그대로 동작):
+- `String? subtitle` — 주면 "게임 이름 · 난이도" 대신 이 글(블록: "점수").
+- `String Function(RecordUpdate update)? detail` — 큰 숫자 아래 13 `sub` 한 줄(블록: `blocksResultDetail(최고 점수, 줄)`; 최고 점수는 `update.after.bestScore`, 없으면 `noRecord`). 기록을 넣은 뒤 만들어야 하므로 함수.
+- `String? newGameLabel` — 먹색 버튼 글자(블록: "다시 하기").
+- 순서: 제목 → 부제 → 큰 숫자 → detail → (isNewBest면) '최고 기록' 알약 → 버튼. 같은 점수(동점)는 isNewBest가 아니라 알약이 없다(Figma 16과 일치).
+
+#### B-7. `GameScaffold` 고침
+
+- `final bool showInfo; // 기본 true`. false면 정보 줄 대신 높이 20 빈칸(Figma 11). 시계는 그대로 필요(저장·이어 하기 카드).
+- 그 밖의 동작은 바꾸지 않는다. 기존 `game_scaffold_test` 그대로 통과 + `showInfo: false`에서 시간 글자 없음 테스트.
+
+#### B-8. 입력
+
+- **버튼**: `Listener(onPointerDown/Up/Cancel)`로 누름·뗌. 누르는 순간 1번 실행. 왼쪽·오른쪽·내리기는 `AutoRepeat`로 170ms 뒤부터 50ms마다 반복; 돌리기·떨어뜨리기는 반복 없음. 한 번에 하나만 반복(새로 누른 버튼이 이김, 뗀 버튼이 지금 반복 중인 것일 때만 멈춤). 멈춤·끝에서 반복 해제.
+- `AutoRepeat { void press(Object id); void release(Object id); void clear(); int advance(int dtMs); }` — `advance`가 이번에 반복할 횟수(긴 dt면 여러 번, 최대 5). 순수 Dart 단위 테스트.
+- **화면 읽기**: 각 버튼 `Semantics(button: true, label: …, onTap: 1번 실행)`, 보이는 글자는 `ExcludeSemantics`. 판은 `Semantics(label: l.blocksBoard)`, 옆 칸 값은 `MergeSemantics`("점수, 1,240").
+- **판 제스처**(`GestureDetector` onTap/onPanStart/Update/End): 탭 = 돌리기. 끌기는 처음 12px 움직인 방향으로 축을 고정. 가로 축: 누적 dx가 칸 폭만큼 쌓일 때마다 한 칸 이동(빠르게 끌어도 한 번에 여러 칸). 세로 축: 끝날 때 아래 속도 > 1000 px/s면 떨어뜨리기, 그 밖(느린 끌기·위로)은 무시.
+- **키보드**(`Focus(autofocus)` + `onKeyEvent`): ←/→ 이동(KeyRepeatEvent도 이동), ↑ 또는 X 돌리기, ↓ 내리기(반복 허용), Space 떨어뜨리기(반복 무시), Esc/P 멈춤 시트(`openPause`).
+- 피드백: 이동·돌리기는 없음(너무 잦음), 놓기 `place()`, 줄 지움 `success()`, 게임 끝 `error()`.
+
+#### B-9. l10n (새 키, en/ko 모두)
+
+| 키 | ko | en |
+|---|---|---|
+| `blocksNext` | 다음 | Next |
+| `blocksScore` | 점수 | Score |
+| `blocksLines` | 줄 | Lines |
+| `blocksLevel` | 단계 | Level |
+| `blocksLeft` | 왼쪽 | Left |
+| `blocksRotate` | 돌리기 | Rotate |
+| `blocksRight` | 오른쪽 | Right |
+| `blocksSoftDrop` | 내리기 | Down |
+| `blocksHardDrop` | 떨어뜨리기 | Drop |
+| `blocksHint` | 판을 밀거나 눌러도 움직여요 | Swipe or tap the board to play |
+| `blocksBoard` | 블록 판 | Block board |
+| `blocksResultDetail(best, lines)` | 최고 점수 {best} · 줄 {lines} | Best {best} · Lines {lines} |
+| `playAgain` | 다시 하기 | Play again |
+
+`best`, `lines`는 String(쉼표 넣은 숫자). 바꾸는 키: `resultGameOver` ko "게임이 끝났어요"(en "Game over" 그대로). 규칙 글(`blocksRule1~3`)은 그대로 둔다.
+
+### C. 테스트 목록 (M2 완료 기준)
+
+- `test/blocks_pieces_test.dart`: 9종 칸 수(3,3,4,4,4,4,5,5,5); 4번 돌리면 제자리; `o`·`plus` 회전 불변; 4칸 조각이 4종뿐이고 4칸 일자 없음(상표 거리); 나오는 자리가 판 안·맨 윗줄 0.
+- `test/blocks_engine_test.dart`: 이동·벽에 막힘; 회전 + 벽 차기 순서(벽 왼쪽 붙은 `i3` 세로→가로, 오른쪽 벽, `l5`가 ±2 필요한 경우, 위로 1 차기, 모두 막히면 false; 나온 자리에서 모든 조각 4번 돌리기, 나온 i3 아래로 1 차기, 나온 줄 양쪽 벽에서 돌리기, 아래 차기가 쌓인 칸에 안 들어감, 돌리기만 해도 결국 놓임); 중력(단계 1에서 799ms 그대로·800ms 한 칸, 단계 11 이상 100ms); dt 250 자르기; 놓임 지연 400ms, 움직이면 다시, 15번 뒤에는 초기화 안 됨, 더 낮은 줄이면 횟수 초기화; 줄 1~4개 지움과 위 줄 내려옴(떨어진 줄 사이 빈 줄 포함); 점수 표 × 단계(놓기 전 단계), 내리기 +1, 떨어뜨리기 +2×칸; 10줄마다 단계 +1, 최대 99; 가방 900개 9개씩 모두 순열; 같은 seed 같은 순서; 나올 자리 막힘 → isOver, 이후 입력·tick 무시; 점수 상한.
+- 직렬화: 왕복(판·조각·다음·가방·점수·줄); 손상 각각 null — grid 길이 143·글자 '2'·꽉 찬 줄, 모르는 kind, r 4, 조각이 쌓인 칸과 겹침·판 밖, next 1개, bag 중복·9개, 점수 음수·실수, state가 배열; 최악 크기 < 1KB.
+- `test/blocks_input_test.dart`: AutoRepeat 170ms 전 0번, 170에 1번, 그 뒤 50마다, 긴 dt 최대 5, 다른 버튼 누르면 바뀜, 다른 버튼 떼도 계속, clear.
+- `test/blocks_page_test.dart`(`Random(seed)` 주입, `pump(Duration)`만): 시작하면 조각이 800ms 뒤 한 칸 내려감; 왼쪽 버튼 1번 = 한 칸, 누르고 있기 → 170ms 뒤 반복, 떼면 멈춤; 돌리기·떨어뜨리기(점수 증가 표시); 판 탭 = 돌리기, 가로 끌기 = 이동, 아래로 빠르게 밀기 = 떨어뜨리기; 키보드; ‖ → 04 시트 동안 몇 초 pump해도 조각 그대로(A-6) → 계속하기 → 다시 떨어짐; ? 규칙 시트도 같음; 생명주기 inactive만 → 멈춤 + 저장 → resumed → 04 시트; hidden → 저장; 뒤로 → 저장(progress score) → 홈 카드 "· N점"; `ResumeGame` → 04 시트부터, 같은 판 복원; 손상 저장 → 새 판 + 키 삭제; 게임 끝(거의 찬 판을 저장으로 주입하고 떨어뜨리기) → 16 카드 "게임이 끝났어요"·"점수"·detail·"다시 하기", 기록 bestScore, 저장 삭제, 이후 뒤로·생명주기에 저장 부활 없음; '다시 하기' → 새 판이 달림; 정보 줄(시간) 없음; 3초 pump 동안 페이지 build 횟수 그대로(A-8).
+- 접근성·크기: 393×852 / 375×667 / 320×568 × 글자 1.0·1.3·2.0 × en/ko 넘침 없음; 버튼 5개 라벨·`onTap` 시맨틱 동작; 판 라벨.
+- 고칠 기존 테스트: `home_test`의 enabled 목록 → `[sudoku, blocks]`, `registry_test` 블록 enabled + `BlocksPage`, `result_dialog_test`에 subtitle/detail/newGameLabel, `game_scaffold_test`에 `showInfo: false`, `source_rules_test`(B-1), `l10n_test` 그대로.
+- 통합 테스트 `integration_test/blocks_flow_test.dart`(Linux, xvfb): 홈 → 블록 내리기 → 떨어뜨리기 2번 → 뒤로 → 앱 다시 띄움 → 이어 하기 카드에 블록 → 누르면 04 시트 → 계속하기 → 점수 그대로.
+
+### D. 검정 스레드에 넘기는 메모
+
+- 게임 고리: Ticker가 멈춤·시트·생명주기·뒤로(저장 대기)·끝에서 정말 멈추는지, `dispose` 뒤 콜백 없음, 남는 Timer 없음.
+- 놓임 지연 무한 끌기 불가(15번 + 가장 낮은 줄 규칙), 위로 차기로 무한히 오르기 불가. 아래로 1 차기는 내려가기만 하므로 끌기에 쓸 수 없다.
+- `fromJson`의 모든 접근이 형 검사 안, 겹친 조각·꽉 찬 줄 거부.
+- 성능: 프레임마다 build 없음, `RepaintBoundary` 3곳, painter가 매 프레임 새 객체를 만들지 않음.
+- 상표: 9종·9×16·한 색·그림자 조각 없음·'테트리스' 글자 없음. Figma 11 둘째 미리보기의 4칸 일자는 의도된 차이(A-3).

@@ -285,5 +285,29 @@
         "type": "int"
       }
     }
-  }
+  },
+  "blocksNext": "Next",
+  "blocksScore": "Score",
+  "blocksLines": "Lines",
+  "blocksLevel": "Level",
+  "blocksLeft": "Left",
+  "blocksRotate": "Rotate",
+  "blocksRight": "Right",
+  "blocksSoftDrop": "Down",
+  "blocksHardDrop": "Drop",
+  "blocksHint": "Swipe or tap the board to play",
+  "blocksBoard": "Block board",
+  "blocksResultDetail": "Best {best} · Lines {lines}",
+  "@blocksResultDetail": {
+    "description": "Line under the score on the block game result card",
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "lines": {
+        "type": "String"
+      }
+    }
+  },
+  "playAgain": "Play again"
 }

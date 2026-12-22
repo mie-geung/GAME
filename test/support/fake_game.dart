@@ -23,6 +23,9 @@ class FakeGames {
   /// true면 onSave가 예외를 던진다(저장 실패 흉내).
   bool failSave = false;
 
+  /// GameScaffold.showInfo로 넘길 값.
+  bool showInfo = true;
+
   /// 난이도 있는 가짜 게임(스도쿠 자리).
   late final GameInfo withDifficulty = _info(GameId.sudoku);
 
@@ -149,6 +152,7 @@ class FakeGamePageState extends State<FakeGamePage> {
       isOver: isOver,
       onSave: save,
       onPausedChanged: (p) => lastPaused = p,
+      showInfo: widget.games.showInfo,
       onNewGame: (d) {
         final old = clock;
         setState(() => _reset(d));

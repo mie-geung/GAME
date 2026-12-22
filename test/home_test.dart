@@ -22,15 +22,15 @@ void main() {
   });
 
   testWidgets('꺼진 게임의 저장은 이어 하기 카드에 나오지 않는다', (tester) async {
-    // 블록 내리기는 아직(M1) 꺼져 있다.
+    // 지뢰 찾기는 아직(M2) 꺼져 있다.
     final storage = MemoryStorage({
-      'save.blocks': saveJson('blocks', progress: null),
+      'save.mines': saveJson('mines', difficulty: 'easy', progress: null),
     });
     await pumpGameApp(tester, storage: storage);
     expect(find.text('이어 하기'), findsNothing);
   });
 
-  testWidgets('6개 게임이 Figma 순서이고, 스도쿠만 켜져 있다', (tester) async {
+  testWidgets('6개 게임이 Figma 순서이고, 스도쿠·블록 내리기만 켜져 있다', (tester) async {
     expect(gameRegistry.map((g) => g.id.name), [
       'sudoku',
       'blocks',
@@ -41,6 +41,7 @@ void main() {
     ]);
     expect(gameRegistry.where((g) => g.enabled).map((g) => g.id.name), [
       'sudoku',
+      'blocks',
     ]);
   });
 

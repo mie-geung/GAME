@@ -39,7 +39,7 @@
   "resultWon": "이겼어요",
   "resultLost": "졌어요",
   "resultDraw": "비겼어요",
-  "resultGameOver": "게임 끝",
+  "resultGameOver": "게임이 끝났어요",
   "progressCellsLeft": "{count}칸 남음",
   "progressScore": "{score}점",
   "progressMinesLeft": "지뢰 {count}개 남음",
@@ -103,5 +103,18 @@
   "sudokuCellEmpty": "빈칸",
   "sudokuCellNotes": "빈칸, 메모 {notes}",
   "sudokuEnterDigit": "{digit} 넣기",
-  "sudokuNoteDigit": "메모 {digit}"
+  "sudokuNoteDigit": "메모 {digit}",
+  "blocksNext": "다음",
+  "blocksScore": "점수",
+  "blocksLines": "줄",
+  "blocksLevel": "단계",
+  "blocksLeft": "왼쪽",
+  "blocksRotate": "돌리기",
+  "blocksRight": "오른쪽",
+  "blocksSoftDrop": "내리기",
+  "blocksHardDrop": "떨어뜨리기",
+  "blocksHint": "판을 밀거나 눌러도 움직여요",
+  "blocksBoard": "블록 판",
+  "blocksResultDetail": "최고 점수 {best} · 줄 {lines}",
+  "playAgain": "다시 하기"
 }

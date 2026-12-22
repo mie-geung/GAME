@@ -7,6 +7,7 @@ import '../core/records.dart';
 import '../core/save_store.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/game_icons.dart';
+import 'blocks/blocks_page.dart';
 import 'sudoku/sudoku_page.dart';
 
 /// 게임 화면을 여는 방법.
@@ -161,7 +162,8 @@ final List<GameInfo> gameRegistry = [
     name: (l) => l.blocksName,
     tagline: (l) => l.blocksTagline,
     rules: (l) => [l.blocksRule1, l.blocksRule2, l.blocksRule3],
-    buildPage: _notYet,
+    enabled: true,
+    buildPage: (launch) => BlocksPage(launch: launch),
     homeSummary: bestScoreSummary,
     recordSummary: (l, r) =>
         l.recordBestScore(_numberOrDash(l, r.bucket(null).bestScore)),

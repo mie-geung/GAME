@@ -14,8 +14,9 @@ Future<FakeGames> _open(
   WidgetTester tester, {
   bool difficulty = false,
   MemoryStorage? storage,
+  bool showInfo = true,
 }) async {
-  final fakes = FakeGames();
+  final fakes = FakeGames()..showInfo = showInfo;
   await pumpGameApp(
     tester,
     storage: storage ?? MemoryStorage(),
@@ -42,6 +43,18 @@ void main() {
     expect(find.byTooltip('뒤로'), findsOneWidget);
     expect(find.byTooltip('규칙 보기'), findsOneWidget);
     expect(find.byTooltip('멈춤'), findsOneWidget);
+    await unmount(tester);
+  });
+
+  testWidgets('showInfo: false면 정보 줄(왼쪽 글·시간) 대신 빈칸 20', (tester) async {
+    await _open(tester, difficulty: true, showInfo: false);
+    expect(find.text('스도쿠'), findsOneWidget);
+    expect(find.text('normal'), findsNothing);
+    expect(find.text('00:00'), findsNothing);
+    // 위 막대(48) 아래 20 뒤에 판이 온다.
+    expect(tester.getTopLeft(find.byKey(const ValueKey('fake-moves'))).dy, 68);
+    // 시계는 보이지 않아도 잰다.
+    expect(fakePage(tester).clock.isRunning, isTrue);
     await unmount(tester);
   });
 
