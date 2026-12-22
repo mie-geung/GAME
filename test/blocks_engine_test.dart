@@ -128,6 +128,91 @@ void main() {
       expect(e.y, 14);
     });
 
+    test('나온 자리에서 바로 돌린다: 빈 판에서 모든 조각', () {
+      for (final k in PieceKind.values) {
+        if (isSymmetric(k)) continue;
+        final (sx, sy) = spawnOf(k);
+        final e = blocksFrom(blocksState(kind: k.name, x: sx, y: sy));
+        // 네 번 연달아 돌려도 매번 돌아가고, 칸은 언제나 판 안이다.
+        for (var i = 1; i <= 4; i++) {
+          expect(e.rotate(), isTrue, reason: '${k.name} $i번째');
+          expect(e.rotation, i & 3, reason: k.name);
+          for (final (cx, cy) in e.pieceCells) {
+            expect(cx >= 0 && cx < 9 && cy >= 0 && cy < 16, isTrue);
+          }
+        }
+        expect(e.score, 0, reason: '아래 차기는 점수를 주지 않는다');
+      }
+    });
+
+    test('나온 i3는 아래로 1 차기로 선다(판 위로 나가지 않음)', () {
+      final (sx, sy) = spawnOf(PieceKind.i3);
+      expect((sx, sy), (3, -1));
+      final e = blocksFrom(blocksState(kind: 'i3', x: sx, y: sy));
+      expect(e.rotate(), isTrue);
+      expect((e.rotation, e.x, e.y), (1, 3, 0));
+      expect(e.pieceCells.toSet(), {(4, 0), (4, 1), (4, 2)});
+      // 다시 돌리면 제자리(가로는 1행), 더 내려가지 않는다.
+      expect(e.rotate(), isTrue);
+      expect((e.rotation, e.x, e.y), (2, 3, 0));
+    });
+
+    test('나온 줄에서 벽에 붙여도 돌린다(왼쪽·오른쪽 벽)', () {
+      for (final k in PieceKind.values) {
+        if (isSymmetric(k)) continue;
+        final (sx, sy) = spawnOf(k);
+        for (final toLeft in [true, false]) {
+          final e = blocksFrom(blocksState(kind: k.name, x: sx, y: sy));
+          while (toLeft ? e.moveLeft() : e.moveRight()) {}
+          expect(e.y, sy);
+          expect(e.rotate(), isTrue, reason: '${k.name} 왼쪽=$toLeft');
+          for (final (cx, cy) in e.pieceCells) {
+            expect(cx >= 0 && cx < 9 && cy >= 0 && cy < 16, isTrue);
+          }
+        }
+      }
+      // i3: 왼쪽 벽(x=0) → (0,0)·옆 차기·위 차기는 판 위로 나가 막히고 아래로 1.
+      final l = blocksFrom(blocksState(kind: 'i3', x: 0, y: -1));
+      expect(l.rotate(), isTrue);
+      expect((l.rotation, l.x, l.y), (1, 0, 0));
+      final r = blocksFrom(blocksState(kind: 'i3', x: 6, y: -1));
+      expect(r.rotate(), isTrue);
+      expect((r.rotation, r.x, r.y), (1, 6, 0));
+    });
+
+    test('아래로 차기는 쌓인 칸으로 밀고 들어가지 않는다', () {
+      // 세운 i3가 들어갈 (4, 2)가 막혀 있으면 돌리지 않고 그대로.
+      final e = blocksFrom(
+        blocksState(kind: 'i3', x: 3, y: -1, rows: {2: '000010000'}),
+      );
+      expect(e.rotate(), isFalse);
+      expect((e.rotation, e.x, e.y), (0, 3, -1));
+      // 옆 칸이 막혀도 같은 결과(어느 차기도 쌓인 칸과 겹치지 않음).
+      for (var c = 0; c < 9; c++) {
+        final rows = {2: List.generate(9, (i) => i == c ? '1' : '0').join()};
+        final f = blocksFrom(blocksState(kind: 'i3', x: 3, y: -1, rows: rows));
+        final ok = f.rotate();
+        expect(ok, c != 4, reason: '열 $c');
+        final filled = {
+          for (var y = 0; y < 16; y++)
+            for (var x = 0; x < 9; x++)
+              if (f.isFilled(x, y)) (x, y),
+        };
+        expect(f.pieceCells.toSet().intersection(filled), isEmpty);
+      }
+    });
+
+    test('아래로 차기로 시간을 끌 수 없다(돌리기만 해도 결국 놓인다)', () {
+      final e = blocksFrom(blocksState(kind: 'i3', x: 3, y: -1));
+      var steps = 0;
+      while (e.lockCount == 0 && steps < 10000) {
+        e.rotate();
+        e.tick(30);
+        steps++;
+      }
+      expect(e.lockCount, 1);
+    });
+
     test('위로 차기를 되풀이해도 계속 오르지 않는다', () {
       final e = blocksFrom(blocksState(kind: 'i3', r: 0, x: 3, y: 14));
       var minY = e.y;

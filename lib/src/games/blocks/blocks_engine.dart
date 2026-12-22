@@ -164,6 +164,8 @@ class BlocksEngine {
         _x += dx;
         _y += dy;
         _afterMove(wasGrounded || up);
+        // 아래로 차기는 한 칸 내려간 것과 같다(더 낮은 줄이면 놓임 지연 횟수 초기화).
+        if (dy > 0) _afterDown();
         return true;
       }
     }

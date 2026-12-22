@@ -148,6 +148,7 @@ class RefEngine {
       (-2, 0),
       (2, 0),
       (0, -1),
+      (0, 1),
     ]) {
       // 구현이 더한 규칙: 놓임 지연 횟수를 다 쓰면 위로 차기 없음.
       if (dy < 0 && resets >= 15) continue;
@@ -156,6 +157,7 @@ class RefEngine {
         px += dx;
         py += dy;
         resetLock(g || dy < 0);
+        if (dy > 0) wentDown();
         return true;
       }
     }
