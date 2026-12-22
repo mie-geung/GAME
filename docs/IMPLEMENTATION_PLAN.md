@@ -83,7 +83,7 @@ lib/
 
 ## 2. 디자인 값 (Figma G0)
 
-- 색: ink `#2C2C2C`, red `#FF383C`(틀린 숫자·깃발·오목 마지막 수·기록 지우기), sub `#757575`, border `#D9D9D9`, divider `#E6E6E6`, surface `#F5F5F5`, surface2 `#F0F0F0`, white, blue `#5CA2F0`(스도쿠 사용자 입력), blockLanded `#C8C8C8`, cardRed `#E0524F`.
+- 색: ink `#2C2C2C`, red `#FF383C`(틀린 숫자·깃발·오목 마지막 수·기록 지우기), sub `#6B6B6B`(M5에서 `#757575`를 대비 4.5:1 때문에 조금 짙게 — 'M5 계획 확인 결과' B-2, Figma도 같이 바꿈), border `#D9D9D9`, divider `#E6E6E6`, surface `#F5F5F5`, surface2 `#F0F0F0`, white, blue `#5CA2F0`(스도쿠 사용자 입력), blockLanded `#C8C8C8`, cardRed `#E0524F`.
 - 숫자 합치기 타일 회색 단계: 2 `#FFFFFF`(테두리 `#E6E6E6`), 4 `#E6E6E6`, 8 `#CFCFCF`, 16 `#B0B0B0`, 32 `#8F8F8F`, 64 `#6E6E6E`, 128 `#4D4D4D`, 256 `#3A3A3A`, 512 이상 `#2C2C2C`. 16 이상 흰 글자.
 - 크기: 화면 393×852 기준, 좌우 여백 16(게임 판)·24(목록), 카드 모서리 12, 버튼 알약(높이 52), 시트 위 모서리 20, 움직임 250ms easeOutCubic.
 - 홈(M4.5부터 Figma `01 홈 v2`, 옛 목록 홈 01은 없어짐): 게임 하나가 화면 전체에 크게(도형 그림·이름·설명·기록 요약·가운데 START), 옆으로 밀면 다음 게임, 아래 점 6개. 위 왼쪽 작은 `GAME` 로고, 오른쪽 기록과 설정 아이콘. 하던 판이 있으면 START 아래 "이어서 해요 · 보통 · 12:34 · 진행" 한 줄. 상세는 'M4.5 계획 확인 결과'.
@@ -118,7 +118,7 @@ lib/
 - 회전: 시계 방향만, 벽 차기 시도 순서 (0,0) → 왼쪽 1 → 오른쪽 1 → 왼쪽 2 → 오른쪽 2 → 위로 1 → 아래로 1(검정 후 추가: 나온 줄에서도 돌릴 수 있게, 아래 B-2).
 - 낙하 속도: 단계 L에서 `max(100, 800 - (L-1)*70)` ms. 단계 = `1 + 지운 줄 ~/ 10`(최대 99).
 - 점수: 한 번에 지운 줄 1/2/3/4 → 100/300/500/800 × (놓기 전 단계), 내리기 칸당 1, 떨어뜨리기 칸당 2.
-- 놓임 지연: 바닥에 닿은 뒤 400ms(움직이거나 돌리면 다시, 최대 15번 — 더 낮은 줄에 닿으면 횟수 초기화).
+- 놓임 지연: 바닥에 닿은 뒤 400ms(움직이거나 돌리면 다시, 최대 15번 — 더 낮은 줄에 닿으면 횟수 초기화). 15번을 다 쓴 뒤에는 조각이 잠깐 공중에 떠도 쌓인 지연 시간을 0으로 되돌리지 않고 이어서 센다(무한 끌기 막기, M2 검정 NOTE M2-3601 — 코드가 이 규칙).
 - 끝: 새 조각이 나올 자리가 막히면 게임 끝(16). 최고 점수 기록.
 - 조작: 아래 5 버튼(왼쪽·돌리기·오른쪽·내리기·떨어뜨리기; 왼쪽·오른쪽·내리기는 누르고 있으면 170ms 뒤 50ms마다 반복), 판 위 제스처(가로 끌기 = 칸 이동, 탭 = 돌리기, 아래로 빠르게 밀기 = 떨어뜨리기), 키보드.
 - 엔진은 `tick(dtMs)`와 입력 메서드만 가진 순수 Dart(시간은 밖에서 주입). 화면은 `Ticker`.
@@ -149,12 +149,13 @@ lib/
 - 테스트: 'M4.5 계획 확인 결과 > C'. 홈을 거치는 기존 테스트(이어 하기 카드·목록 줄 탭)는 모두 새 START로 바꾼다.
 
 ### M5 점검·출시 준비 (PR 6)
-- 통합 테스트(Linux): 각 게임 시작 → 몇 수 → 앱 재시작(저장 유지) → 이어 하기.
-- 접근성: 모든 버튼 `Semantics` 라벨, 글자 크기 1.3배에서 넘침 없음, 터치 영역 ≥ 44.
-- 성능: 블록 내리기 60fps 유지(불필요한 rebuild 없음, `RepaintBoundary`), 오목 AI 시간 측정 테스트.
-- 상표 점검 문서 `docs/trademark-check.md`, 스토어 문구 초안(en/ko) `docs/store.md`, 개인정보 처리방침 초안(수집 없음).
-- 앱 아이콘(직접 그린 단순한 로고)과 스플래시(흰 바탕).
-- README 갱신.
+상세 결정은 아래 'M5 계획 확인 결과'를 따른다(이 절과 다르면 그 절이 우선). 브랜치 `m5-release-prep`, PR 하나.
+- 통합 테스트(Linux): 게임별 흐름(시작 → 몇 수 → 앱 재시작 → 이어 하기)은 M1~M4.5에서 이미 있다. M5는 **새 홈에서 6개 게임을 차례로 다 해 보는** `integration_test/all_games_flow_test.dart`를 더한다.
+- 접근성: 모든 버튼 라벨, 글자 1.3배 넘침 없음, 터치 영역 ≥ 44(예외는 `docs/accessibility.md`에 이유와 함께). 대비: 보조 글자색 `sub`를 `#6B6B6B`로(4.5:1), 빨강·스도쿠 파랑은 예외로 기록. 지뢰 깃발 칸의 엉뚱한 화면 읽기 동작 정리, 블록 내리기 Tab+Space 문제 고침.
+- 오목 쉬움: 상대 다섯 막기가 실제로 약 50%가 되게 고침.
+- 성능: 블록 내리기 rebuild·RepaintBoundary(이미 테스트), 오목 AI·스도쿠 생성 시간(이미 테스트) + 엔진 속도 테스트 하나 더, 기기 측정 방법 문서화.
+- 출시 준비: 앱 아이콘(흰 바탕 + `GAME` 글자 + 밑줄, 스크립트로 생성), 스플래시 흰 바탕(다크 모드에서도), iOS `PrivacyInfo.xcprivacy`·iPhone 전용·암호화 신고 생략, Android 출시 서명 자리(비밀 값은 저장소에 없음), CI 액션 SHA 고정.
+- 문서: `docs/trademark-check.md`, `docs/store.md`(en/ko), `docs/privacy.md`(개인정보 처리방침, 수집 없음), `docs/accessibility.md`, `docs/release.md`(사용자가 직접 할 출시 단계), README 다시 씀.
 
 ## 4. Figma 화면 노드 (파일 키 `wBVDfO5SCn7n6MHzjtJ0Wr`)
 
@@ -1575,3 +1576,215 @@ Future<void> tapHomeStart(WidgetTester tester, GameId id);
 
 - 멈춤 시트(04)·결과 카드(06)의 아래 버튼 글 "목록으로 / Back to list" → **"처음으로 / Home"**(홈이 더 이상 목록이 아님). 키 `backToList` → `backToHome`, `PauseAction.backToHome`. 위 본문의 '목록으로'는 이 글로 읽는다.
 - 홈 키보드: Enter·Space는 홈 자체에 포커스가 있을 때만 START, 옆 페이지는 `ExcludeFocus`, 넘기면 START 포커스가 새 페이지로 따라감. 빈 기록 요약 자리는 시맨틱에서 뺌. 상세는 `docs/qa/m45-audit.md`.
+
+## M5 계획 확인 결과 (계획 확인 스레드)
+
+2026-12-22. M5 글을 main(M4.5 머지 후)의 `lib/src`(theme·widgets·게임 6개·home), 테스트(`test/`·`integration_test/` 8개), 플랫폼 파일(`android/`·`ios/`·`.github/workflows/ci.yaml`), 오케스트레이터가 넘긴 남은 일 목록, `docs/qa/m0~m45-audit.md`의 NOTE 전부와 대조했다. 형제 앱 DAY(`/home/user/day`)의 아이콘 스크립트·`PrivacyInfo.xcprivacy`·출시 문서는 참고만 했다(읽기 전용).
+아래 결정이 M5 개발의 기준이다. 본문과 다르면 이 절을 따른다(본문 2장 sub 색, M2 놓임 지연 글, M5 본문은 그 자리에서 고쳤다).
+
+### A. 찾은 문제와 위험 (먼저 읽기)
+
+1. **앱 코드는 조금만 바꾼다.** M5의 코드 변경은 B-1 표의 6가지뿐이다(색 하나, 블록 키, 지뢰 시맨틱, 오목 쉬움, 영어 설명 3개, arb 설명). 나머지는 플랫폼 파일·문서·테스트. 새 패키지 없음(아이콘은 Python 스크립트, `flutter_launcher_icons` 안 씀).
+2. **iOS는 이 컨테이너·CI에서 빌드할 수 없다**(macOS 없음, macOS 러너는 비용 때문에 안 씀). `project.pbxproj`를 손으로 고치는 B-7은 실수해도 CI가 못 잡는다 → `test/release_files_test.dart`(C)로 글자 수준 검사를 하고, 첫 Xcode 빌드는 사용자 단계(`docs/release.md`)로 적는다.
+3. **오목 쉬움을 바꾸면 무작위 호출 순서가 바뀐다.** `omok_ai_test`·`omok_audit_test`의 기준 엔진(쉬움 부분)과 seed에 기대는 기대값을 같이 고친다. 상대 다섯 위협이 **없을** 때의 호출 순서는 그대로라서(`nextBool`을 부르지 않음) 오목 통합 테스트·첫 수는 바뀌지 않는다.
+4. **sub 색을 바꾸면 Figma와 다르게 된다** → 오케스트레이터가 Figma의 `#757575`를 전부 `#6B6B6B`로 바꾼다(이 스레드·개발·검정 스레드는 Figma 쓰기 금지). 코드 테스트는 색 이름(`GameColors.sub`)만 보므로 깨지지 않는다.
+5. **블록 내리기 Tab+Space(M2-3630)**: 위 막대 버튼에 포커스가 있으면 Space가 앱 맨 위 `Shortcuts`(Space → ActivateIntent)로 가서 버튼(뒤로·규칙·멈춤)을 누른다. 판의 `Focus`는 그 버튼의 조상이 아니라 키를 못 받는다(B-3).
+6. **영어 홈 설명 줄바꿈**: Inter 15에서 "Read the numbers, avoid the mines" 249px, "Five in a row against the computer" 244px → 320 폭(글자 줄 272) × 글자 1.3배에서 두 줄. 위젯 테스트는 Ahem 글꼴이라 폭을 잴 수 없다 → 테스트에서 Inter를 직접 읽어 잰다(B-5, C).
+7. **Linux 통합 테스트에서 블록 내리기는 `pumpAndSettle`이 끝나지 않는다**(Ticker). 6게임 흐름 테스트에서 블록 화면에 있는 동안은 `pump(Duration)`만 쓴다(`blocks_flow_test.dart` 방식).
+
+### B. 결정 사항
+
+#### B-1. 남은 일 처리표 (넘겨받은 목록 + audit NOTE 전부)
+
+| 항목 (출처) | 결정 | 내용 |
+|---|---|---|
+| 보조 글자 대비 4.23:1 (M0-1865) | **고침** | B-2: `sub` `#757575` → `#6B6B6B` |
+| 빨강 대비 3.57:1 (M0-1862) | **예외** | B-2 |
+| 스도쿠 파랑 대비 2.66:1 (M1-3045) | **예외** | B-2 |
+| 데스크톱 Tab+Space (M2-3630) | **고침** | B-3 |
+| 오목 쉬움 실제 막기 약 80% (M4-2521~2524, 3047) | **고침** | B-4: 정확히 50% |
+| 영어 홈 설명 두 줄 | **고침** | B-5: 영어 문구 3개 줄임 |
+| 지뢰 깃발 칸 '길게 누르기: 열기' 힌트가 아무것도 안 함 (M3-3008) | **고침** | B-6 |
+| arb `continueSemantics` 설명 "continue card" (M4.5 L10N-8) | **고침** | 설명만 "Screen reader label for the home START button when the game has a saved game" → `flutter gen-l10n` |
+| m45-audit SEC-5 "CI 안 돎" (M2-3645·M3-3010·M4-3054·M0-2586 같은 뜻) | **고침(글)** | 지난 기록은 그대로 두고 `docs/qa/m45-audit.md` NOTE 목록 끝에 한 줄: "(M5에서 바로잡음) GitHub 결제가 풀려 CI가 다시 돈다 — M4.5 머지 후 main의 check·android 초록." |
+| 계획 글: 15번 뒤 공중 지연 누적 (M2-3601) | **고침(글)** | 본문 M2 놓임 지연 줄에 적었다 |
+| iOS PrivacyInfo.xcprivacy (M0-2564, B-17) | **고침** | B-7 |
+| iPad 방향 (M0-2563) | **고침** | B-7: iPhone 전용(`TARGETED_DEVICE_FAMILY = 1`) |
+| 릴리스 서명이 debug 키 (M0-2559) | **고침(자리만)** | B-8: `key.properties`가 있으면 그것으로 서명. 비밀 값은 사용자가 만든다 |
+| Actions 태그 고정 (M0-2585) | **고침** | B-9: 커밋 SHA로 고정 |
+| 앱 아이콘·스플래시 (M5 본문) | **고침** | B-10, B-11 |
+| iOS 클릭 소리 무음 (M0-1070, B-8) | **예외(문서)** | iOS `SystemSoundType.click`은 기기의 '키보드 클릭' 설정과 무음 스위치를 따른다(끄여 있으면 안 들림). 진동은 따로 동작. 코드 그대로, `docs/release.md`의 실기기 확인 목록에 "소리 켜기 + 무음 스위치 끔 + 키보드 클릭 켬에서 탭 소리" 한 줄 |
+| 스도쿠 숫자판 폭 40 < 44 (M1-3044, A-8) | **예외** | 높이 56, 9개 한 줄(Figma). `docs/accessibility.md` |
+| 지뢰 어려움 320 폭 칸 ≈19 (M3-3007) | **예외** | 깃발 모드·코드로 정확한 탭 부담을 줄임, 쉬움·보통 선택 가능. 문서 |
+| 오목 320 폭 칸 20.8 (M4-3052) | **예외** | 그 크기에서만 '두 번 눌러 두기'(M4 A-5). 문서 |
+| 솔리테어 아주 낮은 화면 19장 열 넘침 (M4-3051) | **예외** | 판 높이 < 약 300에서만 생김. 세로 고정 앱이라 보통 휴대폰에서는 닿지 않는다(320×568 글자 2.0에서 판 높이를 개발 때 재서 문서에 적는다). 문서 |
+| 스도쿠 메모 모드에서 다 쓴 숫자 막힘 | **예외(그대로)** | 9개 다 맞게 놓인 숫자는 어느 빈칸의 후보도 될 수 없어 메모가 뜻이 없다. 지금 동작이 맞다. M1-3049(다 쓴 숫자로 틀린 칸 지우기 불가)도 지우기 버튼이 있어 그대로 |
+| 256KB 넘는 저장 키를 안 지움 (M0-0148·1065) | **예외** | 실제 상태는 수 KB라 닿지 않음. 지우지 않는 쪽이 안전(읽기 실패 = 새 게임) |
+| 결과 카드 지연(300~600ms) 중 프로세스 종료 시 기록 누락 (M3-3002·M4-3049) | **예외** | 저장이 이미 지워져 끝난 판이 살아나지 않는 쪽이 안전. 창이 짧아 드묾 |
+| 숫자 합치기: 목표 카드 대기 중 나가면 카드가 다시 안 뜸 | **예외** | 목표 달성 표시(`target`)는 저장되고 판은 '계속하기'와 같은 상태로 이어진다. 축하 카드 하나만 빠짐 |
+| 오목 inactive 동안 컴퓨터가 둠 (M4-3048) | **예외** | 턴제라 시간 손해 없음, 저장 맞음 |
+| 솔리테어 '더 둘 곳 없음' 안내 없음 (M4-3050) | **범위 밖** | v1 이후 후보로 `docs/release.md` '다음 버전 후보'에 적음 |
+| 화면 읽기로 솔리테어 끌기 대상 고르기 없음 (M4-3053) | **예외** | 탭 자동 이동으로 모든 이동이 가능 |
+| 홈 화살표 키가 설정 포커스에서도 넘김 (KB-11), 안드로이드 알림 범위 (A11Y-8) | **예외** | M4.5 검정 판단 그대로 |
+| Figma 04·06 글 "목록으로" (DS-6) | **오케스트레이터(Figma)** | 앱은 "처음으로". Figma 고치기는 오케스트레이터 |
+| 그 밖의 NOTE(M0 시계 1초 늦음·손상 last 빈 요약·played 검사 없음·언어 첫째만·debugPrint·M1~M4 디자인 의도 차이·M3 00:00 기록·131072 상한·되돌리기 다시 뽑기·첫 탭 전 깃발·오른쪽 클릭·솔리테어 끌기 중 다른 손가락·M2 Paint/Ticker/포인터 취소·점수표) | **예외(그대로)** | 각 audit의 판단 그대로. `docs/qa/m5-audit.md`에서 한 줄씩 '확인함'으로 다시 적는다(검정 스레드) |
+| `omokHintHard` en/ko 뜻 (M0-3266) | **이미 고쳐짐** | en "The computer looks two moves ahead" / ko "두 수 앞을 봐요" |
+
+#### B-2. 색 대비 (WCAG 2.x, 스크립트로 잰 값)
+
+| 색 | 흰 | surface F5 | surface2 F0 | divider E6 |
+|---|---|---|---|---|
+| sub `#757575`(지금) | 4.61 | 4.23 | 4.04 | 3.69 |
+| **sub `#6B6B6B`(M5)** | **5.33** | **4.89** | **4.68** | 4.27 |
+| red `#FF383C` | 3.57 | 3.27 | 3.13 | 2.86 |
+| blue `#5CA2F0` | 2.66 | 2.44 | 2.34 | 2.13 |
+
+- **sub → `#6B6B6B`로 바꾼다.** 밝기 L* 약 49 → 45로 눈으로는 거의 같은 회색이고, 아이콘 상자·'최고 기록' 알약·난이도 줄(옅은 바탕) 위 작은 글자가 AA 4.5를 넘는다. 바꾸는 곳은 `GameColors.sub` 한 줄(테마 파일)과 그 주석. 스도쿠 메모 글자가 선택 칸(E6) 위에서 4.27로 남는 것은 문서에 예외(메모는 보조 정보, 칸을 벗어나면 4.89).
+  - 오케스트레이터: Figma 파일의 `#757575` 채우기를 모두 `#6B6B6B`로 바꾼다(00 디자인 메모의 색표 포함).
+- **red `#FF383C`는 그대로(예외).** 3:1은 넘는다(그래픽 요소 기준 충족: 깃발·점·지뢰 바탕). 글자로 쓰이는 두 곳의 이유: '기록 지우기'는 뜻이 글자로 있고 확인 대화상자가 한 번 더 물음; 스도쿠 틀린 숫자는 화면 읽기가 "틀림"으로 읽음. 짙게 바꾸면 Figma의 경고 색 느낌이 바뀌어(`#D93033` 정도가 필요) '거의 같은 색' 조건을 못 지킨다.
+- **blue `#5CA2F0`는 그대로(예외).** 4.5:1을 맞추려면 `#2F7BD8`보다 짙어야 해서 Figma 색과 눈에 띄게 달라진다. 파랑은 '내가 넣은 숫자'라는 출처만 알리고(숫자 값은 먹색·파랑 어느 쪽이든 읽힘), 화면 읽기는 처음 숫자에 "처음 숫자"를 붙여 구분한다. 22px 숫자(칸의 55%). 사용자가 나중에 더 짙은 파랑을 원하면 Figma부터 바꾼다 — `docs/accessibility.md`에 적는다.
+
+#### B-3. 블록 내리기 키보드 (Tab+Space)
+
+- `BlocksPageState.build`: 반환하는 `GameScaffold`를 바깥 `Focus(canRequestFocus: false, skipTraversal: true, onKeyEvent: _onKey, child: GameScaffold(...))`로 감싼다. 판의 `Focus(autofocus: true)`는 남기되 **`onKeyEvent`는 뺀다**(같은 키를 두 번 처리하지 않게). 키는 포커스된 노드부터 조상으로 올라가므로, 위 막대 버튼에 포커스가 있어도 앱 맨 위 `Shortcuts`보다 먼저 이 `Focus`가 받는다.
+- 결과: 화살표·Space·X·Esc·P는 어디에 포커스가 있든 게임 동작. **Enter·NumpadEnter는 처리하지 않으므로** 포커스된 위 막대 버튼은 Enter로 누를 수 있다(키보드로 버튼을 쓰는 길 유지). 시트(03·04)는 다른 route라 이 `Focus`의 자식이 아니다 → 시트 안의 Space·Enter는 그대로 시트 버튼.
+- 끝난 판(`isOver`) 처리·키 반복 규칙은 지금 `_onKey` 그대로. 다른 5개 게임은 턴제라 바꾸지 않는다(Space로 포커스된 버튼을 누르는 것이 보통 동작).
+
+#### B-4. 오목 쉬움 = 상대 다섯 막기 정확히 50%
+
+```dart
+case Difficulty.easy:
+  if (block != null) {
+    if (random.nextBool()) return block;
+    // 막지 않기로 한 판: 상대가 다섯을 만드는 칸은 모두 뺀 뒤 위 3개 중 무작위.
+    final rest = [for (final (i, _) in ranked) if (!_makesFive(e, i, opp)) i];
+    if (rest.isEmpty) return block;
+    return rest[random.nextInt(min(omokEasyTop, rest.length))];
+  }
+  final k = min(omokEasyTop, ranked.length);
+  return ranked[random.nextInt(k)].$1;
+```
+- ①(내가 바로 다섯)은 그대로 먼저. 상대 다섯 위협이 없을 때는 지금과 똑같다(무작위 호출 순서 같음).
+- `_makesFive(opp)` 검사는 후보 전부에 하므로 위협 칸이 둘(열린 넷)이어도 '안 막기' 쪽은 둘 다 피한다. 비용: 후보 ≤ 225 × 4방향, 수 ms 안.
+- 계획 본문 M4 "쉬움(위 3수 중 무작위, 막기 50%)"와 M4 B-7 ②③ 글은 이 동작을 뜻하는 것으로 읽는다.
+
+#### B-5. 영어 홈 설명 (en만, ko 그대로)
+
+| 키 | 지금 | M5 | Inter 15 폭(×1.3) |
+|---|---|---|---|
+| `minesTagline` | Read the numbers, avoid the mines | **Read numbers, dodge mines** | 203 (264) |
+| `mergeTagline` | Slide equal numbers together | **Slide and merge numbers** | 182 (236) |
+| `omokTagline` | Five in a row against the computer | **Five in a row vs. computer** | 186 (242) |
+
+- 기준: 320 폭의 글자 줄(272) × 글자 1.3배에서 한 줄. 나머지 3개(스도쿠 200·블록 247·솔리테어 196, ×1.3)는 그대로. 규칙 시트 등 다른 곳에서 같은 키를 쓰면 같이 바뀐다(`grep`으로 확인). 이 문구를 찾는 테스트가 있으면 새 문구로.
+
+#### B-6. 지뢰 칸 화면 읽기 동작 = 실제 동작과 같게
+
+`MinesBoard`에서 칸마다 `onTap`/`onLongPress`를 넘길 때, **아무 일도 안 하는 동작은 `null`**로 넘긴다(시맨틱 동작·힌트가 사라짐). 페이지 규칙(`tapCell`·`longPressCell`)과 같은 조건:
+- 탭: 열린 칸(코드) → 있음; 닫힌 칸 + 깃발 모드 → 있음(깃발 꽂기/뽑기); 닫힌 칸 + 열기 모드 + 깃발 → **없음**; 그 밖 → 있음.
+- 길게 누르기: 열린 칸 → **없음**; 깃발 모드 + 깃발 칸 → **없음**; 그 밖 → 있음(힌트: 깃발 모드면 '열기', 아니면 '깃발').
+- 손가락 제스처(`GestureDetector`/recognizer)는 지금 그대로 두고 시맨틱에만 적용해도 된다(어느 쪽이든 동작 결과 같음). 끝난 판은 지금처럼 모두 없음.
+
+#### B-7. iOS
+
+- **`ios/Runner/PrivacyInfo.xcprivacy`** (새 파일): `NSPrivacyTracking` false, `NSPrivacyTrackingDomains` 빈 배열, `NSPrivacyCollectedDataTypes` 빈 배열, `NSPrivacyAccessedAPITypes` = [{`NSPrivacyAccessedAPICategoryUserDefaults`, 이유 [`CA92.1`]}]. (DAY 파일과 같은 형식, 단 GAME은 앱 그룹이 없어 `1C8F.1`은 넣지 않는다. `shared_preferences_foundation`·Flutter 엔진도 자기 매니페스트가 있지만 앱 쪽에도 적는다.)
+- **`project.pbxproj`에 등록**(안 하면 번들에 안 들어감). 24자리 16진 ID 두 개를 새로 정해(파일 안에 없는 값, 예: `4D5E00000000000000000001`/`…02`):
+  1. `PBXBuildFile` 절: `…01 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = …02 /* PrivacyInfo.xcprivacy */; };`
+  2. `PBXFileReference` 절: `…02 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };`
+  3. `Runner` 그룹(`97C146F01CF9000F007C117D /* Runner */`)의 `children`에 `…02`.
+  4. Runner 타깃의 `PBXResourcesBuildPhase`(`97C146EC1CF9000F007C117D /* Resources */`)의 `files`에 `…01`.
+- **iPhone 전용**: `TARGETED_DEVICE_FAMILY = "1,2";` 3곳 → `TARGETED_DEVICE_FAMILY = 1;`. Info.plist의 `UISupportedInterfaceOrientations~ipad` 키와 배열을 지운다(세로 고정 앱 + iPad 스크린샷 부담 없음, iPad에서는 iPhone 호환 모드로 돈다). 이유: 계획 '(제안) iPhone 먼저 출시', 앱은 이미 세로 고정.
+- **Info.plist**에 `ITSAppUsesNonExemptEncryption` = `<false/>`(암호화 신고 질문 생략, DAY와 같음).
+- 시작 화면: `LaunchScreen.storyboard` 바탕은 이미 흰색 고정(`red=1 green=1 blue=1`, 다크 모드에서도 흰색) → 그대로. `LaunchImage`는 템플릿의 1×1 투명 그림 그대로(로고 없음 = 흰 화면).
+
+#### B-8. Android 출시 서명 (비밀 값 없음)
+
+- `android/app/build.gradle.kts` 맨 위에 `import java.util.Properties` / `import java.io.FileInputStream`, `android {}` 앞에:
+  ```kotlin
+  // 출시 서명 정보. android/key.properties 는 저장소에 올리지 않는다(.gitignore).
+  val keystoreProperties = Properties()
+  val keystorePropertiesFile = rootProject.file("key.properties")
+  if (keystorePropertiesFile.exists()) {
+      keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+  }
+  ```
+  `android { signingConfigs { create("release") { if (keystorePropertiesFile.exists()) { keyAlias = …["keyAlias"] as String; keyPassword = …; storeFile = file(…["storeFile"] as String); storePassword = … } } } }`, `buildTypes.release.signingConfig = if (keystorePropertiesFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")` + 한국어 주석("key.properties가 없으면 debug 키 — 스토어에 올릴 수 없음"). 템플릿의 영어 TODO 주석은 지운다.
+- `android/key.properties.example`(새 파일, 커밋): `storePassword=여기에_비밀번호` / `keyPassword=…` / `keyAlias=upload` / `storeFile=/절대/경로/upload-keystore.jks` + 주석 "이 파일을 key.properties로 복사해 채운다. 절대 커밋하지 않는다". `.gitignore`의 `key.properties`·`*.jks`·`*.keystore`는 이미 있음(확인함).
+- CI android 잡은 그대로(debug 빌드 + release 매니페스트 INTERNET 검사). key.properties가 없으니 release 설정 블록이 비어도 빌드가 깨지지 않아야 한다 — 그래서 `create("release")` 안을 `if`로 감싼다.
+- 키 만들기(`keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload`), Play 앱 서명, `flutter build appbundle --release`는 `docs/release.md`의 사용자 단계.
+
+#### B-9. CI 액션 SHA 고정
+
+- `.github/workflows/ci.yaml`의 `actions/checkout@v4`(2곳), `subosito/flutter-action@v2`(2곳), `actions/setup-java@v4`, `gradle/actions/setup-gradle@v4`를 지금 그 태그가 가리키는 **커밋 SHA 40자**로 바꾸고 뒤에 `# v4.x.y` 주석. SHA 찾기: `gh api repos/<owner>/<repo>/commits/<tag> --jq .sha`(태그 → 커밋으로 풀림). 같은 태그의 최신 패치 버전을 쓴다. 그 밖의 CI 단계는 그대로.
+
+#### B-10. 앱 아이콘 (직접 그림, AI·외부 이미지 서비스 없음)
+
+- **모양**: 흰 바탕(`#FFFFFF`) 가운데 `GAME` 글자(Inter Bold, 자간 −3%, 먹색 `#2C2C2C`) + 글자 아래 먹색 밑줄. 앱 안 왼쪽 위 로고·DAY 앱 아이콘과 같은 MIE 모양(브랜드 통일). 그라데이션·그림자·다른 색 없음.
+- **스크립트** `tool/make_icons.py`(Python 3 + Pillow, 네트워크 없음, 실행: `python3 tool/make_icons.py`). DAY의 `tool/make_icons.py`의 `draw_wordmark`/`draw_centered`를 가져와(읽기 전용 원본을 복사) 글자를 `GAME`, 색을 `#2C2C2C`로 바꾼다. 글자별로 그리고 실제 잉크 범위로 가운데 맞춤 → 밑줄 가운데와 맞춤.
+  - **iOS 원본 1024**: 프레임 1024, 글자 크기 225, 글자 상자 아래 간격 32, 밑줄 657×19(글자 폭 ≈ 밑줄 폭 657 = 64%, DAY 1024 아이콘과 같은 비율). 눈에 보이는 묶음(글자 위 ~ 밑줄 아래)을 세로 가운데. **RGB(알파 없음)**로 저장. 시험 그림으로 확인함(보기 좋음).
+  - **iOS 크기들**: 1024 원본을 `Image.LANCZOS`로 줄여 `ios/Runner/Assets.xcassets/AppIcon.appiconset/`의 지금 파일 이름 그대로 덮어쓴다(20@1/2/3x, 29@1/2/3x, 40@1/2/3x, 60@2/3x, 76@1/2x, 83.5@2x, 1024@1x — 픽셀 = pt × 배율, 83.5@2x = 167). `Contents.json`은 그대로. 모두 RGB.
+  - **Android 옛 아이콘** `mipmap-{m,h,xh,xxh,xxxh}dpi/ic_launcher.png` = 48·72·96·144·192, 1024 원본을 줄여서(RGB).
+  - **Android 적응형 아이콘**(Android 8+): 앞면 `mipmap-*/ic_launcher_foreground.png` = 108·162·216·324·432, **투명 바탕(RGBA)**에 먹색 글자·밑줄. 432 프레임 기준 글자 크기 51, 간격 7, 밑줄 148×4(안전 영역 지름 264 안: 묶음 약 148×85). 큰 크기에서 그려 줄인다. `res/mipmap-anydpi-v26/ic_launcher.xml`:
+    `<adaptive-icon><background android:drawable="@color/ic_launcher_background"/><foreground android:drawable="@mipmap/ic_launcher_foreground"/><monochrome android:drawable="@mipmap/ic_launcher_foreground"/></adaptive-icon>`, `res/values/colors.xml`에 `ic_launcher_background` = `#FFFFFF`. 매니페스트 `android:icon="@mipmap/ic_launcher"` 그대로.
+  - **스토어용**(커밋, 앱에는 안 들어감): `store/icon-512.png`(Play 512×512, RGB), `store/feature-graphic.png`(Play 1024×500, 흰 바탕 + 가운데 같은 로고 높이 약 40% + 아래 "Make play easy" Inter Regular 36 `#6B6B6B`).
+- 생성 PNG는 커밋한다(CI는 스크립트를 돌리지 않음). 스크립트를 다시 돌리면 같은 결과(결정적)여야 한다.
+- 오케스트레이터: Figma에 `07 앱 아이콘` 프레임(1024, 같은 값)을 그려 기록으로 남긴다(선택).
+
+#### B-11. 스플래시 (흰 바탕)
+
+- iOS: B-7(이미 흰색).
+- Android: 앱은 밝은 테마만인데 템플릿의 `values-night/styles.xml`이 `Theme.Black.NoTitleBar`이고 `drawable-v21/launch_background.xml`이 `?android:colorBackground`라서 **다크 모드 기기에서 시작 화면이 검정**이다 → `res/values-night/` 폴더를 지우고(밝은 `values/styles.xml`만 남음), `drawable-v21/launch_background.xml`의 바탕을 `@android:color/white`로. Android 12+는 시스템 스플래시가 흰 바탕 + 적응형 아이콘을 자동으로 보인다(추가 설정 없음).
+
+#### B-12. 문서 (모두 한국어 설명, 스토어·방침은 en/ko 둘 다)
+
+| 파일 | 내용 |
+|---|---|
+| `README.md` | 다시 씀: 한 줄 소개(MIE의 고전 게임 6개, 광고·가입·데이터 수집 없음, `Make play easy`), 게임 목록, 화면 원칙, 폴더 구조(계획 1장 요약), 개발 준비(Flutter 3.50.3, `flutter pub get`), 실행(`flutter run`, Linux `-d linux`), 검사 명령(gen-l10n·format·analyze·test·통합 테스트 xvfb), 아이콘 다시 만들기, 문서 링크(계획·qa·release·store·privacy·trademark·accessibility), 디자인 Figma 링크. 비밀 값·개인 정보 없음 |
+| `docs/trademark-check.md` | 표: 게임 이름(en/ko) · 피한 이름 · 피한 모양/색/규칙 · 판단. Sudoku(일본 Nikoli 상표 '数独' — 영어 'Sudoku'는 일반 명사로 널리 쓰임, 앱 이름에 단독 브랜드로 쓰지 않고 게임 종류 이름으로만, 상표 표기 없이), 블록 내리기(이름·9×16 판·9종 3~5칸 조각·먹색 한 가지·그림자 없음 — 유명 낙하 퍼즐의 7조각·10×20·조각별 색 조합 안 씀), 지뢰 찾기(일반 명칭, 특정 제품 아이콘·얼굴 버튼 없음), 숫자 합치기(숫자 이름 제목·노랑 계열 타일 없음, 회색 단계, 화면 글 '목표 숫자'), 솔리테어(클론다이크 규칙은 공공, 카드 그림 직접), 오목(일반 명칭, 장기·바둑 앱 그림 안 씀). 앱 이름 'GAME'은 일반 낱말이라 상표 등록은 어렵고 스토어 이름은 B-13. 글꼴 Inter(OFL, 앱 정보의 라이선스에 등록됨). 검사 자동화: `source_rules_test`의 금지어 검사 |
+| `docs/store.md` | en/ko: 스토어 이름(제안 B-13), 부제(iOS 30자) "Make play easy"(두 언어 같은 영어 문구 — 브랜드 말), 홍보 문구(170자), 설명(게임 6개 한 줄씩 + 원칙: 광고 없음·가입 없음·데이터 수집 없음·인터넷 없이 됨·기록은 기기 안에만), iOS 키워드(100자, 경쟁 상표 이름 넣지 않음), Play 짧은 설명(80자), 카테고리(게임 > 퍼즐/보드), 연령 4+/전체, App Privacy "데이터를 수집하지 않음", Play 데이터 보안 "수집·공유 없음", 스크린샷 규격 메모(iPhone 6.9형 1320×2868, Play 휴대폰). 글자 수는 문서에 세어 적는다 |
+| `docs/privacy.md` | 개인정보 처리방침 en/ko: 수집하는 정보 없음, 기록·설정은 기기 안(앱 저장소)에만, 인터넷 권한 없음(Android)·네트워크 안 씀, 광고·분석·추적 없음, 기기 백업(iCloud/Android 백업)은 OS 기능, 앱을 지우면 기록도 지워짐, 앱 안 '기록 지우기', 아동, 바뀌면 이 문서 날짜를 고침, 문의처 자리(`[문의 이메일]` — 사용자가 채움), 시행일 |
+| `docs/accessibility.md` | 확인한 것(라벨·글자 1.3/2.0·터치 44·대비·화면 읽기·키보드)과 B-1의 접근성 예외 전부(이유와 줄이는 방법) + B-2 대비 표 |
+| `docs/release.md` | ★ 사용자가 할 일 순서: Apple 개발자 계정·App Store Connect 앱 등록(번들 ID `app.mie.game`) → Mac에서 `open ios/Runner.xcworkspace` 첫 빌드(서명 Team, PrivacyInfo가 Runner 번들에 들어갔는지 'Copy Bundle Resources' 확인) → `flutter build ipa` → TestFlight; Android 업로드 키 만들기 + `key.properties` + `flutter build appbundle` + Play Console; 개인정보 처리방침 URL 올리기(예: DAY처럼 공개 `game-support` 저장소의 GitHub Pages — 사용자 결정); 실기기 확인 목록(6게임 한 판씩, 앱 전환 후 멈춤 시트, 소리·진동, VoiceOver/TalkBack로 홈 넘기기, 글자 크게, 다크 모드에서 시작 화면 흰색, 비행기 모드에서 정상); 성능 재기(`flutter run --profile` + DevTools 성능 탭에서 블록 내리기 1분, 프레임 16ms 넘는 비율) ; 버전 올리기(`pubspec.yaml` `version`); 다음 버전 후보(솔리테어 '더 둘 곳 없음' 안내, iPad 전용 배치 등) |
+
+#### B-13. 스토어 이름 (제안)
+
+- 기기 홈 화면 이름은 `GAME` 그대로(앱 표시 이름). 스토어 이름은 `GAME`만으로는 이미 쓰였을 가능성이 크다 → (제안) **`GAME by MIE`**(en/ko 같음). 사용자가 App Store Connect에서 이름을 등록할 때 확정. 문서에 '(제안)' 표시.
+
+#### B-14. 성능
+
+- 이미 있는 자동 검사(그대로 유지·확인): 블록 내리기 "조각이 떨어지기만 하면 페이지 build가 늘지 않는다"(`blocks_page_test`), 판·미리보기 `RepaintBoundary`, 오목 AI 시간(어려움 중반 50판 평균 < 20ms·최대 < 100ms), 스도쿠 생성 예산 250ms, 홈 그림 `RepaintBoundary`·`shouldRepaint`.
+- 새 `test/m5_perf_test.dart`(순수 Dart `test`, 실제 `Stopwatch` — lib 아님이라 `source_rules_test`와 충돌 없음, 느린 CI 여유로 넉넉한 기준): 블록 엔진 seed 고정 무작위 입력 + `tick(16)` 1만 번 < 500ms; 지뢰 어려움 14×14 첫 열기(퍼짐) 100판 평균 < 5ms; 숫자 합치기 1만 수 < 500ms; 솔리테어 새 판 + 모든 카드 `autoTarget` 100판 < 500ms; 오목 쉬움 한 수(B-4 후) 무작위 중반 50판 최대 < 100ms.
+- 기기에서 60fps 재기는 사용자 단계(B-12 release.md). 통합 테스트로 프레임 시간을 재지는 않는다(xvfb 소프트웨어 그리기·debug 모드라 숫자가 뜻이 없고 흔들림).
+
+#### B-15. 접근성 점검 테스트
+
+- 새 `test/m5_a11y_test.dart`: 화면 목록 = 홈 6페이지(저장 있음·없음), 02 기록과 설정, 03·04·05 시트, 06 결과(최고 기록 알약 포함), 16 블록 끝, 6개 게임 화면(진행 중 판).
+  - 모든 화면: `expect(tester, meetsGuideline(labeledTapTargetGuideline))`.
+  - 홈·02·03·04·05·06·16: `meetsGuideline(iOSTapTargetGuideline)`(44×44). 게임 화면: 위 막대 버튼·도구 버튼·블록 조작 버튼의 `tester.getSize` ≥ 44(판의 칸·카드·스도쿠 숫자판은 B-1 예외라 제외).
+  - 홈 6페이지·03·04·05·06: `meetsGuideline(textContrastGuideline)`(빨강·파랑이 없는 화면만; 02는 '기록 지우기' 빨강 예외라 제외).
+  - 크기 393×852·320×568 × 글자 1.0·1.3 × ko·en에서 넘침 없음(`takeException` null) — 이미 있는 게임별 매트릭스와 겹치면 빠진 화면만.
+- 새 `test/home_tagline_test.dart`: `FontLoader('Inter')`로 `assets/fonts/Inter-Regular.ttf`를 읽어 들인 뒤 `TextPainter(GameText.homeTagline, textScaler: 1.3, maxWidth: 272)`로 en 6개 설명이 모두 한 줄(`computeLineMetrics().length == 1`).
+
+### C. 테스트 목록 (M5 완료 기준)
+
+- `test/omok_ai_test.dart`·`test/omok_audit_test.dart`: 기준 엔진(쉬움)을 B-4로 고침. 새: 상대 다섯 위협 칸이 하나인 판 × seed 2000개 → 막는 비율 45~55%; '안 막기' 쪽(`nextBool` false가 나오는 seed)에서는 고른 수가 상대 다섯 칸이 아님; 위협 칸이 둘(열린 넷)이어도 '안 막기'는 둘 다 피함; 내가 바로 다섯이면 늘 그 수; 위협이 없는 판은 고치기 전과 같은 수(seed 고정 몇 판, 고치기 전 값을 적어 둠).
+- `test/blocks_page_test.dart`(또는 audit): 위 막대 '멈춤'에 Tab으로 포커스(`tester.sendKeyEvent(Tab)` 여러 번 또는 `FocusNode.requestFocus`) → Space → 조각이 떨어짐(점수 +, 멈춤 시트 없음); 같은 포커스에서 Enter → 멈춤 시트 열림; 규칙 버튼 포커스 + 화살표 → 조각 이동; 시트 안에서 Space는 시트 버튼.
+- `test/mines_page_test.dart`(시맨틱): 열기 모드 깃발 칸 = 탭 동작 없음·길게 누르기('깃발') 있음; 깃발 모드 깃발 칸 = 탭 있음·길게 누르기 없음; 깃발 모드 닫힌 칸 = 길게 누르기 힌트 '열기'; 열린 숫자 칸 = 탭 있음·길게 누르기 없음.
+- `test/home_tagline_test.dart`(B-15), `test/m5_a11y_test.dart`(B-15), `test/m5_perf_test.dart`(B-14).
+- `test/release_files_test.dart`(글자 검사, 빠름): `ios/Runner/PrivacyInfo.xcprivacy`가 있고 `NSPrivacyTracking`+`<false/>`, `NSPrivacyAccessedAPICategoryUserDefaults`, `CA92.1`, 빈 `NSPrivacyCollectedDataTypes`; `project.pbxproj`에 `PrivacyInfo.xcprivacy in Resources`가 `PBXBuildFile` 절과 Resources 단계에, 파일 참조가 Runner 그룹에, `{`/`}` 개수 같음, `TARGETED_DEVICE_FAMILY = 1;` 3번·`"1,2"` 없음; Info.plist에 `~ipad` 없음·`ITSAppUsesNonExemptEncryption` false·`CFBundleDisplayName` GAME; 아이콘 PNG(IHDR을 바이트로 읽음): iOS `Contents.json`의 모든 항목이 파일로 있고 크기 = pt×배율, 모두 색 형식 2(RGB, 알파 없음); Android `ic_launcher.png` 5개 크기, `ic_launcher_foreground.png` 5개 크기·색 형식 6(RGBA), `mipmap-anydpi-v26/ic_launcher.xml`에 background·foreground·monochrome; `res/values-night` 없음; `drawable-v21/launch_background.xml`에 `@android:color/white`; `build.gradle.kts`에 `key.properties`와 `signingConfigs.getByName("debug")` 대체 경로, 저장소에 `android/key.properties`·`*.jks` 없음; `ci.yaml`의 모든 `uses:`가 `@[0-9a-f]{40}`; `docs/privacy.md`·`docs/store.md`·`docs/trademark-check.md`·`docs/accessibility.md`·`docs/release.md` 있음.
+- `test/source_rules_test.dart`에 새 검사: `lib/src/l10n/app_en.arb`·`app_ko.arb`·`docs/store.md`·`docs/privacy.md`·`README.md`에 `RegExp(r'tetris|테트리스|2048|minesweeper|마인스위퍼|othello|오델로|threes|renju|렌주', caseSensitive: false)`가 없다(지금은 오목 arb의 렌주만 봄. lib 코드의 `MergeEngine.target = 2048` 상수는 화면 글이 아니라 제외). `docs/trademark-check.md`·`docs/qa/`·계획 문서는 '피한 이름'을 적어야 하므로 제외.
+- `test/l10n_test.dart`: 바뀐 en 설명 3개를 찾는 기존 검사가 있으면 새 문구로.
+- 통합 테스트 새 `integration_test/all_games_flow_test.dart`(Linux, xvfb, 실제 `PrefsStorage`, 시작 전 `prefs.clear()`): 빈 저장 → 스도쿠 페이지 → **6게임을 홈 순서대로**: (스도쿠) START → 05 쉬움 → 시작하기 → 빈칸 하나 고르고 숫자 → 뒤로; (블록) 손가락으로 밀어 다음 페이지 → START → `blocks-hardDrop` 2번(`pump`만) → 뒤로; (지뢰) START → 05 쉬움 → 가운데 칸 열기 → 뒤로; (합치기) START → 화살표 키 또는 밀기 2번 → 뒤로; (솔리테어) START → 덱 탭 2번 → 뒤로; (오목) START → 05 쉬움 → 가운데 탭 → 컴퓨터 응수 기다림 → 뒤로. 매번 홈으로 돌아오면 그 페이지에 "이어서 해요" 줄. 그다음 **앱 다시 띄움** → 처음 페이지 = 오목(가장 최근 저장) → 오목부터 거꾸로 6페이지 모두 "이어서 해요" 줄이 있고, 각 START가 시트 없이 같은 판(게임별로 남은 칸 수·점수·열린 칸·이동 수·돌 수가 같음)으로 들어갔다 뒤로. 마지막에 기록과 설정 화면이 열림(넘침 없음). 블록 화면에 있는 동안 `pumpAndSettle` 금지(A-7).
+- 기존 테스트 전부 통과(바뀐 색·문구에 기대는 것은 이름으로 바꿈).
+
+### D. 검정 스레드에 넘기는 메모
+
+- B-1 표의 모든 줄이 실제로 처리됐는지(고침은 테스트로, 예외는 `docs/accessibility.md`·`docs/release.md`에 이유와 함께) 하나씩 대조. `docs/qa/m5-audit.md`에 M0~M4.5의 NOTE 전부를 '처리 결과' 열과 함께 다시 적는다.
+- 비밀 값·개인 정보가 저장소에 없는지(key.properties·jks·문의 이메일 실제 값·팀 ID). README·문서에 사용자 이름·이메일을 넣지 않는다.
+- 아이콘: 스크립트를 다시 돌리면 같은 PNG(바이트 같음 또는 픽셀 같음), 1024 iOS에 알파 없음, 적응형 앞면이 안전 영역 안, 상표 모양 없음. AI·외부 이미지 서비스·Figma 생성 기능을 안 썼는지.
+- pbxproj: 새 ID가 파일 안에서 유일, 네 곳 모두 들어감, 다른 줄 안 건드림.
+- 오목 쉬움 막기 비율(B-4)과 '안 막기'에서 위협 칸 회피, 위협 없는 판의 수가 바뀌지 않았는지.
+- 블록 Tab+Space(B-3): 바깥 Focus가 시트·결과 카드·다른 화면의 키를 먹지 않는지, 끝난 판에서 키 무시, 키보드로 위 막대 버튼을 Enter로 쓸 수 있는지.
+- 대비 값 다시 재기(B-2 표), sub 색이 쓰이는 모든 화면이 Figma와 '거의 같은 회색'인지 스크린샷으로 확인. Figma 반영은 오케스트레이터 몫이라 PR 설명에 적는다.
+- 스토어 글 글자 수 한도(iOS 부제 30, 키워드 100, 홍보 170; Play 짧은 설명 80, 제목 30), 금지 상표 이름 없음, 'Make play easy' 들어감.
+- CI SHA 고정 뒤 CI(check·android) 초록.
