@@ -89,7 +89,7 @@ void main() {
     await pumpGameApp(tester, storage: MemoryStorage());
     expect(find.text('START'), findsWidgets);
     expect(find.bySemanticsLabel('스도쿠 시작'), findsOneWidget);
-    expect(find.bySemanticsLabel('6개 중 1번째 게임'), findsOneWidget);
+    expect(find.bySemanticsLabel('7개 중 1번째 게임'), findsOneWidget);
     handle.dispose();
   });
 
@@ -103,7 +103,7 @@ void main() {
     expect(find.text('START'), findsWidgets);
     expect(find.text('Sudoku'), findsOneWidget);
     expect(find.bySemanticsLabel('Start Sudoku'), findsOneWidget);
-    expect(find.bySemanticsLabel('Game 1 of 6'), findsOneWidget);
+    expect(find.bySemanticsLabel('Game 1 of 7'), findsOneWidget);
     handle.dispose();
   });
 

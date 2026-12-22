@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../core/game_id.dart';
+import '../games/finale/finale_draw.dart';
 import '../games/solitaire/cards.dart';
 import '../games/solitaire/solitaire_board.dart';
 import '../theme/game_colors.dart';
@@ -35,7 +36,7 @@ class HomeArt extends StatelessWidget {
 /// 그림의 기준 크기. 모든 좌표는 220×220 상자 기준이다.
 const double homeArtBase = 220;
 
-/// 게임 6개 그림을 그린다. 좌표는 Figma 그림 상자 왼쪽 위 기준.
+/// 게임 7개 그림을 그린다. 좌표는 Figma 그림 상자 왼쪽 위 기준.
 class HomeArtPainter extends CustomPainter {
   const HomeArtPainter(this.id);
 
@@ -60,6 +61,8 @@ class HomeArtPainter extends CustomPainter {
         _solitaire(canvas);
       case GameId.omok:
         _omok(canvas);
+      case GameId.finale:
+        _finale(canvas);
     }
     canvas.restore();
   }
@@ -92,6 +95,33 @@ class HomeArtPainter extends CustomPainter {
     )..layout();
     tp.paint(canvas, rect.center - Offset(tp.width / 2, tp.height / 2));
     tp.dispose();
+  }
+
+  // ---- 마지막 게임 (Figma 34:32): 어둠 속 빛나는 문과 주인공 ----
+  static void _finale(Canvas canvas) {
+    const box = Rect.fromLTWH(0, 0, homeArtBase, homeArtBase);
+    const cx = homeArtBase / 2;
+    canvas
+      ..save()
+      ..clipRRect(RRect.fromRectAndRadius(box, const Radius.circular(2)));
+    final d = FinaleDraw(canvas, box)..background(GameColors.night);
+    d.poly(const [
+      Offset(cx - 19, 122),
+      Offset(cx + 19, 122),
+      Offset(cx + 80, homeArtBase),
+      Offset(cx - 80, homeArtBase),
+    ], GameColors.gray(206));
+    d.door(const Rect.fromLTRB(cx - 19, 32, cx + 19, 123), outline: false);
+    // 주인공의 긴 그림자
+    d
+      ..poly(const [
+        Offset(cx - 15, 176),
+        Offset(cx + 15, 176),
+        Offset(cx + 29, homeArtBase),
+        Offset(cx - 29, homeArtBase),
+      ], GameColors.gray(120))
+      ..heroSide(cx, 178, 32);
+    canvas.restore();
   }
 
   // ---- 스도쿠 (Figma 8:2) ----

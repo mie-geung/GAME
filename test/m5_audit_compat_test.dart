@@ -40,6 +40,12 @@ Map<String, String> _fixture() => {
     e.key: e.value! as String,
 };
 
+/// M5까지 있던 게임 6개.
+final List<GameId> _oldGames = [
+  for (final id in GameId.values)
+    if (id != GameId.finale) id,
+];
+
 Map<String, Object?> _stateOf(Map<String, String> f, GameId id) =>
     (jsonDecode(f['save.${id.name}']!) as Map<String, Object?>)['state']!
         as Map<String, Object?>;
@@ -58,6 +64,8 @@ Map<String, Object?>? _restore(GameId id, Object? state, Difficulty? d) {
     GameId.merge => MergeEngine.fromJson(state, random: r)?.toJson(),
     GameId.solitaire => SolitaireEngine.fromJson(state)?.toJson(),
     GameId.omok => OmokEngine.fromJson(state)?.toJson(),
+    // 마지막 게임(M6)은 이 옛 저장에 없다.
+    GameId.finale => throw StateError('옛 저장에 없음'),
   };
 }
 
@@ -78,6 +86,7 @@ Map<String, Object?> _pageState(WidgetTester tester, GameId id) => switch (id) {
         .toJson(),
   GameId.omok =>
     tester.state<OmokPageState>(find.byType(OmokPage)).engine.toJson(),
+  GameId.finale => throw StateError('옛 저장에 없음'),
 };
 
 /// 이상한 값 모음(타입 틀림·범위 밖·빈 것).
@@ -135,7 +144,7 @@ void main() {
   group('M4.5 코드가 쓴 저장을 M5 코드가 읽는다', () {
     test('저장 6개: 봉투·엔진 모두 읽히고 toJson 이 같다(왕복)', () {
       final store = SaveStore(MemoryStorage(fixture));
-      for (final id in GameId.values) {
+      for (final id in _oldGames) {
         final save = store.load(id);
         expect(save, isNotNull, reason: id.name);
         final again = _restore(id, save!.state, save.difficulty);
@@ -165,7 +174,7 @@ void main() {
       final storage = MemoryStorage(fixture);
       await pumpGameApp(tester, storage: storage);
       expect(currentHomeGame(tester), GameId.sudoku);
-      for (final id in GameId.values) {
+      for (final id in _oldGames) {
         final saved = _stateOf(fixture, id);
         await tapHomeResume(tester, id, settle: id != GameId.blocks);
         if (id == GameId.blocks) {
@@ -203,7 +212,7 @@ void main() {
   });
 
   group('손상된 엔진 상태: 죽지 않고, 되살리면 다시 저장해도 같은 값', () {
-    for (final id in GameId.values) {
+    for (final id in _oldGames) {
       test(id.name, () {
         final state = _stateOf(fixture, id);
         final d = SaveStore(MemoryStorage(fixture)).load(id)!.difficulty;
@@ -235,7 +244,7 @@ void main() {
   });
 
   group('손상된 저장으로 앱을 열어도 죽지 않는다(화면 수준)', () {
-    for (final id in GameId.values) {
+    for (final id in _oldGames) {
       testWidgets('${id.name}: 키마다 틀린 타입', (tester) async {
         final state = _stateOf(fixture, id);
         final envelope =

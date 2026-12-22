@@ -201,7 +201,7 @@ void main() {
       }
       expect(
         storage.values.keys.where((k) => k.startsWith('records.')),
-        hasLength(6),
+        hasLength(GameId.values.length),
       );
       await store.clearAll();
       expect(

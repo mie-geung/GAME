@@ -629,4 +629,237 @@ class AppLocalizationsKo extends AppLocalizations {
   String omokPointLast(String content) {
     return '$content, 마지막 수';
   }
+
+  @override
+  String get finaleName => '이름 미정';
+
+  @override
+  String get finaleTagline => '문을 지날 때마다 다른 게임이 돼요';
+
+  @override
+  String get finaleRule1 => '빛나는 문을 지나면 다른 게임이 시작돼요.';
+
+  @override
+  String get finaleRule2 => '문 일곱 개와 마지막 판을 지나면 한 바퀴예요. 2바퀴와 3바퀴에는 새 규칙이 생겨요.';
+
+  @override
+  String get finaleRule3 => '잡히면 그 스테이지부터 다시 해요. 처음 5초는 연습이라 잡히지 않아요.';
+
+  @override
+  String finaleReached(int lap, int stage) {
+    return '$lap바퀴, 스테이지 $stage까지 갔어요';
+  }
+
+  @override
+  String finaleReachedLast(int lap) {
+    return '$lap바퀴, 마지막 판까지 갔어요';
+  }
+
+  @override
+  String finaleFarthest(int lap, int stage) {
+    return '가장 멀리 간 곳: $lap바퀴, 스테이지 $stage';
+  }
+
+  @override
+  String finaleFarthestLast(int lap) {
+    return '가장 멀리 간 곳: $lap바퀴, 마지막 판';
+  }
+
+  @override
+  String finaleLapTime(int lap, String time) {
+    return '$lap바퀴 $time';
+  }
+
+  @override
+  String progressStage(int lap, int stage) {
+    return '$lap바퀴, 스테이지 $stage';
+  }
+
+  @override
+  String progressStageLast(int lap) {
+    return '$lap바퀴, 마지막 판';
+  }
+
+  @override
+  String get finaleBlocks => '블록';
+
+  @override
+  String get finaleSudoku => '스도쿠';
+
+  @override
+  String get finaleMines => '지뢰 찾기';
+
+  @override
+  String get finaleMerge => '숫자 합치기';
+
+  @override
+  String get finaleCards => '솔리테어';
+
+  @override
+  String get finaleOmok => '오목';
+
+  @override
+  String get finalePlane => '비행기';
+
+  @override
+  String get finaleLast => '마지막 판';
+
+  @override
+  String get finaleBlocksGuide => '화면 왼쪽과 오른쪽을 눌러 움직여요';
+
+  @override
+  String get finaleSudokuGuide => '밀어서 달아나요. 지나온 길이 어둠에 메워져요';
+
+  @override
+  String get finaleMinesGuide => '밀어서 훑고, 안전한 칸을 눌러 걸어요. 뒤에서 터져요';
+
+  @override
+  String get finaleMergeGuide => '밀어서 도망가요. 같은 숫자는 합치고, 큰 숫자는 피해요';
+
+  @override
+  String get finaleCardsGuide => '빨강과 검정을 번갈아 밟아요. 왼쪽이나 오른쪽을 눌러요';
+
+  @override
+  String get finaleOmokGuide => '당겼다 놓아 부딪혀요. 다섯 개가 이어지면 끝나요';
+
+  @override
+  String get finalePlaneGuide => '밀면 기울어요. 총알을 피해 빛나는 문까지 날아요';
+
+  @override
+  String get finaleLastGuide => '바닥을 눌러 걸어요. 빛이 드는 빈칸 아래로 피해요';
+
+  @override
+  String get finaleBlocksLap2 => '새 규칙: 블록이 옆에서도 날아와요';
+
+  @override
+  String get finaleBlocksLap3 => '새 규칙: 화면 왼쪽과 오른쪽이 이어져요';
+
+  @override
+  String get finaleSudokuLap2 => '새 규칙: 벽이 움직여 길이 바뀌어요';
+
+  @override
+  String get finaleSudokuLap3 => '새 규칙: 내 둘레만 보여요';
+
+  @override
+  String get finaleMinesLap2 => '새 규칙: 18칸, 안개가 끼어요';
+
+  @override
+  String get finaleMinesLap3 => '새 규칙: 24칸, 지뢰가 걸어 다녀요';
+
+  @override
+  String get finaleMergeLap2 => '새 규칙: 128을 만들어요. 큰 숫자끼리도 합쳐요';
+
+  @override
+  String get finaleMergeLap3 => '새 규칙: 256을 만들어요. 반으로 줄이는 칸이 있어요';
+
+  @override
+  String get finaleCardsLap2 => '새 규칙: 숫자도 하나씩 작아져야 해요';
+
+  @override
+  String get finaleCardsLap3 => '새 규칙: 위아래 둘이 함께 움직여요';
+
+  @override
+  String get finaleOmokLap2 => '새 규칙: 돌 12개, 두 개씩 놓여요';
+
+  @override
+  String get finaleOmokLap3 => '새 규칙: 돌 16개, 판이 기울어요';
+
+  @override
+  String get finalePlaneLap2 => '새 규칙: 45초, 구름 속을 날아요';
+
+  @override
+  String get finalePlaneLap3 => '새 규칙: 60초, 빨간 원에서 벗어나요';
+
+  @override
+  String get finaleLastLap2 => '새 규칙: 빈칸이 옮겨 가요';
+
+  @override
+  String get finaleLastLap3 => '새 규칙: 빈칸 둘 가운데 하나가 닫혀요';
+
+  @override
+  String get finaleBlocksStatus => '쌓인 블록을 타고 오른쪽 위 문으로';
+
+  @override
+  String get finaleSudokuStatus => '문은 오른쪽 위에 있어요';
+
+  @override
+  String finaleMinesStatus(int count) {
+    return '문까지 $count칸';
+  }
+
+  @override
+  String finaleMergeStatus(int goal) {
+    return '문이 열리는 숫자 $goal';
+  }
+
+  @override
+  String finaleCardsStatus(int count) {
+    return '남은 카드 $count장';
+  }
+
+  @override
+  String finaleOmokStatus(int done, int goal) {
+    return '밀어낸 돌 $done / $goal';
+  }
+
+  @override
+  String finalePlaneStatus(int count) {
+    return '문까지 $count초';
+  }
+
+  @override
+  String finaleLastStatus(int done, int goal) {
+    return '$done / $goal';
+  }
+
+  @override
+  String get finaleOpenStatus => '문이 열렸어요';
+
+  @override
+  String get finaleDoorGuide => '도는 동안은 다치지 않아요';
+
+  @override
+  String finaleProgress(int stage, int lap) {
+    return '$lap바퀴, 일곱 스테이지 가운데 $stage번째';
+  }
+
+  @override
+  String get finaleRetry => '이 스테이지 다시 하기';
+
+  @override
+  String get finaleCaught => '잡혔어요';
+
+  @override
+  String finaleLapDone(int lap) {
+    return '$lap바퀴를 돌았어요';
+  }
+
+  @override
+  String finaleBest(String time) {
+    return '가장 빠른 시간 $time';
+  }
+
+  @override
+  String finaleNextRules(int lap) {
+    return '$lap바퀴에는 스테이지마다 새 규칙이 하나씩 생겨요';
+  }
+
+  @override
+  String finaleStartLap(int lap) {
+    return '$lap바퀴 시작';
+  }
+
+  @override
+  String get finaleAllDone => '이제 스테이지를 골라서 할 수 있어요';
+
+  @override
+  String get finalePick => '스테이지 고르기';
+
+  @override
+  String finalePickLap(int lap) {
+    return '$lap바퀴';
+  }
+
+  @override
+  String get finaleFromStart => '1바퀴부터 하기';
 }

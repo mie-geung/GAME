@@ -28,7 +28,10 @@ enum ProgressKind {
   cardsLeft,
 
   /// 오목 "23수"
-  moves;
+  moves,
+
+  /// 마지막 게임 "1바퀴, 스테이지 3"(바퀴×10 + 스테이지)
+  stage;
 
   static ProgressKind? tryParse(Object? value) {
     for (final k in values) {

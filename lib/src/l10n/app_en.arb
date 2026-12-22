@@ -530,5 +530,224 @@
         "type": "String"
       }
     }
-  }
+  },
+  "finaleName": "Untitled",
+  "finaleTagline": "Each door, a new game",
+  "finaleRule1": "Go through the shining door and a different game begins.",
+  "finaleRule2": "Seven doors and the last board make one lap. Laps 2 and 3 add a new rule.",
+  "finaleRule3": "If you get caught, you start again from the same stage. The first 5 seconds are practice.",
+  "finaleReached": "Reached lap {lap}, stage {stage}",
+  "@finaleReached": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      },
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleReachedLast": "Reached lap {lap}, the last board",
+  "@finaleReachedLast": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleFarthest": "Farthest: lap {lap}, stage {stage}",
+  "@finaleFarthest": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      },
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleFarthestLast": "Farthest: lap {lap}, the last board",
+  "@finaleFarthestLast": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleLapTime": "Lap {lap} {time}",
+  "@finaleLapTime": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "progressStage": "Lap {lap}, stage {stage}",
+  "@progressStage": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      },
+      "stage": {
+        "type": "int"
+      }
+    }
+  },
+  "progressStageLast": "Lap {lap}, last board",
+  "@progressStageLast": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleBlocks": "Blocks",
+  "finaleSudoku": "Sudoku",
+  "finaleMines": "Mines",
+  "finaleMerge": "Merge",
+  "finaleCards": "Solitaire",
+  "finaleOmok": "Omok",
+  "finalePlane": "Plane",
+  "finaleLast": "The last board",
+  "finaleBlocksGuide": "Hold the left or right side to move",
+  "finaleSudokuGuide": "Swipe to run. The dark fills your path",
+  "finaleMinesGuide": "Slide to scan, tap a safe square to walk",
+  "finaleMergeGuide": "Swipe to run. Merge equals, avoid bigger ones",
+  "finaleCardsGuide": "Tap left or right. Alternate red and black",
+  "finaleOmokGuide": "Pull and let go to bump. Five in a row ends it",
+  "finalePlaneGuide": "Slide to steer. Dodge until the door",
+  "finaleLastGuide": "Touch the floor to walk. Hide under the light",
+  "finaleBlocksLap2": "New rule: blocks fly in from the sides too",
+  "finaleBlocksLap3": "New rule: the left and right edges connect",
+  "finaleSudokuLap2": "New rule: walls move and paths change",
+  "finaleSudokuLap3": "New rule: you only see around you",
+  "finaleMinesLap2": "New rule: 18 squares, in the fog",
+  "finaleMinesLap3": "New rule: 24 squares, and mines walk",
+  "finaleMergeLap2": "New rule: make 128. Big numbers merge too",
+  "finaleMergeLap3": "New rule: make 256. Some squares halve you",
+  "finaleCardsLap2": "New rule: numbers must go down by one",
+  "finaleCardsLap3": "New rule: two walk together, floor and ceiling",
+  "finaleOmokLap2": "New rule: 12 stones, two at a time",
+  "finaleOmokLap3": "New rule: 16 stones on a tilting board",
+  "finalePlaneLap2": "New rule: 45 seconds, through clouds",
+  "finalePlaneLap3": "New rule: 60 seconds. Leave the red circle",
+  "finaleLastLap2": "New rule: the empty square moves",
+  "finaleLastLap3": "New rule: one of two squares closes",
+  "finaleBlocksStatus": "Climb to the door at the top right",
+  "finaleSudokuStatus": "The door is at the top right",
+  "finaleMinesStatus": "{count, plural, =1{1 square to the door} other{{count} squares to the door}}",
+  "@finaleMinesStatus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleMergeStatus": "Make {goal} to open the door",
+  "@finaleMergeStatus": {
+    "placeholders": {
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleCardsStatus": "{count, plural, =1{1 card left} other{{count} cards left}}",
+  "@finaleCardsStatus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleOmokStatus": "Stones knocked off {done} / {goal}",
+  "@finaleOmokStatus": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "finalePlaneStatus": "{count, plural, =1{1 second to the door} other{{count} seconds to the door}}",
+  "@finalePlaneStatus": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleLastStatus": "{done} / {goal}",
+  "@finaleLastStatus": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "goal": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleOpenStatus": "The door is open",
+  "finaleDoorGuide": "You can't be hurt while it turns",
+  "finaleProgress": "Stage {stage} of 7, lap {lap}",
+  "@finaleProgress": {
+    "placeholders": {
+      "stage": {
+        "type": "int"
+      },
+      "lap": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleRetry": "Try this stage again",
+  "finaleCaught": "Caught",
+  "finaleLapDone": "Lap {lap} complete",
+  "@finaleLapDone": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleBest": "Fastest {time}",
+  "@finaleBest": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "finaleNextRules": "A new rule appears in every stage of lap {lap}",
+  "@finaleNextRules": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleStartLap": "Start lap {lap}",
+  "@finaleStartLap": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleAllDone": "You can now pick any stage",
+  "finalePick": "Pick a stage",
+  "finalePickLap": "Lap {lap}",
+  "@finalePickLap": {
+    "placeholders": {
+      "lap": {
+        "type": "int"
+      }
+    }
+  },
+  "finaleFromStart": "Start from lap 1"
 }

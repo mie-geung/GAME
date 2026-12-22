@@ -143,6 +143,35 @@ void main() {
     }
   });
 
+  test('마지막 게임의 스테이지 규칙은 순수 Dart(flutter·화면 import 없음)', () {
+    final files = Directory('lib/src/games/finale')
+        .listSync()
+        .whereType<File>()
+        .where(
+          (f) =>
+              RegExp(r'(stage_\w+|finale_stage|finale_run)\.dart$')
+                  .hasMatch(f.path),
+        )
+        .toList();
+    expect(files, hasLength(10));
+    for (final f in files) {
+      final imports = RegExp(
+        r'''^import\s+['"]([^'"]+)['"]''',
+        multiLine: true,
+      ).allMatches(f.readAsStringSync()).map((m) => m.group(1)!);
+      for (final i in imports) {
+        expect(
+          i == 'dart:math' ||
+              i == '../solitaire/cards.dart' ||
+              i == '../blocks/blocks_pieces.dart' ||
+              RegExp(r'^(stage_\w+|finale_stage)\.dart$').hasMatch(i),
+          isTrue,
+          reason: '${f.path}: $i',
+        );
+      }
+    }
+  });
+
   test('블록 화면은 Timer를 쓰지 않는다(반복은 Ticker 안에서)', () {
     for (final f in Directory('lib/src/games/blocks').listSync()) {
       if (f is! File) continue;

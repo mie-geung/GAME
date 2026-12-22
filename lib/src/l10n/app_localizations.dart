@@ -1180,6 +1180,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{content}, last move'**
   String omokPointLast(String content);
+
+  /// No description provided for @finaleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Untitled'**
+  String get finaleName;
+
+  /// No description provided for @finaleTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Each door, a new game'**
+  String get finaleTagline;
+
+  /// No description provided for @finaleRule1.
+  ///
+  /// In en, this message translates to:
+  /// **'Go through the shining door and a different game begins.'**
+  String get finaleRule1;
+
+  /// No description provided for @finaleRule2.
+  ///
+  /// In en, this message translates to:
+  /// **'Seven doors and the last board make one lap. Laps 2 and 3 add a new rule.'**
+  String get finaleRule2;
+
+  /// No description provided for @finaleRule3.
+  ///
+  /// In en, this message translates to:
+  /// **'If you get caught, you start again from the same stage. The first 5 seconds are practice.'**
+  String get finaleRule3;
+
+  /// No description provided for @finaleReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached lap {lap}, stage {stage}'**
+  String finaleReached(int lap, int stage);
+
+  /// No description provided for @finaleReachedLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Reached lap {lap}, the last board'**
+  String finaleReachedLast(int lap);
+
+  /// No description provided for @finaleFarthest.
+  ///
+  /// In en, this message translates to:
+  /// **'Farthest: lap {lap}, stage {stage}'**
+  String finaleFarthest(int lap, int stage);
+
+  /// No description provided for @finaleFarthestLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Farthest: lap {lap}, the last board'**
+  String finaleFarthestLast(int lap);
+
+  /// No description provided for @finaleLapTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Lap {lap} {time}'**
+  String finaleLapTime(int lap, String time);
+
+  /// No description provided for @progressStage.
+  ///
+  /// In en, this message translates to:
+  /// **'Lap {lap}, stage {stage}'**
+  String progressStage(int lap, int stage);
+
+  /// No description provided for @progressStageLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Lap {lap}, last board'**
+  String progressStageLast(int lap);
+
+  /// No description provided for @finaleBlocks.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocks'**
+  String get finaleBlocks;
+
+  /// No description provided for @finaleSudoku.
+  ///
+  /// In en, this message translates to:
+  /// **'Sudoku'**
+  String get finaleSudoku;
+
+  /// No description provided for @finaleMines.
+  ///
+  /// In en, this message translates to:
+  /// **'Mines'**
+  String get finaleMines;
+
+  /// No description provided for @finaleMerge.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge'**
+  String get finaleMerge;
+
+  /// No description provided for @finaleCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Solitaire'**
+  String get finaleCards;
+
+  /// No description provided for @finaleOmok.
+  ///
+  /// In en, this message translates to:
+  /// **'Omok'**
+  String get finaleOmok;
+
+  /// No description provided for @finalePlane.
+  ///
+  /// In en, this message translates to:
+  /// **'Plane'**
+  String get finalePlane;
+
+  /// No description provided for @finaleLast.
+  ///
+  /// In en, this message translates to:
+  /// **'The last board'**
+  String get finaleLast;
+
+  /// No description provided for @finaleBlocksGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the left or right side to move'**
+  String get finaleBlocksGuide;
+
+  /// No description provided for @finaleSudokuGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to run. The dark fills your path'**
+  String get finaleSudokuGuide;
+
+  /// No description provided for @finaleMinesGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to scan, tap a safe square to walk'**
+  String get finaleMinesGuide;
+
+  /// No description provided for @finaleMergeGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to run. Merge equals, avoid bigger ones'**
+  String get finaleMergeGuide;
+
+  /// No description provided for @finaleCardsGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap left or right. Alternate red and black'**
+  String get finaleCardsGuide;
+
+  /// No description provided for @finaleOmokGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull and let go to bump. Five in a row ends it'**
+  String get finaleOmokGuide;
+
+  /// No description provided for @finalePlaneGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to steer. Dodge until the door'**
+  String get finalePlaneGuide;
+
+  /// No description provided for @finaleLastGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Touch the floor to walk. Hide under the light'**
+  String get finaleLastGuide;
+
+  /// No description provided for @finaleBlocksLap2.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: blocks fly in from the sides too'**
+  String get finaleBlocksLap2;
+
+  /// No description provided for @finaleBlocksLap3.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: the left and right edges connect'**
+  String get finaleBlocksLap3;
+
+  /// No description provided for @finaleSudokuLap2.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: walls move and paths change'**
+  String get finaleSudokuLap2;
+
+  /// No description provided for @finaleSudokuLap3.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: you only see around you'**
+  String get finaleSudokuLap3;
+
+  /// No description provided for @finaleMinesLap2.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 18 squares, in the fog'**
+  String get finaleMinesLap2;
+
+  /// No description provided for @finaleMinesLap3.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 24 squares, and mines walk'**
+  String get finaleMinesLap3;
+
+  /// No description provided for @finaleMergeLap2.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: make 128. Big numbers merge too'**
+  String get finaleMergeLap2;
+
+  /// No description provided for @finaleMergeLap3.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: make 256. Some squares halve you'**
+  String get finaleMergeLap3;
+
+  /// No description provided for @finaleCardsLap2.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: numbers must go down by one'**
+  String get finaleCardsLap2;
+
+  /// No description provided for @finaleCardsLap3.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: two walk together, floor and ceiling'**
+  String get finaleCardsLap3;
+
+  /// No description provided for @finaleOmokLap2.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 12 stones, two at a time'**
+  String get finaleOmokLap2;
+
+  /// No description provided for @finaleOmokLap3.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 16 stones on a tilting board'**
+  String get finaleOmokLap3;
+
+  /// No description provided for @finalePlaneLap2.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 45 seconds, through clouds'**
+  String get finalePlaneLap2;
+
+  /// No description provided for @finalePlaneLap3.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 60 seconds. Leave the red circle'**
+  String get finalePlaneLap3;
+
+  /// No description provided for @finaleLastLap2.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: the empty square moves'**
+  String get finaleLastLap2;
+
+  /// No description provided for @finaleLastLap3.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: one of two squares closes'**
+  String get finaleLastLap3;
+
+  /// No description provided for @finaleBlocksStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Climb to the door at the top right'**
+  String get finaleBlocksStatus;
+
+  /// No description provided for @finaleSudokuStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'The door is at the top right'**
+  String get finaleSudokuStatus;
+
+  /// No description provided for @finaleMinesStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 square to the door} other{{count} squares to the door}}'**
+  String finaleMinesStatus(int count);
+
+  /// No description provided for @finaleMergeStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Make {goal} to open the door'**
+  String finaleMergeStatus(int goal);
+
+  /// No description provided for @finaleCardsStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 card left} other{{count} cards left}}'**
+  String finaleCardsStatus(int count);
+
+  /// No description provided for @finaleOmokStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Stones knocked off {done} / {goal}'**
+  String finaleOmokStatus(int done, int goal);
+
+  /// No description provided for @finalePlaneStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 second to the door} other{{count} seconds to the door}}'**
+  String finalePlaneStatus(int count);
+
+  /// No description provided for @finaleLastStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} / {goal}'**
+  String finaleLastStatus(int done, int goal);
+
+  /// No description provided for @finaleOpenStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'The door is open'**
+  String get finaleOpenStatus;
+
+  /// No description provided for @finaleDoorGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t be hurt while it turns'**
+  String get finaleDoorGuide;
+
+  /// No description provided for @finaleProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Stage {stage} of 7, lap {lap}'**
+  String finaleProgress(int stage, int lap);
+
+  /// No description provided for @finaleRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Try this stage again'**
+  String get finaleRetry;
+
+  /// No description provided for @finaleCaught.
+  ///
+  /// In en, this message translates to:
+  /// **'Caught'**
+  String get finaleCaught;
+
+  /// No description provided for @finaleLapDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Lap {lap} complete'**
+  String finaleLapDone(int lap);
+
+  /// No description provided for @finaleBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest {time}'**
+  String finaleBest(String time);
+
+  /// No description provided for @finaleNextRules.
+  ///
+  /// In en, this message translates to:
+  /// **'A new rule appears in every stage of lap {lap}'**
+  String finaleNextRules(int lap);
+
+  /// No description provided for @finaleStartLap.
+  ///
+  /// In en, this message translates to:
+  /// **'Start lap {lap}'**
+  String finaleStartLap(int lap);
+
+  /// No description provided for @finaleAllDone.
+  ///
+  /// In en, this message translates to:
+  /// **'You can now pick any stage'**
+  String get finaleAllDone;
+
+  /// No description provided for @finalePick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a stage'**
+  String get finalePick;
+
+  /// No description provided for @finalePickLap.
+  ///
+  /// In en, this message translates to:
+  /// **'Lap {lap}'**
+  String finalePickLap(int lap);
+
+  /// No description provided for @finaleFromStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start from lap 1'**
+  String get finaleFromStart;
 }
 
 class _AppLocalizationsDelegate

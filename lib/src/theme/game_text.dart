@@ -190,4 +190,14 @@ abstract final class GameText {
     height: 15 / 12,
     color: GameColors.sub,
   );
+
+  /// 마지막 게임의 큰 숫자("3 / 7", 한 바퀴 시간)
+  static const finaleBig = TextStyle(
+    fontFamily: family,
+    fontSize: 60,
+    fontWeight: FontWeight.w600,
+    height: 66 / 60,
+    color: GameColors.ink,
+    fontFeatures: tabular,
+  );
 }

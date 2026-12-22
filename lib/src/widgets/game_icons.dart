@@ -15,6 +15,9 @@ enum LineIcon {
   solitaire,
   omok,
 
+  /// 마지막 게임(빛이 새는 문)
+  finale,
+
   /// 설정(슬라이더 두 줄)
   settings,
 
@@ -39,6 +42,7 @@ LineIcon iconOf(GameId id) => switch (id) {
   GameId.merge => LineIcon.merge,
   GameId.solitaire => LineIcon.solitaire,
   GameId.omok => LineIcon.omok,
+  GameId.finale => LineIcon.finale,
 };
 
 /// 선 아이콘 그리기.
@@ -116,6 +120,11 @@ class LineIconPainter extends CustomPainter {
           canvas.drawLine(Offset(3.5, p), Offset(20.5, p), stroke);
         }
         canvas.drawCircle(const Offset(15.5, 15.5), 3.2, fill);
+      case LineIcon.finale:
+        // 문과 바닥으로 퍼지는 빛
+        canvas.drawRRect(box(8, 3.5, 8, 11.5, 1), stroke);
+        canvas.drawLine(const Offset(8, 15), const Offset(4.5, 20.5), stroke);
+        canvas.drawLine(const Offset(16, 15), const Offset(19.5, 20.5), stroke);
       case LineIcon.settings:
         // 슬라이더 두 줄
         canvas.drawLine(const Offset(3.5, 8), const Offset(20.5, 8), stroke);
