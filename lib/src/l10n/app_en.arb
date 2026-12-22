@@ -224,7 +224,7 @@
   "omokRule3": "Block the computer before it makes five.",
   "omokHintEasy": "The computer makes mistakes",
   "omokHintNormal": "The computer looks one move ahead",
-  "omokHintHard": "The computer looks further ahead",
+  "omokHintHard": "The computer looks two moves ahead",
   "sudokuHint": "Tap a cell, then pick a number",
   "toolUndo": "Undo",
   "toolErase": "Erase",
@@ -460,6 +460,45 @@
         "type": "String"
       },
       "best": {
+        "type": "String"
+      }
+    }
+  },
+  "omokMe": "You",
+  "omokComputer": "Computer · {level}",
+  "@omokComputer": {
+    "placeholders": {
+      "level": {
+        "type": "String"
+      }
+    }
+  },
+  "omokYourTurn": "Your turn",
+  "omokThinking": "Thinking",
+  "omokHint": "Get five in a row first to win",
+  "omokHintConfirm": "Tap again to place",
+  "omokBoard": "Omok board",
+  "omokPointLabel": "Row {row}, column {col}, {content}",
+  "@omokPointLabel": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "col": {
+        "type": "int"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "omokPointEmpty": "empty",
+  "omokPointBlack": "black stone",
+  "omokPointWhite": "white stone",
+  "omokPointLast": "{content}, last move",
+  "@omokPointLast": {
+    "placeholders": {
+      "content": {
         "type": "String"
       }
     }

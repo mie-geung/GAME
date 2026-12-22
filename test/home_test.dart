@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/core/difficulty.dart';
+import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/registry.dart';
 import 'package:game/src/screens/settings_page.dart';
@@ -21,31 +22,58 @@ void main() {
     expect(find.text('스도쿠'), findsNothing);
   });
 
-  testWidgets('꺼진 게임의 저장은 이어 하기 카드에 나오지 않는다', (tester) async {
-    // 오목은 아직(M4 솔리테어까지) 꺼져 있다.
+  testWidgets('꺼진 게임의 저장은 이어 하기 카드·목록에 나오지 않는다', (tester) async {
+    // M4부터 실제 목록은 모두 켜져 있으므로, 꺼진 게임을 넣은 가짜 목록으로 본다.
+    final fakes = FakeGames();
+    final base = findGame(gameRegistry, GameId.mines)!;
+    final disabled = GameInfo(
+      id: GameId.mines,
+      name: base.name,
+      tagline: base.tagline,
+      rules: base.rules,
+      homeSummary: base.homeSummary,
+      recordSummary: base.recordSummary,
+      buildPage: (_) => const SizedBox.shrink(),
+    );
+    expect(disabled.enabled, isFalse);
     final storage = MemoryStorage({
-      'save.omok': saveJson('omok', difficulty: 'normal', progress: null),
+      'save.mines': saveJson('mines', difficulty: 'normal', savedAt: 900),
     });
-    await pumpGameApp(tester, storage: storage);
+    await pumpGameApp(
+      tester,
+      storage: storage,
+      games: [...fakes.both, disabled],
+    );
     expect(find.text('이어 하기'), findsNothing);
+    expect(find.text('지뢰 찾기'), findsNothing);
+    expect(find.text('스도쿠'), findsOneWidget);
+    // 켜진 게임의 저장이 함께 있으면 그것만 카드에 나온다(더 최근인 꺼진 저장은 무시).
+    await unmount(tester);
+    storage.values['save.sudoku'] = saveJson(
+      'sudoku',
+      difficulty: 'easy',
+      savedAt: 100,
+    );
+    await pumpGameApp(
+      tester,
+      storage: storage,
+      games: [...fakes.both, disabled],
+    );
+    expect(find.text('이어 하기'), findsOneWidget);
+    expect(find.text('스도쿠 · 쉬움'), findsOneWidget);
+    await unmount(tester);
   });
 
-  testWidgets('6개 게임이 Figma 순서이고, 오목만 아직 꺼져 있다', (tester) async {
-    expect(gameRegistry.map((g) => g.id.name), [
-      'sudoku',
-      'blocks',
-      'mines',
-      'merge',
-      'solitaire',
-      'omok',
-    ]);
-    expect(gameRegistry.where((g) => g.enabled).map((g) => g.id.name), [
-      'sudoku',
-      'blocks',
-      'mines',
-      'merge',
-      'solitaire',
-    ]);
+  testWidgets('6개 게임이 Figma 순서이고, 모두 켜져 있다', (tester) async {
+    const all = ['sudoku', 'blocks', 'mines', 'merge', 'solitaire', 'omok'];
+    expect(gameRegistry.map((g) => g.id.name), all);
+    expect(gameRegistry.where((g) => g.enabled).map((g) => g.id.name), all);
+    // 실제 목록으로 띄우면 6개 모두 보이고 안내 글은 없다.
+    await pumpGameApp(tester, storage: MemoryStorage());
+    for (final name in ['스도쿠', '블록 내리기', '지뢰 찾기', '숫자 합치기', '솔리테어', '오목']) {
+      expect(find.text(name), findsOneWidget, reason: name);
+    }
+    expect(find.text('게임을 준비하고 있어요.'), findsNothing);
   });
 
   testWidgets('가짜 게임 목록과 저장 없을 때 카드 숨김', (tester) async {

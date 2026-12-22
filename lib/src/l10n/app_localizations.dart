@@ -638,7 +638,7 @@ abstract class AppLocalizations {
   /// No description provided for @omokHintHard.
   ///
   /// In en, this message translates to:
-  /// **'The computer looks further ahead'**
+  /// **'The computer looks two moves ahead'**
   String get omokHintHard;
 
   /// No description provided for @sudokuHint.
@@ -1090,6 +1090,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moves {moves} · Fastest {best}'**
   String solitaireResultDetail(String moves, String best);
+
+  /// No description provided for @omokMe.
+  ///
+  /// In en, this message translates to:
+  /// **'You'**
+  String get omokMe;
+
+  /// No description provided for @omokComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer · {level}'**
+  String omokComputer(String level);
+
+  /// No description provided for @omokYourTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'Your turn'**
+  String get omokYourTurn;
+
+  /// No description provided for @omokThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking'**
+  String get omokThinking;
+
+  /// No description provided for @omokHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Get five in a row first to win'**
+  String get omokHint;
+
+  /// No description provided for @omokHintConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap again to place'**
+  String get omokHintConfirm;
+
+  /// No description provided for @omokBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Omok board'**
+  String get omokBoard;
+
+  /// No description provided for @omokPointLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {col}, {content}'**
+  String omokPointLabel(int row, int col, String content);
+
+  /// No description provided for @omokPointEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get omokPointEmpty;
+
+  /// No description provided for @omokPointBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'black stone'**
+  String get omokPointBlack;
+
+  /// No description provided for @omokPointWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'white stone'**
+  String get omokPointWhite;
+
+  /// No description provided for @omokPointLast.
+  ///
+  /// In en, this message translates to:
+  /// **'{content}, last move'**
+  String omokPointLast(String content);
 }
 
 class _AppLocalizationsDelegate

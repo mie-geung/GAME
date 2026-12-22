@@ -200,4 +200,45 @@ void main() {
       expect(banned.hasMatch(f.readAsStringSync()), isFalse, reason: rel(f));
     }
   });
+
+  test('오목 엔진·AI는 순수 Dart(flutter import 없음)', () {
+    final allowed = {
+      'lib/src/games/omok/omok_engine.dart': <String>{},
+      'lib/src/games/omok/omok_ai.dart': {
+        'dart:math',
+        '../../core/difficulty.dart',
+        'omok_engine.dart',
+      },
+    };
+    for (final e in allowed.entries) {
+      final text = File(e.key).readAsStringSync();
+      final imports = RegExp(
+        r'''^import\s+['"]([^'"]+)['"]''',
+        multiLine: true,
+      ).allMatches(text).map((m) => m.group(1)!).toList();
+      for (final i in imports) {
+        expect(e.value.contains(i), isTrue, reason: '${e.key}: $i');
+      }
+    }
+    // 오목 컴퓨터는 isolate·compute·시간 예산을 쓰지 않는다(가짜 시간 테스트).
+    for (final f in Directory('lib/src/games/omok').listSync()) {
+      if (f is! File) continue;
+      final text = f.readAsStringSync();
+      expect(
+        RegExp(r'\bcompute\(|Isolate|Stopwatch').hasMatch(text),
+        isFalse,
+        reason: f.path,
+      );
+    }
+  });
+
+  test('오목 화면 글에 다른 제품 이름(렌주·Gomoku Pro)이 없다', () {
+    final banned = RegExp('renju|렌주|gomoku pro', caseSensitive: false);
+    for (final f in [
+      File('lib/src/l10n/app_en.arb'),
+      File('lib/src/l10n/app_ko.arb'),
+    ]) {
+      expect(banned.hasMatch(f.readAsStringSync()), isFalse, reason: rel(f));
+    }
+  });
 }

@@ -574,4 +574,46 @@ class AppLocalizationsKo extends AppLocalizations {
   String solitaireResultDetail(String moves, String best) {
     return '이동 $moves · 가장 빠른 $best';
   }
+
+  @override
+  String get omokMe => '나';
+
+  @override
+  String omokComputer(String level) {
+    return '컴퓨터 · $level';
+  }
+
+  @override
+  String get omokYourTurn => '내 차례';
+
+  @override
+  String get omokThinking => '생각 중';
+
+  @override
+  String get omokHint => '다섯 개를 먼저 한 줄로 이으면 이겨요';
+
+  @override
+  String get omokHintConfirm => '한 번 더 누르면 돌을 놓아요';
+
+  @override
+  String get omokBoard => '오목 판';
+
+  @override
+  String omokPointLabel(int row, int col, String content) {
+    return '$row행 $col열, $content';
+  }
+
+  @override
+  String get omokPointEmpty => '빈칸';
+
+  @override
+  String get omokPointBlack => '흑돌';
+
+  @override
+  String get omokPointWhite => '백돌';
+
+  @override
+  String omokPointLast(String content) {
+    return '$content, 마지막 수';
+  }
 }

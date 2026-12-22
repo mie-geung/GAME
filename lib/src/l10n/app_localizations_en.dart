@@ -341,7 +341,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get omokHintNormal => 'The computer looks one move ahead';
 
   @override
-  String get omokHintHard => 'The computer looks further ahead';
+  String get omokHintHard => 'The computer looks two moves ahead';
 
   @override
   String get sudokuHint => 'Tap a cell, then pick a number';
@@ -610,5 +610,47 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String solitaireResultDetail(String moves, String best) {
     return 'Moves $moves · Fastest $best';
+  }
+
+  @override
+  String get omokMe => 'You';
+
+  @override
+  String omokComputer(String level) {
+    return 'Computer · $level';
+  }
+
+  @override
+  String get omokYourTurn => 'Your turn';
+
+  @override
+  String get omokThinking => 'Thinking';
+
+  @override
+  String get omokHint => 'Get five in a row first to win';
+
+  @override
+  String get omokHintConfirm => 'Tap again to place';
+
+  @override
+  String get omokBoard => 'Omok board';
+
+  @override
+  String omokPointLabel(int row, int col, String content) {
+    return 'Row $row, column $col, $content';
+  }
+
+  @override
+  String get omokPointEmpty => 'empty';
+
+  @override
+  String get omokPointBlack => 'black stone';
+
+  @override
+  String get omokPointWhite => 'white stone';
+
+  @override
+  String omokPointLast(String content) {
+    return '$content, last move';
   }
 }

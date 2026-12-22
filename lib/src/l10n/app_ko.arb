@@ -165,5 +165,17 @@
   "rankJack": "잭",
   "rankQueen": "퀸",
   "rankKing": "킹",
-  "solitaireResultDetail": "이동 {moves} · 가장 빠른 {best}"
+  "solitaireResultDetail": "이동 {moves} · 가장 빠른 {best}",
+  "omokMe": "나",
+  "omokComputer": "컴퓨터 · {level}",
+  "omokYourTurn": "내 차례",
+  "omokThinking": "생각 중",
+  "omokHint": "다섯 개를 먼저 한 줄로 이으면 이겨요",
+  "omokHintConfirm": "한 번 더 누르면 돌을 놓아요",
+  "omokBoard": "오목 판",
+  "omokPointLabel": "{row}행 {col}열, {content}",
+  "omokPointEmpty": "빈칸",
+  "omokPointBlack": "흑돌",
+  "omokPointWhite": "백돌",
+  "omokPointLast": "{content}, 마지막 수"
 }
