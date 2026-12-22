@@ -309,5 +309,80 @@
       }
     }
   },
-  "playAgain": "Play again"
+  "playAgain": "Play again",
+  "minesLeftInfo": "Mines left {count}",
+  "@minesLeftInfo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesModeOpen": "Open",
+  "minesModeFlag": "Flag",
+  "minesHint": "Long-press to flag. Your first tap is always safe.",
+  "minesHintFlag": "Tap to flag, long-press to open.",
+  "minesBoard": "Mine board",
+  "minesCellLabel": "Row {row}, column {col}, {content}",
+  "@minesCellLabel": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "col": {
+        "type": "int"
+      },
+      "content": {
+        "type": "String"
+      }
+    }
+  },
+  "minesCellClosed": "closed",
+  "minesCellFlagged": "flagged",
+  "minesCellEmpty": "empty",
+  "minesCellNumber": "{count}",
+  "@minesCellNumber": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "minesCellMine": "mine",
+  "minesCellExploded": "exploded mine",
+  "minesCellWrongFlag": "wrong flag",
+  "mergeScore": "Score",
+  "mergeBest": "Best",
+  "mergeHint": "Swipe to merge equal numbers",
+  "mergeBoard": "Number board",
+  "mergeEmpty": "empty",
+  "mergeRowValue": "Row {row}: {cells}",
+  "@mergeRowValue": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "cells": {
+        "type": "String"
+      }
+    }
+  },
+  "mergeSlideLeft": "Slide left",
+  "mergeSlideRight": "Slide right",
+  "mergeSlideUp": "Slide up",
+  "mergeSlideDown": "Slide down",
+  "mergeTargetTitle": "Target number reached",
+  "mergeTargetDetail": "Keep going for a bigger number",
+  "mergeEndHere": "End here",
+  "mergeResultDetail": "Best {best} · Top tile {tile}",
+  "@mergeResultDetail": {
+    "placeholders": {
+      "best": {
+        "type": "String"
+      },
+      "tile": {
+        "type": "String"
+      }
+    }
+  }
 }

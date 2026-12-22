@@ -26,6 +26,9 @@ class FakeGames {
   /// GameScaffold.showInfo로 넘길 값.
   bool showInfo = true;
 
+  /// GameScaffold.infoLeading으로 넘길 값.
+  Widget? infoLeading;
+
   /// 난이도 있는 가짜 게임(스도쿠 자리).
   late final GameInfo withDifficulty = _info(GameId.sudoku);
 
@@ -153,6 +156,7 @@ class FakeGamePageState extends State<FakeGamePage> {
       onSave: save,
       onPausedChanged: (p) => lastPaused = p,
       showInfo: widget.games.showInfo,
+      infoLeading: widget.games.infoLeading,
       onNewGame: (d) {
         final old = clock;
         setState(() => _reset(d));

@@ -85,6 +85,8 @@ Future<ResultAction> showResultDialog(
   required bool isNewBest,
   String? detail,
   String? newGameLabel,
+  String? homeLabel,
+  ResultAction backAction = ResultAction.home,
 }) async {
   final action = await showDialog<ResultAction>(
     context: context,
@@ -97,9 +99,11 @@ Future<ResultAction> showResultDialog(
       isNewBest: isNewBest,
       detail: detail,
       newGameLabel: newGameLabel,
+      homeLabel: homeLabel,
+      backAction: backAction,
     ),
   );
-  return action ?? ResultAction.home;
+  return action ?? backAction;
 }
 
 class ResultCard extends StatelessWidget {
@@ -111,6 +115,8 @@ class ResultCard extends StatelessWidget {
     required this.isNewBest,
     this.detail,
     this.newGameLabel,
+    this.homeLabel,
+    this.backAction = ResultAction.home,
   });
 
   final String title;
@@ -124,13 +130,19 @@ class ResultCard extends StatelessWidget {
   /// 먹색 버튼 글자(없으면 "새 게임").
   final String? newGameLabel;
 
+  /// 아래 글자 버튼 글자(없으면 "목록으로").
+  final String? homeLabel;
+
+  /// 시스템 뒤로가 돌려줄 값(기본 목록으로).
+  final ResultAction backAction;
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return PopScope<ResultAction>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) Navigator.of(context).pop(ResultAction.home);
+        if (!didPop) Navigator.of(context).pop(backAction);
       },
       child: Dialog(
         backgroundColor: GameColors.white,
@@ -199,7 +211,7 @@ class ResultCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               PillButton(
-                label: l.backToList,
+                label: homeLabel ?? l.backToList,
                 style: PillStyle.text,
                 onPressed: () => Navigator.of(context).pop(ResultAction.home),
               ),

@@ -796,6 +796,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Play again'**
   String get playAgain;
+
+  /// No description provided for @minesLeftInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Mines left {count}'**
+  String minesLeftInfo(int count);
+
+  /// No description provided for @minesModeOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get minesModeOpen;
+
+  /// No description provided for @minesModeFlag.
+  ///
+  /// In en, this message translates to:
+  /// **'Flag'**
+  String get minesModeFlag;
+
+  /// No description provided for @minesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-press to flag. Your first tap is always safe.'**
+  String get minesHint;
+
+  /// No description provided for @minesHintFlag.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap to flag, long-press to open.'**
+  String get minesHintFlag;
+
+  /// No description provided for @minesBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Mine board'**
+  String get minesBoard;
+
+  /// No description provided for @minesCellLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {col}, {content}'**
+  String minesCellLabel(int row, int col, String content);
+
+  /// No description provided for @minesCellClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'closed'**
+  String get minesCellClosed;
+
+  /// No description provided for @minesCellFlagged.
+  ///
+  /// In en, this message translates to:
+  /// **'flagged'**
+  String get minesCellFlagged;
+
+  /// No description provided for @minesCellEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get minesCellEmpty;
+
+  /// No description provided for @minesCellNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}'**
+  String minesCellNumber(int count);
+
+  /// No description provided for @minesCellMine.
+  ///
+  /// In en, this message translates to:
+  /// **'mine'**
+  String get minesCellMine;
+
+  /// No description provided for @minesCellExploded.
+  ///
+  /// In en, this message translates to:
+  /// **'exploded mine'**
+  String get minesCellExploded;
+
+  /// No description provided for @minesCellWrongFlag.
+  ///
+  /// In en, this message translates to:
+  /// **'wrong flag'**
+  String get minesCellWrongFlag;
+
+  /// No description provided for @mergeScore.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get mergeScore;
+
+  /// No description provided for @mergeBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get mergeBest;
+
+  /// No description provided for @mergeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Swipe to merge equal numbers'**
+  String get mergeHint;
+
+  /// No description provided for @mergeBoard.
+  ///
+  /// In en, this message translates to:
+  /// **'Number board'**
+  String get mergeBoard;
+
+  /// No description provided for @mergeEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'empty'**
+  String get mergeEmpty;
+
+  /// No description provided for @mergeRowValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}: {cells}'**
+  String mergeRowValue(int row, String cells);
+
+  /// No description provided for @mergeSlideLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide left'**
+  String get mergeSlideLeft;
+
+  /// No description provided for @mergeSlideRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide right'**
+  String get mergeSlideRight;
+
+  /// No description provided for @mergeSlideUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide up'**
+  String get mergeSlideUp;
+
+  /// No description provided for @mergeSlideDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide down'**
+  String get mergeSlideDown;
+
+  /// No description provided for @mergeTargetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Target number reached'**
+  String get mergeTargetTitle;
+
+  /// No description provided for @mergeTargetDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep going for a bigger number'**
+  String get mergeTargetDetail;
+
+  /// No description provided for @mergeEndHere.
+  ///
+  /// In en, this message translates to:
+  /// **'End here'**
+  String get mergeEndHere;
+
+  /// No description provided for @mergeResultDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Best {best} · Top tile {tile}'**
+  String mergeResultDetail(String best, String tile);
 }
 
 class _AppLocalizationsDelegate

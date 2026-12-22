@@ -35,6 +35,7 @@ class GameScaffold extends StatefulWidget {
     this.onPausedChanged,
     this.pauseOnInactive = false,
     this.showInfo = true,
+    this.infoLeading,
   });
 
   final GameInfo game;
@@ -75,6 +76,10 @@ class GameScaffold extends StatefulWidget {
   /// 정보 줄(왼쪽 글·시간)을 보일지. false면 높이 20 빈칸(Figma 11 블록 내리기).
   /// 시계는 보이지 않아도 그대로 잰다(저장·이어 하기 카드).
   final bool showInfo;
+
+  /// 정보 줄 왼쪽 글 앞에 놓을 작은 위젯(지뢰 찾기 깃발 아이콘).
+  /// 글과 뜻이 같으므로 화면 읽기에서는 뺀다.
+  final Widget? infoLeading;
 
   @override
   State<GameScaffold> createState() => GameScaffoldState();
@@ -261,6 +266,10 @@ class GameScaffoldState extends State<GameScaffold> {
                   padding: const EdgeInsets.fromLTRB(16, 12, 16, 15),
                   child: Row(
                     children: [
+                      if (widget.infoLeading != null) ...[
+                        ExcludeSemantics(child: widget.infoLeading!),
+                        const SizedBox(width: 4),
+                      ],
                       Expanded(
                         child: Text(
                           widget.infoLeft,

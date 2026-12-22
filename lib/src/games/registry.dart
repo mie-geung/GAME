@@ -8,6 +8,8 @@ import '../core/save_store.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/game_icons.dart';
 import 'blocks/blocks_page.dart';
+import 'merge/merge_page.dart';
+import 'mines/mines_page.dart';
 import 'sudoku/sudoku_page.dart';
 
 /// 게임 화면을 여는 방법.
@@ -178,7 +180,8 @@ final List<GameInfo> gameRegistry = [
       Difficulty.normal => l.minesHintNormal,
       Difficulty.hard => l.minesHintHard,
     },
-    buildPage: _notYet,
+    enabled: true,
+    buildPage: (launch) => MinesPage(launch: launch),
     homeSummary: bestTimeSummary,
     recordSummary: timesByLevel,
   ),
@@ -187,7 +190,8 @@ final List<GameInfo> gameRegistry = [
     name: (l) => l.mergeName,
     tagline: (l) => l.mergeTagline,
     rules: (l) => [l.mergeRule1, l.mergeRule2, l.mergeRule3],
-    buildPage: _notYet,
+    enabled: true,
+    buildPage: (launch) => MergePage(launch: launch),
     homeSummary: bestScoreSummary,
     recordSummary: (l, r) {
       final b = r.bucket(null);

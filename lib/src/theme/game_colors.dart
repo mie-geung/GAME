@@ -46,4 +46,23 @@ abstract final class GameColors {
 
   /// 이어 하기 카드의 작은 글자(흰색 70%)
   static const whiteSoft = Color(0xB3FFFFFF);
+
+  /// 숫자 합치기 빈칸(Figma 13 픽셀 #ECECEC)
+  static const mergeSlot = Color(0xFFECECEC);
+
+  /// 숫자 합치기 타일 바탕(회색 단계). 2는 흰색 + divider 테두리.
+  static Color mergeTile(int value) {
+    if (value <= 2) return white;
+    if (value <= 4) return const Color(0xFFE6E6E6);
+    if (value <= 8) return const Color(0xFFCFCFCF);
+    if (value <= 16) return const Color(0xFFB0B0B0);
+    if (value <= 32) return const Color(0xFF8F8F8F);
+    if (value <= 64) return const Color(0xFF6E6E6E);
+    if (value <= 128) return const Color(0xFF4D4D4D);
+    if (value <= 256) return const Color(0xFF3A3A3A);
+    return ink;
+  }
+
+  /// 숫자 합치기 타일 글자 색(16 이상 흰색).
+  static Color mergeTileText(int value) => value >= 16 ? white : ink;
 }

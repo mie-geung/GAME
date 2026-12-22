@@ -403,4 +403,98 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get playAgain => '다시 하기';
+
+  @override
+  String minesLeftInfo(int count) {
+    return '남은 지뢰 $count';
+  }
+
+  @override
+  String get minesModeOpen => '열기';
+
+  @override
+  String get minesModeFlag => '깃발';
+
+  @override
+  String get minesHint => '길게 누르면 깃발을 꽂아요. 첫 칸은 언제나 안전해요.';
+
+  @override
+  String get minesHintFlag => '누르면 깃발, 길게 누르면 열어요.';
+
+  @override
+  String get minesBoard => '지뢰 판';
+
+  @override
+  String minesCellLabel(int row, int col, String content) {
+    return '$row행 $col열, $content';
+  }
+
+  @override
+  String get minesCellClosed => '닫힌 칸';
+
+  @override
+  String get minesCellFlagged => '깃발';
+
+  @override
+  String get minesCellEmpty => '빈칸';
+
+  @override
+  String minesCellNumber(int count) {
+    return '숫자 $count';
+  }
+
+  @override
+  String get minesCellMine => '지뢰';
+
+  @override
+  String get minesCellExploded => '밟은 지뢰';
+
+  @override
+  String get minesCellWrongFlag => '잘못 꽂은 깃발';
+
+  @override
+  String get mergeScore => '점수';
+
+  @override
+  String get mergeBest => '최고';
+
+  @override
+  String get mergeHint => '밀어서 같은 숫자를 합쳐요';
+
+  @override
+  String get mergeBoard => '숫자 판';
+
+  @override
+  String get mergeEmpty => '빈칸';
+
+  @override
+  String mergeRowValue(int row, String cells) {
+    return '$row줄: $cells';
+  }
+
+  @override
+  String get mergeSlideLeft => '왼쪽으로 밀기';
+
+  @override
+  String get mergeSlideRight => '오른쪽으로 밀기';
+
+  @override
+  String get mergeSlideUp => '위로 밀기';
+
+  @override
+  String get mergeSlideDown => '아래로 밀기';
+
+  @override
+  String get mergeTargetTitle => '목표 숫자를 만들었어요';
+
+  @override
+  String get mergeTargetDetail => '계속해서 더 큰 수를 만들어 봐요';
+
+  @override
+  String get mergeEndHere => '여기서 끝내기';
+
+  @override
+  String mergeResultDetail(String best, String tile) {
+    return '최고 점수 $best · 가장 큰 수 $tile';
+  }
 }
