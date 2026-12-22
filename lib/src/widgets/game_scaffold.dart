@@ -201,7 +201,7 @@ class GameScaffoldState extends State<GameScaffold> {
         _release();
       case PauseAction.newGame:
         await _newGame();
-      case PauseAction.backToList:
+      case PauseAction.backToHome:
         await leave();
     }
   }
@@ -234,7 +234,7 @@ class GameScaffoldState extends State<GameScaffold> {
     if (wasHeld) widget.onPausedChanged?.call(false);
   }
 
-  /// 뒤로·목록으로: 끝나지 않은 판이면 저장하고 나간다.
+  /// 뒤로·처음으로: 끝나지 않은 판이면 저장하고 나간다.
   Future<void> leave() async {
     if (_leaving) return;
     _leaving = true;

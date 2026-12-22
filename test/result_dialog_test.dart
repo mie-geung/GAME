@@ -76,9 +76,9 @@ void main() {
     expect(results, [ResultAction.newGame]);
   });
 
-  testWidgets('목록으로 → home', (tester) async {
+  testWidgets('처음으로 → home', (tester) async {
     final results = await _pump(tester, isNewBest: false);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(results, [ResultAction.home]);
   });
@@ -91,7 +91,7 @@ void main() {
     expect(results, isEmpty);
   });
 
-  testWidgets('시스템 뒤로 = 목록으로', (tester) async {
+  testWidgets('시스템 뒤로 = 처음으로', (tester) async {
     final results = await _pump(tester, isNewBest: false);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -141,7 +141,7 @@ void main() {
       newGameLabel: '계속하기',
       homeLabel: '여기서 끝내기',
     );
-    expect(find.text('목록으로'), findsNothing);
+    expect(find.text('처음으로'), findsNothing);
     await tester.tap(find.text('여기서 끝내기'));
     await tester.pumpAndSettle();
     expect(results, [ResultAction.home]);

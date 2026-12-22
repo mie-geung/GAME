@@ -310,7 +310,7 @@ void main() {
     setLifecycle(tester, AppLifecycleState.resumed);
     await tester.pumpAndSettle();
     expect(storage.values.containsKey('save.mines'), isFalse);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.byType(MinesPage), findsNothing);
     expect(find.byKey(const ValueKey('home-resume-mines')), findsNothing);
@@ -337,7 +337,7 @@ void main() {
     expect(easy['bestMs'], greaterThanOrEqualTo(61000));
     expect(rec['last'], 'easy');
     expect(storage.values.containsKey('save.mines'), isFalse);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.textContaining('최고 01:0'), findsOneWidget);
   });

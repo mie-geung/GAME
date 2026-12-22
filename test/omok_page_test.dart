@@ -437,7 +437,7 @@ void main() {
     expect(find.text('0판 이김 · 1판 짐'), findsOneWidget);
     expect(bucket(storage)['losses'], 1);
     expect(storage.values.containsKey('save.omok'), isFalse);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('home-resume-omok')), findsNothing);
     await unmount(tester);
@@ -453,7 +453,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('비겼어요'), findsOneWidget);
     expect(bucket(storage)['draws'], 1);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     await unmount(tester);
   });
@@ -488,7 +488,7 @@ void main() {
     await tester.pump(omokResultDelay);
     await tester.pumpAndSettle();
     expect(find.text('이겼어요'), findsOneWidget);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     await unmount(tester);
   });

@@ -113,7 +113,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newGame => 'New game';
 
   @override
-  String get backToList => 'Back to list';
+  String get backToHome => 'Home';
 
   @override
   String get chooseDifficulty => 'Choose a level';

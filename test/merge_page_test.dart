@@ -456,7 +456,7 @@ void main() {
     expect(all['bestScore'], 2148);
     expect(all['bestTile'], 2048);
     expect(all['played'], 1);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('home-resume-merge')), findsNothing);
     expect(find.text('최고 2,148'), findsOneWidget);

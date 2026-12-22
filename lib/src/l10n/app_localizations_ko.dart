@@ -110,7 +110,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get newGame => '새 게임';
 
   @override
-  String get backToList => '목록으로';
+  String get backToHome => '처음으로';
 
   @override
   String get chooseDifficulty => '난이도를 골라요';

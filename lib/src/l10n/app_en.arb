@@ -87,7 +87,7 @@
   "pausedBody": "Your game is saved automatically. You can continue later.",
   "resume": "Continue",
   "newGame": "New game",
-  "backToList": "Back to list",
+  "backToHome": "Home",
   "chooseDifficulty": "Choose a level",
   "start": "Start",
   "difficultyEasy": "Easy",

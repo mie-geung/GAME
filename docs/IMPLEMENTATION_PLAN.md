@@ -1570,3 +1570,8 @@ Future<void> tapHomeStart(WidgetTester tester, GameId id);
 - 화면 읽기: START 라벨, 페이지 라벨, 다음/이전 동작, 알림이 화면 읽기 꺼짐에서 안 나감.
 - 그림이 Figma와 같은지(좌표·색, 6개 스크린샷 대조), 상표(A-8).
 - 지운 l10n 키·`GameText`·`GameColors`가 다른 곳에서 안 쓰이는지, `flutter gen-l10n` diff 없음.
+
+### E. 검정에서 바뀐 것 (M4.5 검정 스레드)
+
+- 멈춤 시트(04)·결과 카드(06)의 아래 버튼 글 "목록으로 / Back to list" → **"처음으로 / Home"**(홈이 더 이상 목록이 아님). 키 `backToList` → `backToHome`, `PauseAction.backToHome`. 위 본문의 '목록으로'는 이 글로 읽는다.
+- 홈 키보드: Enter·Space는 홈 자체에 포커스가 있을 때만 START, 옆 페이지는 `ExcludeFocus`, 넘기면 START 포커스가 새 페이지로 따라감. 빈 기록 요약 자리는 시맨틱에서 뺌. 상세는 `docs/qa/m45-audit.md`.

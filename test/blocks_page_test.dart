@@ -522,7 +522,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('게임 끝 → 목록으로 → 홈에 이어 하기 없음, 기록 요약', (tester) async {
+  testWidgets('게임 끝 → 처음으로 → 홈에 이어 하기 없음, 기록 요약', (tester) async {
     final storage = MemoryStorage({'save.blocks': overSave()});
     await pumpGameApp(tester, storage: storage, games: blocksGames());
     await resumeAndContinue(tester);
@@ -530,7 +530,7 @@ void main() {
     await tester.pump();
     await tester.pumpAndSettle();
     final score = engineOf(tester).score;
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.byType(BlocksPage), findsNothing);
     expect(find.byKey(const ValueKey('home-resume-blocks')), findsNothing);

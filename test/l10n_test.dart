@@ -76,6 +76,14 @@ void main() {
     }
   });
 
+  test('M4.5 검정: 홈은 더 이상 목록이 아니라서 "목록으로" 글이 없다(처음으로 / Home)', () {
+    expect(ko['backToHome'], '처음으로');
+    expect(en['backToHome'], 'Home');
+    final all = [...en.values, ...ko.values].whereType<String>().join('\n');
+    expect(all.contains('목록으로'), isFalse);
+    expect(all.toLowerCase().contains('back to list'), isFalse);
+  });
+
   testWidgets('한국어로 홈을 띄우면 START와 "스도쿠 시작" 라벨', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpGameApp(tester, storage: MemoryStorage());

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/app_scope.dart';
 import '../core/difficulty.dart';
 import '../core/format.dart';
+import '../core/game_id.dart';
 import '../games/registry.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/game_colors.dart';
@@ -38,6 +39,12 @@ class _HomePageState extends State<HomePage> {
   /// START를 누른 뒤 게임 화면·시트가 끝날 때까지 다시 누르지 못하게 막는다.
   bool _starting = false;
 
+  /// 게임별 START 포커스. 키보드로 넘길 때 포커스를 새 페이지 START로 옮긴다.
+  final Map<GameId, FocusNode> _startFocus = {};
+
+  FocusNode _startFocusOf(GameId id) =>
+      _startFocus[id] ??= FocusNode(debugLabel: 'home-start-${id.name}');
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -49,6 +56,9 @@ class _HomePageState extends State<HomePage> {
   @override
   void dispose() {
     _controller?.dispose();
+    for (final node in _startFocus.values) {
+      node.dispose();
+    }
     super.dispose();
   }
 
@@ -68,7 +78,16 @@ class _HomePageState extends State<HomePage> {
     final scope = AppScope.of(context);
     final games = scope.enabledGames;
     if (i < 0 || i >= games.length) return;
+    // 키보드 포커스가 START에 있었다면 새 페이지 START로 옮긴다.
+    // (옆 페이지는 포커스에서 빠지므로 그대로 두면 설정 아이콘으로 튄다.)
+    final hadStartFocus = _startFocus.values.any((n) => n.hasFocus);
     setState(() => _page = i);
+    if (hadStartFocus) {
+      final next = _startFocusOf(games[i].id);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) next.requestFocus();
+      });
+    }
     unawaited(scope.home.setLastViewed(games[i].id));
     if (MediaQuery.accessibleNavigationOf(context)) {
       final l = AppLocalizations.of(context);
@@ -132,7 +151,11 @@ class _HomePageState extends State<HomePage> {
       _goTo(_page - 1);
       return KeyEventResult.handled;
     }
+    // Enter·Space는 홈 자체에 포커스가 있을 때만 START로 쓴다.
+    // 설정 아이콘이나 START에 포커스가 있으면 그 버튼이 직접 눌리게 둔다
+    // (여기서 먼저 가로채면 설정 아이콘에서 Enter를 눌러도 게임이 열린다).
     if (event is KeyDownEvent &&
+        node.hasPrimaryFocus &&
         (key == LogicalKeyboardKey.enter ||
             key == LogicalKeyboardKey.numpadEnter ||
             key == LogicalKeyboardKey.space)) {
@@ -184,13 +207,20 @@ class _HomePageState extends State<HomePage> {
                           itemCount: games.length,
                           allowImplicitScrolling: true,
                           onPageChanged: _onPageChanged,
-                          itemBuilder: (context, i) => _GamePage(
-                            key: ValueKey('home-page-${games[i].id.name}'),
-                            game: games[i],
-                            index: i,
-                            total: games.length,
-                            onStart: () => unawaited(_start(games[i])),
-                            onMove: _goTo,
+                          // 옆 페이지(미리 만들어 둔 것)의 START로 Tab 포커스가
+                          // 가지 않게 한다. 안 보이는 버튼이 눌리는 일을 막는다.
+                          // 화면 읽기는 포커스가 아니라 시맨틱을 쓰므로 그대로 넘어간다.
+                          itemBuilder: (context, i) => ExcludeFocus(
+                            excluding: i != page,
+                            child: _GamePage(
+                              key: ValueKey('home-page-${games[i].id.name}'),
+                              game: games[i],
+                              index: i,
+                              total: games.length,
+                              onStart: () => unawaited(_start(games[i])),
+                              startFocus: _startFocusOf(games[i].id),
+                              onMove: _goTo,
+                            ),
                           ),
                         ),
                       ),
@@ -299,6 +329,7 @@ class _GamePage extends StatelessWidget {
     required this.total,
     required this.onStart,
     required this.onMove,
+    required this.startFocus,
   });
 
   final GameInfo game;
@@ -308,6 +339,9 @@ class _GamePage extends StatelessWidget {
 
   /// 화면 읽기 '다음 게임'·'이전 게임' 동작.
   final void Function(int page) onMove;
+
+  /// START 버튼의 포커스.
+  final FocusNode startFocus;
 
   @override
   Widget build(BuildContext context) {
@@ -393,15 +427,19 @@ class _GamePage extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         // 요약이 비어도 한 줄 자리를 남긴다(페이지마다 START 높이가 같게).
-                        Text(
-                          summary.isEmpty ? ' ' : summary,
-                          key: ValueKey('home-summary-$id'),
-                          style: GameText.small.copyWith(
-                            fontFeatures: GameText.tabular,
+                        // 빈 자리는 화면 읽기가 빈 칸에 멈추지 않게 시맨틱에서 뺀다.
+                        ExcludeSemantics(
+                          excluding: summary.isEmpty,
+                          child: Text(
+                            summary.isEmpty ? ' ' : summary,
+                            key: ValueKey('home-summary-$id'),
+                            style: GameText.small.copyWith(
+                              fontFeatures: GameText.tabular,
+                            ),
+                            textAlign: TextAlign.center,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                         const SizedBox(height: 24),
                         const Spacer(flex: 48),
@@ -412,6 +450,7 @@ class _GamePage extends StatelessWidget {
                             semanticsLabel: startLabel,
                             width: math.min(200, width - 48),
                             onPressed: onStart,
+                            focusNode: startFocus,
                           ),
                         ),
                         Expanded(
@@ -458,12 +497,14 @@ class _StartButton extends StatelessWidget {
     required this.semanticsLabel,
     required this.width,
     required this.onPressed,
+    required this.focusNode,
   });
 
   final String label;
   final String semanticsLabel;
   final double width;
   final VoidCallback onPressed;
+  final FocusNode focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -480,6 +521,7 @@ class _StartButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
+            focusNode: focusNode,
             onTap: onPressed,
             splashColor: GameColors.white.withValues(alpha: 0.12),
             highlightColor: GameColors.white.withValues(alpha: 0.12),

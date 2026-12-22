@@ -225,7 +225,7 @@ class MergePageState extends State<MergePage>
     _cardTimer = null;
     if (!mounted || isOver || !_routeActive) return;
     // 시트가 위에 있거나 앱이 가려져 있으면 기다린다. 가려진 채 카드를 띄우면
-    // 돌아올 때 공통 틀이 멈춤 시트를 카드 위에 겹쳐 띄우고, 거기서 '목록으로'를
+    // 돌아올 때 공통 틀이 멈춤 시트를 카드 위에 겹쳐 띄우고, 거기서 '처음으로'를
     // 누르면 페이지 대신 카드가 닫혀 화면에 갇힌다(M3 검정에서 찾음).
     if (!_routeCurrent || !_appVisible) {
       _cardTimer = Timer(mergeCardDelay, () => unawaited(_showTarget()));

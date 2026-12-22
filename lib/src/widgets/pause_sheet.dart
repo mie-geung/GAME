@@ -6,7 +6,7 @@ import 'pill_button.dart';
 import 'sheet_frame.dart';
 
 /// 04 멈춤 시트에서 고른 것.
-enum PauseAction { resume, newGame, backToList }
+enum PauseAction { resume, newGame, backToHome }
 
 /// 04 멈춤 시트. 바깥을 누르거나 뒤로 가면 [PauseAction.resume].
 Future<PauseAction> showPauseSheet(BuildContext context) async {
@@ -45,9 +45,9 @@ class PauseSheet extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         PillButton(
-          label: l.backToList,
+          label: l.backToHome,
           style: PillStyle.text,
-          onPressed: () => choose(PauseAction.backToList),
+          onPressed: () => choose(PauseAction.backToHome),
         ),
       ],
     );

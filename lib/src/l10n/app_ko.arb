@@ -30,7 +30,7 @@
   "pausedBody": "지금 상태는 자동으로 저장돼요. 나중에 이어서 할 수 있어요.",
   "resume": "계속하기",
   "newGame": "새 게임",
-  "backToList": "목록으로",
+  "backToHome": "처음으로",
   "chooseDifficulty": "난이도를 골라요",
   "start": "시작하기",
   "difficultyEasy": "쉬움",

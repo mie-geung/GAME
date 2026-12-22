@@ -349,7 +349,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('이겼어요'), findsOneWidget);
     expect(find.text('멈춤'), findsNothing);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.byType(SolitairePage), findsNothing);
     expect(find.byKey(const ValueKey('home-resume-solitaire')), findsNothing);
@@ -386,7 +386,7 @@ void main() {
     await tester.pump(solitaireResultDelay);
     await tester.pumpAndSettle();
     expect(find.text('이겼어요'), findsOneWidget);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     await unmount(tester);
   });

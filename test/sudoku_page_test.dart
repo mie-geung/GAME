@@ -233,7 +233,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('마지막 칸 → 06 "다 풀었어요" + 기록 + 저장 삭제 → 목록으로', (tester) async {
+  testWidgets('마지막 칸 → 06 "다 풀었어요" + 기록 + 저장 삭제 → 처음으로', (tester) async {
     final storage = await startGame(
       tester,
       make: () => almostSolved(blanks: 1),
@@ -249,7 +249,7 @@ void main() {
     expect((rec['b'] as Map)['normal']['wins'], 1);
     expect((rec['b'] as Map)['normal']['bestMs'], isA<int>());
     expect(page(tester).isOver, isTrue);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.byType(SudokuPage), findsNothing);
     expect(
@@ -409,7 +409,7 @@ void main() {
     // 대화상자 뒤라 직접 부른다: 끝난 판의 입력 무시.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
     expect(p.engine.selected, before);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     await unmount(tester);
   });

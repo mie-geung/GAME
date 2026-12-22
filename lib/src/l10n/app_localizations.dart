@@ -275,11 +275,11 @@ abstract class AppLocalizations {
   /// **'New game'**
   String get newGame;
 
-  /// No description provided for @backToList.
+  /// No description provided for @backToHome.
   ///
   /// In en, this message translates to:
-  /// **'Back to list'**
-  String get backToList;
+  /// **'Home'**
+  String get backToHome;
 
   /// No description provided for @chooseDifficulty.
   ///

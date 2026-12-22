@@ -108,7 +108,7 @@ void main() {
     expect(find.text('최고 기록'), findsNothing);
     // 기록은 그대로 들어갔다.
     expect(storage.values['records.blocks'], contains('"wins":1'));
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
   });
 
@@ -117,7 +117,7 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('fake-win')));
     await tester.pumpAndSettle();
     expect(find.text('최고 기록'), findsOneWidget);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
   });
 
@@ -212,12 +212,12 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('04 → 목록으로: 저장하고 홈으로', (tester) async {
+  testWidgets('04 → 처음으로: 저장하고 홈으로', (tester) async {
     final storage = MemoryStorage();
     final fakes = await _open(tester, storage: storage);
     await tester.tap(find.byTooltip('멈춤'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(fakes.saveCalls, 1);
     expect(find.byType(FakeGamePage), findsNothing);
@@ -252,7 +252,7 @@ void main() {
     // 결과 카드: 저장은 지워졌다.
     expect(find.text('Won'), findsOneWidget);
     expect(storage.values.containsKey('save.blocks'), isFalse);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.byType(FakeGamePage), findsNothing);
     expect(fakes.saveCalls, 1);
@@ -343,7 +343,7 @@ void main() {
     await tester.tapAt(const Offset(200, 80));
     await tester.pumpAndSettle();
     expect(find.text('Won'), findsOneWidget);
-    await tester.tap(find.text('목록으로'));
+    await tester.tap(find.text('처음으로'));
     await tester.pumpAndSettle();
     expect(find.byType(FakeGamePage), findsNothing);
   });
@@ -365,7 +365,7 @@ void main() {
     await unmount(tester);
   });
 
-  testWidgets('저장이 실패(예외)해도 뒤로 가면 목록으로 나간다', (tester) async {
+  testWidgets('저장이 실패(예외)해도 뒤로 가면 처음으로 나간다', (tester) async {
     final fakes = await _open(tester);
     fakes.failSave = true;
     await tester.tap(find.byTooltip('뒤로'));

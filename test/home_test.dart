@@ -186,7 +186,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('fake-win')));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('목록으로'));
+      await tester.tap(find.text('처음으로'));
       await tester.pumpAndSettle();
       expect(storage.values.containsKey('save.blocks'), isFalse);
       await unmount(tester);
@@ -513,14 +513,14 @@ void main() {
         tester.widget<Text>(_resume(GameId.blocks)).data,
         '이어서 해요 · 00:00 · 1수',
       );
-      // 이어 하기 → 이기기 → 결과 '목록으로' → 저장이 지워져 줄이 없다.
+      // 이어 하기 → 이기기 → 결과 '처음으로' → 저장이 지워져 줄이 없다.
       await tester.tap(_start(GameId.blocks));
       await tester.pumpAndSettle();
       expect(fakes.launches.last, isA<ResumeGame>());
       await tester.tap(find.byKey(const ValueKey('fake-win')));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('목록으로'));
+      await tester.tap(find.text('처음으로'));
       await tester.pumpAndSettle();
       expect(find.byType(FakeGamePage), findsNothing);
       expect(currentHomeGame(tester), GameId.blocks);

@@ -79,7 +79,7 @@ Future<ResultChoice> finishGame(
   return (action: ResultAction.home, difficulty: null);
 }
 
-/// 06 결과 카드. 바깥을 눌러도 닫히지 않고, 시스템 뒤로는 '목록으로'.
+/// 06 결과 카드. 바깥을 눌러도 닫히지 않고, 시스템 뒤로는 '처음으로'.
 Future<ResultAction> showResultDialog(
   BuildContext context, {
   required String title,
@@ -133,10 +133,10 @@ class ResultCard extends StatelessWidget {
   /// 먹색 버튼 글자(없으면 "새 게임").
   final String? newGameLabel;
 
-  /// 아래 글자 버튼 글자(없으면 "목록으로").
+  /// 아래 글자 버튼 글자(없으면 "처음으로").
   final String? homeLabel;
 
-  /// 시스템 뒤로가 돌려줄 값(기본 목록으로).
+  /// 시스템 뒤로가 돌려줄 값(기본 처음으로).
   final ResultAction backAction;
 
   @override
@@ -214,7 +214,7 @@ class ResultCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               PillButton(
-                label: homeLabel ?? l.backToList,
+                label: homeLabel ?? l.backToHome,
                 style: PillStyle.text,
                 onPressed: () => Navigator.of(context).pop(ResultAction.home),
               ),

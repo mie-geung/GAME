@@ -149,7 +149,7 @@ void main() {
     expect(storage.values.containsKey('save.blocks'), isFalse);
     bp.setLifecycle(tester, AppLifecycleState.inactive);
     bp.setLifecycle(tester, AppLifecycleState.resumed);
-    // 시스템 뒤로 = 목록으로.
+    // 시스템 뒤로 = 처음으로.
     await tester.binding.handlePopRoute();
     storage.finishAll();
     await tester.pumpAndSettle();
