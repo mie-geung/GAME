@@ -7,6 +7,7 @@ import '../core/records.dart';
 import '../core/save_store.dart';
 import '../l10n/app_localizations.dart';
 import '../widgets/game_icons.dart';
+import 'sudoku/sudoku_page.dart';
 
 /// 게임 화면을 여는 방법.
 sealed class GameLaunch {
@@ -150,7 +151,8 @@ final List<GameInfo> gameRegistry = [
       Difficulty.normal => l.sudokuHintNormal,
       Difficulty.hard => l.sudokuHintHard,
     },
-    buildPage: _notYet,
+    enabled: true,
+    buildPage: (launch) => SudokuPage(launch: launch),
     homeSummary: bestTimeSummary,
     recordSummary: timesByLevel,
   ),

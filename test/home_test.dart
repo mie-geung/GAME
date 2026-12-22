@@ -11,8 +11,8 @@ import 'support/fake_game.dart';
 import 'support/harness.dart';
 
 void main() {
-  testWidgets('M0: 켜진 게임이 없으면 안내 한 줄만 보인다', (tester) async {
-    await pumpGameApp(tester, storage: MemoryStorage());
+  testWidgets('켜진 게임이 없으면 안내 한 줄만 보인다', (tester) async {
+    await pumpGameApp(tester, storage: MemoryStorage(), games: const []);
     expect(find.text('GAME'), findsOneWidget);
     expect(find.text('Make play easy'), findsOneWidget);
     expect(find.text('게임'), findsOneWidget);
@@ -21,15 +21,16 @@ void main() {
     expect(find.text('스도쿠'), findsNothing);
   });
 
-  testWidgets('M0: 꺼진 게임의 저장은 이어 하기 카드에 나오지 않는다', (tester) async {
+  testWidgets('꺼진 게임의 저장은 이어 하기 카드에 나오지 않는다', (tester) async {
+    // 블록 내리기는 아직(M1) 꺼져 있다.
     final storage = MemoryStorage({
-      'save.sudoku': saveJson('sudoku', difficulty: 'normal'),
+      'save.blocks': saveJson('blocks', progress: null),
     });
     await pumpGameApp(tester, storage: storage);
     expect(find.text('이어 하기'), findsNothing);
   });
 
-  testWidgets('6개 게임은 모두 꺼져 있고 Figma 순서다', (tester) async {
+  testWidgets('6개 게임이 Figma 순서이고, 스도쿠만 켜져 있다', (tester) async {
     expect(gameRegistry.map((g) => g.id.name), [
       'sudoku',
       'blocks',
@@ -38,7 +39,9 @@ void main() {
       'solitaire',
       'omok',
     ]);
-    expect(gameRegistry.every((g) => !g.enabled), isTrue);
+    expect(gameRegistry.where((g) => g.enabled).map((g) => g.id.name), [
+      'sudoku',
+    ]);
   });
 
   testWidgets('가짜 게임 목록과 저장 없을 때 카드 숨김', (tester) async {
