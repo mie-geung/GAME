@@ -19,15 +19,15 @@
 | 개인정보 처리방침 URL | `docs/privacy.md`를 공개한 주소(`docs/release.md` 4단계) |
 | 지원 URL | (사용자가 정함) 처리방침과 같은 공개 저장소의 페이지 |
 
-> 마지막 게임(8번째)의 이름은 지금 'Unknown'인데 바뀔 수 있어 스토어 글에는 이름 없이 '마지막 게임'으로만 적었다.
+> 맨 앞에 나오는 게임(2026-12-23 사용자 결정으로 마지막에서 맨 앞으로 옮김)의 이름은 지금 'Unknown'인데 바뀔 수 있어 스토어 글에는 이름 없이 '첫 게임'으로만 적었다.
 
 ## 한국어
 
 **부제 (iOS, 30자 한도)**: `Make play easy` (14자 — MIE 브랜드 문구라 두 언어 모두 영어 그대로)
 
-**홍보 문구 (iOS, 170자 한도)** — 80자:
+**홍보 문구 (iOS, 170자 한도)** — 99자:
 
-> 광고도 가입도 없는 고전 게임 7개, 그리고 그 게임들이 새로워지는 마지막 게임 하나. 인터넷 없이 바로 시작하고 기록은 내 휴대폰에만 남아요.
+> 문을 지날 때마다 고전 게임들이 새로워지는 첫 게임 하나, 그리고 그대로 즐기는 고전 게임 7개. 광고도 가입도 없고, 인터넷 없이 바로 시작해요. 기록은 내 휴대폰에만 남아요.
 
 **짧은 설명 (Play, 80자 한도)** — 37자:
 
@@ -38,6 +38,7 @@
 > GAME은 오래 사랑받은 게임 7개를 조용하고 깔끔한 화면에 모았어요.
 > 옆으로 넘겨 게임을 고르고, 가운데 START를 누르면 바로 시작해요. 하던 판은 저절로 저장돼서 언제든 이어서 할 수 있어요.
 >
+> • 첫 게임 — 문을 지날 때마다 아래의 게임들이 새로운 모습으로 나타나요.
 > • 스도쿠 — 숫자 1~9로 칸을 채워요. 쉬움·보통·어려움, 메모와 되돌리기.
 > • 블록 내리기 — 떨어지는 블록으로 줄을 채워요. 3~5칸짜리 조각 9가지.
 > • 지뢰 찾기 — 숫자를 보고 지뢰를 피해요. 깃발 모드로 정확하게.
@@ -45,7 +46,6 @@
 > • 솔리테어 — 카드를 무늬별로 모아요. 탭 한 번으로 알맞은 자리로.
 > • 오목 — 컴퓨터와 다섯 줄 만들기. 세 단계 실력.
 > • 비행기 슈팅 — 총알을 피하며 비행기를 맞혀요. 밀어서 움직이면 돼요.
-> • 그리고 마지막 게임 — 문을 지날 때마다 앞의 게임들이 새로운 모습으로 나타나요.
 >
 > 이렇게 만들었어요
 > • 광고 없음, 가입 없음, 앱 내 구매 없음
@@ -63,9 +63,9 @@
 
 **Subtitle (iOS, 30 max)**: `Make play easy` (14)
 
-**Promotional text (iOS, 170 max)** — 138:
+**Promotional text (iOS, 170 max)** — 155:
 
-> Seven classic games, plus a last one that turns them all into something new. No ads, no sign-up. Play offline; records stay on your phone.
+> One game that turns the classics into something new, plus seven classics to play as they are. No ads, no sign-up. Play offline; records stay on your phone.
 
 **Short description (Play, 80 max)** — 68:
 
@@ -76,6 +76,7 @@
 > GAME brings seven well-loved games together on one calm, clean screen.
 > Swipe to pick a game and tap START in the middle to play. Your game saves itself, so you can pick it up any time.
 >
+> • The first game — Go through each door and the classics below come back in a new form.
 > • Sudoku — Fill the grid with 1 to 9. Easy, Normal and Hard, with notes and undo.
 > • Block Drop — Fill rows with falling blocks. Nine pieces of three to five cells.
 > • Mines — Read numbers, dodge mines. Flag mode for precise taps.
@@ -83,7 +84,6 @@
 > • Solitaire — Sort the cards by suit. One tap sends a card where it fits.
 > • Omok — Five in a row vs. computer, at three levels.
 > • Plane Shooter — Dodge shots and hit planes. Just slide to fly.
-> • And one last game — Go through each door and the classics come back in a new form.
 >
 > How it's made
 > • No ads, no sign-up, no in-app purchases
