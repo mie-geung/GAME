@@ -7,18 +7,18 @@
 
 - [ ] `main`의 CI(check·android)가 초록.
 - [ ] 버전: `pubspec.yaml`의 `version: 1.0.0+1`. 앞(1.0.0)은 사용자에게 보이는 버전, 뒤(+1)는 빌드 번호. **스토어에 올릴 때마다 뒤 숫자를 1씩 올린다**(같은 번호는 다시 올릴 수 없다). 기능이 바뀌면 앞 숫자도 올린다(예: `1.0.1+2`).
-- [ ] 스토어 이름 정하기: (제안) `GAME by MIE` — `docs/store.md`. 기기 홈 화면 이름은 `GAME` 그대로.
+- [x] 스토어 이름: `GAME: Make it easy` (사용자 확정, 2026-12-23) — `docs/store.md`. 기기 홈 화면 이름은 `GAME` 그대로.
 
 ## 1. iPhone (App Store)
 
-1. **Apple Developer Program** 가입(유료, 연 단위). 개인 또는 사업자.
-2. **App Store Connect → 앱 → 새로운 앱**: 플랫폼 iOS, 이름(위 스토어 이름), 기본 언어 한국어, 번들 ID `app.mie.game`(Certificates, Identifiers & Profiles에서 먼저 등록), SKU 아무 값(예: `game-ios`).
+1. **Apple Developer Program**: DAY를 올린 개인 계정을 그대로 쓴다(앱마다 새로 가입하지 않음). 서명 팀은 프로젝트에 넣어 두었다.
+2. **App Store Connect → 앱 → 새로운 앱**: 플랫폼 iOS, 이름(위 스토어 이름), 기본 언어 영어(미국), 번들 ID `app.mie.game`(Certificates, Identifiers & Profiles에서 먼저 등록), SKU 아무 값(예: `game-ios`).
 3. **Mac에서 첫 빌드** (이 저장소의 CI는 iOS를 빌드하지 않는다 — macOS 러너를 쓰지 않음):
    ```sh
    flutter pub get
    open ios/Runner.xcworkspace
    ```
-   - Xcode → Runner 타깃 → Signing & Capabilities → Team을 내 팀으로, "Automatically manage signing" 켬.
+   - Xcode → Runner 타깃 → Signing & Capabilities → Team이 DAY와 같은 팀인지, "Automatically manage signing"이 켜져 있는지 확인.
    - Runner 타깃 → Build Phases → **Copy Bundle Resources**에 `PrivacyInfo.xcprivacy`가 있는지 확인(저장소에서 손으로 등록했으므로 한 번 눈으로 확인).
    - General → Supported Destinations가 **iPhone만**인지 확인(iPad에서는 iPhone 호환 모드로 돈다).
    - 실기기를 연결해 한 번 실행(아래 '실기기 확인').
@@ -28,7 +28,7 @@
    ```
    만들어진 `build/ios/ipa/*.ipa`를 Transporter 앱이나 Xcode Organizer로 올린다.
 5. **TestFlight**로 내 기기에서 한 번 더 확인.
-6. **앱 정보 채우기**: `docs/store.md`의 부제·홍보 문구·설명·키워드(en/ko), 카테고리, 연령(4+ 예상, 비행기 슈팅은 사실대로 답하기), 스크린샷(6.9형 1320×2868).
+6. **앱 정보 채우기**: `docs/store.md`의 부제·홍보 문구·설명·키워드(en/ko), 카테고리, 연령(4+ 예상, 비행기 슈팅은 사실대로 답하기), 스크린샷(1206×2622).
    - **App Privacy**: "데이터를 수집하지 않음".
    - 수출 규정(암호화): `Info.plist`에 `ITSAppUsesNonExemptEncryption = NO`가 있어서 묻지 않는다.
    - 개인정보 처리방침 URL: 4단계에서 만든 주소.
