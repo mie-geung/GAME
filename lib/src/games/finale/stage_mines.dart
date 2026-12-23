@@ -9,7 +9,7 @@ class WalkingMine {
   double t = 0;
 }
 
-/// 3. 지뢰 찾기: 1인칭으로 탐지기를 들고, 뒤에서 터져 오는 폭발에 쫓기며 걷는다.
+/// 3. 지뢰 찾기: 주인공 바로 뒤에서 보며 탐지기를 들고, 뒤에서 터져 오는 폭발에 쫓기며 걷는다.
 class MinesStage extends FinaleStage {
   MinesStage({required super.lap, required this._random}) {
     _lay();
@@ -252,12 +252,15 @@ class MinesStage extends FinaleStage {
 
   static const horizon = 292.0;
 
+  /// 탐지기 끝이 닿는 거리(바로 앞 줄의 안쪽).
+  static const detectorDepth = 3.6;
+
   /// 줄 [r] 앞쪽 끝까지의 거리.
   double depthOf(double r) => 2.9 + (r - viewRow - 1);
   double screenY(double z) => horizon + 900 / z;
   double screenX(double l, double z) => worldW / 2 + (l - viewLane) * 300 / z;
 
-  double _laneAt(double x, [double z = 3.4]) =>
+  double _laneAt(double x, [double z = detectorDepth]) =>
       clampD(viewLane + (x - worldW / 2) * z / 300, 0, lanes - 1.0);
 
   @override

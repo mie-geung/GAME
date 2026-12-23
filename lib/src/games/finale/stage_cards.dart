@@ -16,16 +16,6 @@ class PathCard {
   bool get red => suit == Suit.heart || suit == Suit.diamond;
 }
 
-/// 떨어지는 카드(그림용).
-class DroppedCard {
-  DroppedCard(this.card, this.side, this.row, this.at);
-  final PathCard card;
-  final int side, row;
-
-  /// 떨어지기 시작한 시각.
-  final double at;
-}
-
 /// 5. 솔리테어: 빨강과 검정을 번갈아 밟으며 떨어지는 카드 위를 건넌다.
 class CardsStage extends FinaleStage {
   CardsStage({required super.lap, required this._random}) {
@@ -56,13 +46,30 @@ class CardsStage extends FinaleStage {
 
   /// 지금 카드에 선 뒤 흐른 시간.
   double stood = 0;
-  final List<DroppedCard> dropped = [];
+
+  /// 떨어지기 시작한 카드(줄, 쪽)와 그 시각(그림용).
+  final Map<(int, int), double> _fallen = {};
 
   /// 잘못 밟은 카드가 떨어지는 중이면 그 시각.
   double? slipAt;
 
   /// 한 카드 위에서 버틸 수 있는 시간.
   double get patience => max(1.05, 2.3 - lap * 0.2 - row * 0.022);
+
+  /// 카드가 떨어지기 시작한 뒤 흐른 시간. 아직 붙어 있으면 null.
+  double? fallenFor(int r, int s) {
+    final at = _fallen[(r, s)];
+    return at == null ? null : time + after - at;
+  }
+
+  /// 주인공이 카드와 함께 떨어진 시간.
+  double get slipping => slipAt == null ? 0 : time + after - slipAt!;
+
+  /// [t]초 동안 떨어진 거리(세계 px). 갈수록 빨라져 화면 밖까지 간다.
+  static double fallOf(double t) => t <= 0 ? 0 : 60 * t + 1000 * t * t;
+
+  @override
+  bool get settling => slipAt != null && slipping < 0.6;
 
   bool get hopping => (viewRow - row).abs() > 0.05;
 
@@ -157,7 +164,6 @@ class CardsStage extends FinaleStage {
       _inAir = false;
       bump(side == 0 ? -1.5 : 1.5, slipAt == null ? 8 : 4);
     }
-    dropped.removeWhere((d) => time - d.at > 1.6);
     // 뒤집힌 카드는 바로 앞에 오면 앞면이 된다.
     final next = row + 1;
     if (next <= rows && !hopping) {
@@ -190,7 +196,7 @@ class CardsStage extends FinaleStage {
     // 연습 시간에는 재촉하지 않는다.
     stood = inGrace ? min(stood + dt, 0.5) : stood + dt;
     if (!inGrace && stood > patience) {
-      dropped.add(DroppedCard(track[row][side], side, row, time));
+      _fallen[(row, side)] = slipAt = time;
       fail();
     }
   }
@@ -201,6 +207,8 @@ class CardsStage extends FinaleStage {
     _next = null;
     row -= 1;
     side = _lastSide;
+    // 돌아온 카드는 다시 붙어 있다. 잘못 밟은 카드는 떨어져 없어진다.
+    _fallen.remove((row, side));
     viewRow = row.toDouble();
     viewSide = side.toDouble();
     stood = 0;
@@ -221,7 +229,7 @@ class CardsStage extends FinaleStage {
     _inAir = true;
     bump(0, -3);
     final ok = isRight(s);
-    dropped.add(DroppedCard(track[row][side], side, row, time));
+    _fallen[(row, side)] = time;
     _lastSide = side;
     row += 1;
     side = s;
@@ -230,6 +238,7 @@ class CardsStage extends FinaleStage {
       cue(StageCue.tap);
     } else {
       slipAt = time;
+      _fallen.putIfAbsent((row, s), () => time);
       _slipFree = inGrace;
       cue(StageCue.danger);
     }
