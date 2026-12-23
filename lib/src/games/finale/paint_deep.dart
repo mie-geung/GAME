@@ -444,6 +444,10 @@ void paintCards(FinaleDraw d, CardsStage s) {
       s.lap == 3 ? 32 : 38,
       facing: s.side == 0 ? -1 : 1,
       lean: up > 6 ? (s.side == 0 ? -0.2 : 0.2) : 0,
+      // 내려앉는 순간 납작해졌다 펴진다.
+      stretch: s.hopping || s.row == 0
+          ? 0
+          : 0.28 * clampD(1 - s.stood / 0.14, 0, 1),
       stride: up > 6 ? 1.2 : null,
     );
     canvas.restore();

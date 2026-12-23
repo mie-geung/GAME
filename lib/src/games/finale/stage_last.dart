@@ -87,7 +87,10 @@ class LastStage extends FinaleStage {
           round += 1;
           _t = 0;
           phase = round >= rounds ? BoardPhase.broken : BoardPhase.rising;
-          if (phase == BoardPhase.broken) cue(StageCue.success);
+          if (phase == BoardPhase.broken) {
+            cue(StageCue.success);
+            bump(0, -8);
+          }
         }
       case BoardPhase.rising:
         height = clampD(_t / 0.9, 0, 1);
@@ -111,6 +114,7 @@ class LastStage extends FinaleStage {
         x > c - pad && x < c + 1 + pad && z > r - pad && z < r + 1 + pad;
     if (!under && fail()) return;
     phase = BoardPhase.landed;
+    bump(0, 11);
     cue(StageCue.place);
   }
 

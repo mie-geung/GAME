@@ -93,8 +93,17 @@ abstract final class ShooterSprites {
     Canvas canvas,
     Offset center, {
     double scale = 1,
+    double bank = 0,
     Color color = GameColors.ink,
   }) => _at(canvas, center, const Size(44, 48), scale, () {
+    if (bank != 0) {
+      // 옆으로 갈 때 날개를 접으며 그쪽으로 기운다.
+      canvas
+        ..translate(22, 24)
+        ..rotate(bank * 0.2)
+        ..scale(1 - bank.abs() * 0.18, 1)
+        ..translate(-22, -24);
+    }
     _bar(canvas, const Rect.fromLTWH(18, 2, 8, 42), color);
     _solid(canvas, _wing, color);
     _solid(canvas, _tail, color);

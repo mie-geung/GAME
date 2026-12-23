@@ -15,6 +15,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_scaffold.dart';
 import '../../widgets/result_dialog.dart';
+import '../../widgets/impact.dart';
 import '../../widgets/tool_button.dart';
 import '../registry.dart';
 import 'sudoku_board.dart';
@@ -103,10 +104,13 @@ class SudokuPageState extends State<SudokuPage> {
   @override
   void dispose() {
     clock.dispose();
+    _impact.dispose();
     super.dispose();
   }
 
   AppScope get _scope => AppScope.of(context);
+
+  final Impact _impact = Impact();
 
   Future<void> _save() async {
     if (isOver || !mounted) return;
@@ -139,6 +143,7 @@ class SudokuPageState extends State<SudokuPage> {
       feedback.tap();
     } else if (engine.isWrong(engine.selected)) {
       feedback.error();
+      _impact.hit(5, 0);
     } else {
       feedback.place();
     }
@@ -299,10 +304,13 @@ class SudokuPageState extends State<SudokuPage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SudokuBoard(
-          engine: engine,
-          side: side,
-          onTapCell: canPlay ? _select : null,
+        ImpactBox(
+          impact: _impact,
+          child: SudokuBoard(
+            engine: engine,
+            side: side,
+            onTapCell: canPlay ? _select : null,
+          ),
         ),
         const SizedBox(height: _toolsGap),
         // 글자가 아주 크면(예: 2배) 세 버튼이 폭을 넘지 않게 줄인다.

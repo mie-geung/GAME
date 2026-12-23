@@ -74,6 +74,8 @@ class BlocksEngine {
   int _statsRevision = 0;
   int _lockCount = 0;
   int _lastCleared = 0;
+  List<(int, int)> _lastPiece = const [];
+  List<int> _lastRows = const [];
 
   // ---- 읽기 ----
 
@@ -116,6 +118,12 @@ class BlocksEngine {
 
   /// 마지막으로 놓일 때 지운 줄 수(0~4).
   int get lastCleared => _lastCleared;
+
+  /// 마지막으로 놓인 조각의 칸(줄을 지우기 전 자리, 그림용).
+  List<(int, int)> get lastPiece => _lastPiece;
+
+  /// 그때 꽉 차서 지워진 줄(지우기 전 번호, 아래부터, 그림용).
+  List<int> get lastRows => _lastRows;
 
   /// 지금 조각이 바닥(한 칸 아래가 막힘)에 있는지.
   bool get isGrounded => !_fits(_kind, _rotation, _x, _y + 1);
@@ -228,7 +236,8 @@ class BlocksEngine {
 
   void _lock() {
     final level0 = level;
-    for (final (cx, cy) in pieceCells) {
+    _lastPiece = pieceCells.toList();
+    for (final (cx, cy) in _lastPiece) {
       _grid[cy * cols + cx] = true;
     }
     final cleared = _clearLines();
@@ -247,6 +256,7 @@ class BlocksEngine {
   int _clearLines() {
     var write = rows - 1;
     var cleared = 0;
+    _lastRows = [];
     for (var read = rows - 1; read >= 0; read--) {
       var full = true;
       for (var c = 0; c < cols; c++) {
@@ -257,6 +267,7 @@ class BlocksEngine {
       }
       if (full) {
         cleared++;
+        _lastRows.add(read);
         continue;
       }
       if (write != read) {

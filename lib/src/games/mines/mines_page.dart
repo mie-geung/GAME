@@ -15,6 +15,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_icons.dart';
 import '../../widgets/game_scaffold.dart';
+import '../../widgets/impact.dart';
 import '../../widgets/result_dialog.dart';
 import '../registry.dart';
 import 'mines_board.dart';
@@ -49,6 +50,8 @@ class MinesPageState extends State<MinesPage> {
   final GlobalKey<GameScaffoldState> _scaffoldKey = GlobalKey();
 
   /// 결과 카드를 띄울 타이머(판을 잠깐 보여 준 뒤).
+  final Impact _impact = Impact();
+  int _touched = 0;
   Timer? _resultTimer;
 
   /// 결과 카드 전에 페이지가 닫히면 기록만 넣기 위해 들고 있는 결과.
@@ -110,6 +113,7 @@ class MinesPageState extends State<MinesPage> {
       unawaited(_records?.submit(pending, perDifficulty: true));
     }
     clock.dispose();
+    _impact.dispose();
     super.dispose();
   }
 
@@ -164,6 +168,7 @@ class MinesPageState extends State<MinesPage> {
   /// 칸 탭: 열린 숫자 칸이면 코드, 아니면 지금 모드의 동작.
   void tapCell(int i) {
     if (isOver) return;
+    _touched = i;
     if (engine.isOpen(i)) {
       _chord(i);
     } else if (engine.flagMode) {
@@ -176,6 +181,7 @@ class MinesPageState extends State<MinesPage> {
   /// 칸 길게 누르기: 지금 모드의 반대 동작. 열린 칸은 무시.
   void longPressCell(int i) {
     if (isOver || engine.isOpen(i)) return;
+    _touched = i;
     if (engine.flagMode) {
       if (!engine.isFlagged(i)) _open(i);
     } else {
@@ -208,6 +214,7 @@ class MinesPageState extends State<MinesPage> {
       scope.feedback.success();
     } else {
       scope.feedback.error();
+      _impact.hit(5, 9);
     }
     setState(() => isOver = true);
     _records = scope.records;
@@ -305,11 +312,15 @@ class MinesPageState extends State<MinesPage> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        MinesBoard(
-          engine: engine,
-          side: side,
-          onTap: canPlay ? tapCell : null,
-          onLongPress: canPlay ? longPressCell : null,
+        ImpactBox(
+          impact: _impact,
+          child: MinesBoard(
+            touched: _touched,
+            engine: engine,
+            side: side,
+            onTap: canPlay ? tapCell : null,
+            onLongPress: canPlay ? longPressCell : null,
+          ),
         ),
         const SizedBox(height: _toggleGap),
         MinesModeToggle(

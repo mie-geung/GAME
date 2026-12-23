@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../theme/game_text.dart';
+import '../../widgets/impact.dart';
 import 'cards.dart';
 import 'solitaire_engine.dart';
 import 'solitaire_layout.dart';
@@ -77,13 +78,59 @@ class SolitaireBoard extends StatefulWidget {
   State<SolitaireBoard> createState() => SolitaireBoardState();
 }
 
-class SolitaireBoardState extends State<SolitaireBoard> {
+class SolitaireBoardState extends State<SolitaireBoard>
+    with SingleTickerProviderStateMixin {
   /// 끄는 중인 묶음(출발 더미·첫 카드 자리·카드들).
   ({int from, int index, List<int> cards})? _drag;
-  Offset _delta = Offset.zero;
 
-  /// 방금 놓은 카드(이번 그리기에서는 움직임 없이 제자리).
-  Set<int> _snap = const {};
+  /// 손에 든(또는 놓아서 제자리로 가는) 카드가 자리에서 떨어진 거리.
+  /// 끄는 동안 판 전체를 다시 만들지 않고 이 카드들만 옮긴다.
+  final ValueNotifier<Offset> _delta = ValueNotifier(Offset.zero);
+
+  /// 놓은 뒤 제자리로 미끄러지는 카드.
+  Set<int> _settling = const {};
+  Offset _settleFrom = Offset.zero;
+  late final AnimationController _settle =
+      AnimationController(
+          vsync: this,
+          duration: const Duration(milliseconds: 160),
+        )
+        ..addListener(() {
+          final k = Curves.easeOutCubic.transform(_settle.value);
+          _delta.value = _settleFrom * (1 - k);
+        })
+        ..addStatusListener((s) {
+          if (s.isCompleted && mounted) setState(() => _settling = const {});
+        });
+
+  /// 카드가 있던 더미. 더미를 옮긴 카드는 날아가는 동안 맨 위에 그린다.
+  Map<int, int> _pileOf = {};
+  Set<int> _flying = {};
+
+  @override
+  void dispose() {
+    _settle.dispose();
+    _delta.dispose();
+    super.dispose();
+  }
+
+  /// 든 카드를 놓아 제자리까지 미끄러지게 한다. [from]은 지금 떨어진 거리.
+  void _release(List<int> cards, Offset from) {
+    if (MediaQuery.disableAnimationsOf(context) || from == Offset.zero) {
+      _settling = const {};
+      _delta.value = Offset.zero;
+      return;
+    }
+    _settling = cards.toSet();
+    _settleFrom = from;
+    _settle.forward(from: 0);
+  }
+
+  void _stopSettling() {
+    _settle.stop();
+    _settling = const {};
+    _delta.value = Offset.zero;
+  }
 
   SolitaireLayout? _layout;
 
@@ -94,16 +141,24 @@ class SolitaireBoardState extends State<SolitaireBoard> {
     super.didUpdateWidget(oldWidget);
     if (!widget.enabled || !identical(oldWidget.engine, widget.engine)) {
       _drag = null;
-      _delta = Offset.zero;
+      // 이긴 순간에도 마지막 카드는 제자리까지 간다.
+      if (!identical(oldWidget.engine, widget.engine)) {
+        _stopSettling();
+        _pileOf = {};
+        _flying = {};
+      } else if (_settling.isEmpty) {
+        _delta.value = Offset.zero;
+      }
     }
   }
 
   /// 끌기를 멈추고 묶음을 원래 자리로.
   void cancelDrag() {
-    if (_drag == null) return;
+    final drag = _drag;
+    if (drag == null) return;
     setState(() {
       _drag = null;
-      _delta = Offset.zero;
+      _release(drag.cards, _delta.value);
     });
   }
 
@@ -146,21 +201,22 @@ class SolitaireBoardState extends State<SolitaireBoard> {
     }
     if (!ok) return;
     setState(() {
+      _stopSettling();
       _drag = (from: pile, index: spot.index, cards: cards.sublist(spot.index));
-      _delta = Offset.zero;
     });
   }
 
   void _panUpdate(DragUpdateDetails d) {
     if (_drag == null) return;
-    setState(() => _delta += d.delta);
+    _delta.value += d.delta;
   }
 
   void _panEnd(DragEndDetails _) {
     final drag = _drag;
     final layout = _layout;
     if (drag == null || layout == null) return;
-    final center = layout.cardRect(drag.from, drag.index).center + _delta;
+    final held = layout.cardRect(drag.from, drag.index).shift(_delta.value);
+    final center = held.center;
     final to = layout.dropTarget(center, count: drag.cards.length);
     final moved =
         widget.enabled &&
@@ -168,13 +224,26 @@ class SolitaireBoardState extends State<SolitaireBoard> {
         to != drag.from &&
         widget.onDrop(drag.from, drag.index, to);
     setState(() {
-      _snap = moved ? drag.cards.toSet() : const {};
       _drag = null;
-      _delta = Offset.zero;
+      // 옮겼으면 새 자리에서, 아니면 원래 자리에서 떨어진 만큼 미끄러진다.
+      final home = moved ? _homeOf(drag.cards.first) : null;
+      _release(
+        drag.cards,
+        home == null ? _delta.value : held.topLeft - home.topLeft,
+      );
     });
-    if (moved) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _snap = const {});
+  }
+
+  /// 카드 [id]가 지금 있는 자리(규칙이 바뀐 뒤 새로 계산).
+  Rect? _homeOf(int id) {
+    final size = _layout?.size;
+    if (size == null) return null;
+    final layout = SolitaireLayout(size, widget.engine);
+    for (var pile = 0; pile < SolitaireEngine.pileCount; pile++) {
+      final i = widget.engine.pileCards(pile).indexOf(id);
+      if (i >= 0) return layout.cardRect(pile, i);
     }
+    return null;
   }
 
   // ---- 화면 ----
@@ -190,29 +259,35 @@ class SolitaireBoardState extends State<SolitaireBoard> {
           final size = Size(constraints.maxWidth, constraints.maxHeight);
           final layout = SolitaireLayout(size, widget.engine);
           _layout = layout;
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            // 화면 읽기는 카드마다 단 동작을 쓴다(판 전체 끌기 동작은 숨김).
-            excludeFromSemantics: true,
-            // 끌기 시작 자리 = 손가락을 댄 곳. 기본값(start)이면 손가락이 끌기 문턱
-            // (약 18~36px)만큼 움직인 뒤의 자리로 카드를 찾아서, 열의 좁은 띠(앞면 24,
-            // 뒷면 12)를 잡고 끌면 옆·위 카드가 잡히고 카드가 손가락보다 뒤처진다.
-            dragStartBehavior: DragStartBehavior.down,
-            onTapUp: _tapUp,
-            onPanStart: _panStart,
-            onPanUpdate: _panUpdate,
-            onPanEnd: _panEnd,
-            onPanCancel: cancelDrag,
-            child: RepaintBoundary(
-              child: SizedBox.fromSize(
-                size: size,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    for (var pile = 0; pile < SolitaireEngine.pileCount; pile++)
-                      _slot(l, layout, pile),
-                    ..._cards(context, l, layout),
-                  ],
+          return QuickDrag(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              // 화면 읽기는 카드마다 단 동작을 쓴다(판 전체 끌기 동작은 숨김).
+              excludeFromSemantics: true,
+              // 끌기 시작 자리 = 손가락을 댄 곳. 기본값(start)이면 손가락이 끌기 문턱
+              // (약 18~36px)만큼 움직인 뒤의 자리로 카드를 찾아서, 열의 좁은 띠(앞면 24,
+              // 뒷면 12)를 잡고 끌면 옆·위 카드가 잡히고 카드가 손가락보다 뒤처진다.
+              dragStartBehavior: DragStartBehavior.down,
+              onTapUp: _tapUp,
+              onPanStart: _panStart,
+              onPanUpdate: _panUpdate,
+              onPanEnd: _panEnd,
+              onPanCancel: cancelDrag,
+              child: RepaintBoundary(
+                child: SizedBox.fromSize(
+                  size: size,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      for (
+                        var pile = 0;
+                        pile < SolitaireEngine.pileCount;
+                        pile++
+                      )
+                        _slot(l, layout, pile),
+                      ..._cards(context, l, layout),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -295,7 +370,9 @@ class SolitaireBoardState extends State<SolitaireBoard> {
     final animate = !MediaQuery.disableAnimationsOf(context);
     final drag = _drag;
     final out = <Widget>[];
-    final dragged = <Widget>[];
+    final flying = <Widget>[];
+    final held = <Widget>[];
+    final piles = <int, int>{};
 
     void add(
       int pile,
@@ -309,11 +386,16 @@ class SolitaireBoardState extends State<SolitaireBoard> {
       VoidCallback? onTap,
     }) {
       final inDrag = drag != null && drag.from == pile && index >= drag.index;
-      var rect = layout.cardRect(pile, index);
-      if (inDrag) rect = rect.shift(_delta);
-      final duration = !animate || inDrag || _snap.contains(id)
-          ? Duration.zero
-          : widget.flyDuration;
+      final inHand = inDrag || _settling.contains(id);
+      final rect = layout.cardRect(pile, index);
+      final duration = !animate || inHand ? Duration.zero : widget.flyDuration;
+      piles[id] = pile;
+      final was = _pileOf[id];
+      if (duration == Duration.zero || !visible) {
+        _flying.remove(id);
+      } else if (was != null && was != pile) {
+        _flying.add(id);
+      }
       final Widget face = visible
           ? Semantics(
               container: true,
@@ -322,12 +404,16 @@ class SolitaireBoardState extends State<SolitaireBoard> {
               value: value,
               onTap: onTap,
               child: ExcludeSemantics(
-                child: CardView(
-                  card: id,
+                child: _Flip(
                   faceUp: faceUp,
-                  showBigSuit: isTop,
-                  width: layout.cardW,
-                  height: layout.cardH,
+                  animate: animate,
+                  builder: (up) => CardView(
+                    card: id,
+                    faceUp: up,
+                    showBigSuit: isTop,
+                    width: layout.cardW,
+                    height: layout.cardH,
+                  ),
                 ),
               ),
             )
@@ -340,9 +426,22 @@ class SolitaireBoardState extends State<SolitaireBoard> {
         top: rect.top,
         width: rect.width,
         height: rect.height,
-        child: face,
+        onEnd: () => _flying.remove(id),
+        child: ValueListenableBuilder(
+          valueListenable: inHand ? _delta : _still,
+          builder: (context, at, child) =>
+              Transform.translate(offset: at, child: child),
+          child: AnimatedScale(
+            // 든 카드는 살짝 커져서 손에 들린 느낌이 난다.
+            scale: inDrag ? 1.06 : 1,
+            duration: animate
+                ? const Duration(milliseconds: 90)
+                : Duration.zero,
+            child: face,
+          ),
+        ),
       );
-      (inDrag ? dragged : out).add(w);
+      (inHand ? held : (_flying.contains(id) ? flying : out)).add(w);
     }
 
     final enabled = widget.enabled;
@@ -363,7 +462,12 @@ class SolitaireBoardState extends State<SolitaireBoard> {
     }
     final waste = e.wasteCards;
     // 버림 맨 위를 끄는 동안에는 그 아래 카드가 보인다.
-    final wasteUnder = drag?.from == SolitaireEngine.waste
+    // 맨 위 카드가 아직 날아오는 중일 때도 그렇다.
+    bool arriving(int id, int pile) =>
+        animate && (_flying.contains(id) || (_pileOf[id] ?? pile) != pile);
+    final wasteUnder =
+        drag?.from == SolitaireEngine.waste ||
+            (waste.isNotEmpty && arriving(waste.last, SolitaireEngine.waste))
         ? waste.length - 2
         : -1;
     for (var i = 0; i < waste.length; i++) {
@@ -385,6 +489,13 @@ class SolitaireBoardState extends State<SolitaireBoard> {
     for (final s in Suit.values) {
       final pile = SolitaireEngine.foundation0 + s.index;
       final cards = e.pileCards(pile);
+      final under =
+          drag?.from == pile ||
+              (cards.isNotEmpty &&
+                  (arriving(cards.last, pile) ||
+                      _settling.contains(cards.last)))
+          ? cards.length - 2
+          : -1;
       for (var i = 0; i < cards.length; i++) {
         final top = i == cards.length - 1;
         add(
@@ -392,8 +503,8 @@ class SolitaireBoardState extends State<SolitaireBoard> {
           i,
           cards[i],
           faceUp: true,
-          visible: top || (drag?.from == pile && i == cards.length - 2),
-          isTop: top || (drag?.from == pile && i == cards.length - 2),
+          visible: top || i == under,
+          isTop: top || i == under,
           label: top
               ? l.solitaireFoundation(suitName(l, s), cardLabel(l, cards[i]))
               : null,
@@ -418,8 +529,33 @@ class SolitaireBoardState extends State<SolitaireBoard> {
         );
       }
     }
-    return [...out, ...dragged];
+    _pileOf = piles;
+    return [...out, ...flying, ...held];
   }
+
+  static final ValueNotifier<Offset> _still = ValueNotifier(Offset.zero);
+}
+
+/// 앞뒤가 바뀔 때 카드가 옆으로 접혔다 펴지며 뒤집힌다.
+class _Flip extends StatelessWidget {
+  const _Flip({
+    required this.faceUp,
+    required this.animate,
+    required this.builder,
+  });
+
+  final bool faceUp, animate;
+  final Widget Function(bool faceUp) builder;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(end: faceUp ? 1 : 0),
+    duration: animate ? const Duration(milliseconds: 200) : Duration.zero,
+    builder: (context, v, _) => Transform.scale(
+      scaleX: max(0.02, (v * 2 - 1).abs()),
+      child: builder(v >= 0.5),
+    ),
+  );
 }
 
 /// 카드 한 장(앞면: 흰 바탕 + 숫자·무늬 / 뒷면: 먹색 + 안쪽 선).

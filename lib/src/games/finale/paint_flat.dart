@@ -157,7 +157,7 @@ void paintBlocks(FinaleDraw d, BlocksStage s) {
       w,
       facing: s.facing,
       lean: lean,
-      stretch: s.moving ? 0.08 : 0,
+      stretch: (s.moving ? 0.08 : 0) + 0.26 * s.squash,
       stride: s.moving ? s.time * 22 : null,
     );
   }

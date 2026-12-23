@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/game_colors.dart';
@@ -10,6 +12,42 @@ import 'shooter_sprites.dart';
 class SkyRepaint extends ChangeNotifier {
   /// 구름이 흐른 거리(판 좌표).
   double drift = 0;
+
+  /// 옆으로 움직일 때 내 비행기가 기우는 정도(-1~1).
+  double bank = 0;
+  double? _lastX;
+
+  /// 폭탄이 퍼지는 고리: 가운데와 진행(0~1). 없으면 null.
+  Offset ringAt = Offset.zero;
+  double? ringT;
+
+  static const _ringSeconds = 0.45;
+
+  void ring(double x, double y) {
+    ringAt = Offset(x, y);
+    ringT = 0;
+  }
+
+  /// 새 판: 하던 그림 효과를 지운다.
+  void calm() {
+    bank = 0;
+    _lastX = ringT = null;
+  }
+
+  /// 그림만 흐르는 시간. [x]는 내 비행기 자리.
+  void advance(double seconds, double x) {
+    if (seconds <= 0) return;
+    drift += seconds * 30;
+    final speed = (x - (_lastX ?? x)) / seconds;
+    _lastX = x;
+    final want = (speed / 420).clamp(-1.0, 1.0);
+    bank += (want - bank) * (1 - exp(-14 * seconds));
+    final t = ringT;
+    if (t != null) {
+      final next = t + seconds / _ringSeconds;
+      ringT = next >= 1 ? null : next;
+    }
+  }
 
   void notify() => notifyListeners();
 }
@@ -44,8 +82,12 @@ class ShooterBoardPainter extends CustomPainter {
       );
     }
     final e = engine;
+    // 엔진의 두 걸음 사이를 이어 그린다. 내 비행기는 손가락 자리 그대로.
+    final k = e.blend;
+    double mix(double a, double b) => a + (b - a) * k;
     for (final f in e.fading) {
-      // 맞은 적은 번쩍이지 않고 작아지며 사라진다.
+      // 맞은 적은 번쩍이지 않고 작아지며 사라지고, 조각이 흩어진다.
+      _pieces(canvas, f);
       ShooterSprites.foe(
         canvas,
         f.kind,
@@ -54,13 +96,17 @@ class ShooterBoardPainter extends CustomPainter {
       );
     }
     for (final f in e.foes) {
-      ShooterSprites.foe(canvas, f.kind, Offset(f.x, f.y));
+      ShooterSprites.foe(
+        canvas,
+        f.kind,
+        Offset(mix(f.px, f.x), mix(f.py, f.y)),
+      );
     }
     for (final i in e.items) {
-      ShooterSprites.item(canvas, Offset(i.x, i.y));
+      ShooterSprites.item(canvas, Offset(i.x, mix(i.py, i.y)));
     }
     for (final s in e.shots) {
-      ShooterSprites.shot(canvas, Offset(s.x, s.y - 7));
+      ShooterSprites.shot(canvas, Offset(s.x, mix(s.py, s.y) - 7));
     }
     if (!e.isOver) {
       final at = Offset(e.x, e.y);
@@ -68,12 +114,25 @@ class ShooterBoardPainter extends CustomPainter {
       ShooterSprites.player(
         canvas,
         at,
+        bank: sky.bank,
         color: e.safe > 0 ? GameColors.foeSmall : GameColors.ink,
+      );
+    }
+    final ring = sky.ringT;
+    if (ring != null) {
+      final out = Curves.easeOutCubic.transform(ring);
+      canvas.drawCircle(
+        sky.ringAt,
+        20 + out * 420,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 10 * (1 - ring) + 1
+          ..color = GameColors.gray(120, 0.5 * (1 - ring)),
       );
     }
     // 피해야 할 것은 맨 위에.
     for (final b in e.bullets) {
-      ShooterSprites.bullet(canvas, Offset(b.x, b.y));
+      ShooterSprites.bullet(canvas, Offset(mix(b.px, b.x), mix(b.py, b.y)));
     }
     final boss = e.boss;
     if (boss != null) {
@@ -89,6 +148,28 @@ class ShooterBoardPainter extends CustomPainter {
         );
     }
     canvas.restore();
+  }
+
+  /// 떨어진 적에서 흩어지는 네모 조각. 자리로만 정해져 저장할 것이 없다.
+  static void _pieces(Canvas canvas, Fading f) {
+    final t = f.age / Fading.life;
+    final out = Curves.easeOutCubic.transform(t.clamp(0.0, 1.0));
+    final n = f.kind == FoeKind.small ? 5 : (f.kind == FoeKind.boss ? 18 : 9);
+    final paint = Paint()
+      ..color = GameColors.sub.withValues(alpha: (1 - t).clamp(0.0, 1.0));
+    for (var i = 0; i < n; i++) {
+      final a = i * 2 * pi / n + f.x;
+      final far = (i.isEven ? 1.5 : 1.0) * (f.kind.halfW * 0.6 + 12) * out;
+      final size = (i % 3 + 3) * (1 - t * 0.6);
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(f.x + cos(a) * far, f.y + sin(a) * far),
+          width: size,
+          height: size,
+        ),
+        paint,
+      );
+    }
   }
 
   @override
@@ -190,20 +271,24 @@ class _BombButtonState extends State<BombButton> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: BombButton.size,
-                height: BombButton.size,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: _pointer == null
-                      ? GameColors.surface
-                      : GameColors.divider,
-                  shape: BoxShape.circle,
-                ),
-                child: GameIcon(
-                  LineIcon.bomb,
-                  size: 26,
-                  color: widget.enabled ? GameColors.ink : GameColors.border,
+              AnimatedScale(
+                scale: _pointer == null ? 1 : 0.92,
+                duration: const Duration(milliseconds: 70),
+                child: Container(
+                  width: BombButton.size,
+                  height: BombButton.size,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: _pointer == null
+                        ? GameColors.surface
+                        : GameColors.divider,
+                    shape: BoxShape.circle,
+                  ),
+                  child: GameIcon(
+                    LineIcon.bomb,
+                    size: 26,
+                    color: widget.enabled ? GameColors.ink : GameColors.border,
+                  ),
                 ),
               ),
               const SizedBox(height: 6),

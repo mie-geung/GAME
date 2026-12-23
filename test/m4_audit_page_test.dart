@@ -9,6 +9,7 @@ import 'package:game/src/core/game_id.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/omok/omok_engine.dart';
 import 'package:game/src/games/omok/omok_page.dart';
+import 'package:game/src/games/solitaire/solitaire_board.dart' show CardView;
 import 'package:game/src/widgets/game_scaffold.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -419,7 +420,12 @@ void main() {
         solitaireState(cols: ['9c', '8h', '', '', '', '', '']),
       );
       final e = so.engineOf(tester);
-      final h8 = tester.getRect(so.cardFinder(card('8h')));
+      // 끄는 동안에는 카드 그림만 옮긴다(자리 상자는 그대로).
+      final face = find.descendant(
+        of: so.cardFinder(card('8h')),
+        matching: find.byType(CardView),
+      );
+      final h8 = tester.getRect(face);
       final down = Offset(h8.left + 3, h8.center.dy);
       final g = await tester.startGesture(down);
       for (var k = 0; k < 5; k++) {
@@ -427,8 +433,8 @@ void main() {
         await tester.pump();
       }
       // 카드가 손가락과 같은 만큼 움직였다(뒤처지지 않음).
-      final moved = tester.getRect(so.cardFinder(card('8h')));
-      expect(moved.left - h8.left, closeTo(-40, 0.5));
+      final moved = tester.getRect(face);
+      expect(moved.center.dx - h8.center.dx, closeTo(-40, 0.5));
       final c9 = tester.getRect(so.cardFinder(card('9c')));
       await g.moveBy(
         Offset(c9.center.dx - (down.dx - 40), 0) + const Offset(0, 24),

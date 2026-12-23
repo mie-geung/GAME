@@ -15,11 +15,13 @@ import '../../core/save_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_scaffold.dart';
+import '../../widgets/impact.dart';
 import '../../widgets/result_dialog.dart';
 import '../registry.dart';
 import 'blocks_board.dart';
 import 'blocks_engine.dart';
 import 'blocks_input.dart';
+import 'blocks_motion.dart';
 
 /// 블록 내리기 화면(Figma 11, 끝 16).
 class BlocksPage extends StatefulWidget {
@@ -52,6 +54,8 @@ class BlocksPageState extends State<BlocksPage>
   late final Random _random = widget.random ?? Random();
   late final Ticker _ticker;
   final BoardRepaint _boardRepaint = BoardRepaint();
+  final BlocksMotion _motion = BlocksMotion();
+  final Impact _impact = Impact();
   final AutoRepeat _repeat = AutoRepeat();
   final GlobalKey<GameScaffoldState> _scaffoldKey = GlobalKey();
 
@@ -107,6 +111,7 @@ class BlocksPageState extends State<BlocksPage>
     _seenRevision = e.revision;
     _seenStats = e.statsRevision;
     _seenLocks = e.lockCount;
+    _motion.reset(e);
   }
 
   /// 새 판(시계도 새로). 옛 시계는 부른 쪽이 정리한다.
@@ -134,6 +139,7 @@ class BlocksPageState extends State<BlocksPage>
     _ticker.dispose();
     clock.dispose();
     _boardRepaint.dispose();
+    _impact.dispose();
     super.dispose();
   }
 
@@ -170,6 +176,7 @@ class BlocksPageState extends State<BlocksPage>
     }
     engine.tick(dt);
     _process();
+    if (_motion.advance(dt / 1000)) _boardRepaint.notify();
   }
 
   void _onPaused(bool paused) {
@@ -188,6 +195,7 @@ class BlocksPageState extends State<BlocksPage>
     if (!mounted) return;
     if (engine.revision != _seenRevision) {
       _seenRevision = engine.revision;
+      _move();
       _boardRepaint.notify();
     }
     final statsChanged = engine.statsRevision != _seenStats;
@@ -208,6 +216,8 @@ class BlocksPageState extends State<BlocksPage>
       _finishing = true;
       _ticker.stop();
       _repeat.clear();
+      _motion.reset(engine);
+      _boardRepaint.notify();
       // 끝난 판은 이제부터 저장하지 않는다(뒤로·생명주기 포함).
       setState(() => isOver = true);
       SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -216,6 +226,19 @@ class BlocksPageState extends State<BlocksPage>
       return;
     }
     if (statsChanged) setState(() {});
+  }
+
+  /// 바뀐 자리로 그림이 미끄러지게 하고, 떨어뜨리면 판도 함께 눌린다.
+  void _move() {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _motion.reset(engine);
+      return;
+    }
+    final locked = engine.lockCount != _seenLocks;
+    final dropped = _motion.follow(engine);
+    if (!locked) return;
+    final rows = engine.lastCleared;
+    _impact.hit(0, min(9.0, 1 + dropped * 0.35 + rows * 1.5));
   }
 
   Future<void> _finish() async {
@@ -304,7 +327,10 @@ class BlocksPageState extends State<BlocksPage>
       _dragAxis = _dragTotal.dx.abs() > _dragTotal.dy.abs()
           ? Axis.horizontal
           : Axis.vertical;
-      if (_dragAxis == Axis.horizontal) _dragAcc = _dragTotal.dx;
+      // 첫 칸은 반 칸만 밀어도 움직인다(반응이 늦게 느껴지지 않게).
+      if (_dragAxis == Axis.horizontal) {
+        _dragAcc = _dragTotal.dx + _dragTotal.dx.sign * _cell * 0.45;
+      }
     } else if (_dragAxis == Axis.horizontal) {
       _dragAcc += d.delta.dx;
     }
@@ -434,27 +460,35 @@ class BlocksPageState extends State<BlocksPage>
                   Semantics(
                     label: l.blocksBoard,
                     container: true,
-                    child: GestureDetector(
-                      key: const ValueKey('blocks-board'),
-                      behavior: HitTestBehavior.opaque,
-                      dragStartBehavior: DragStartBehavior.down,
-                      onTap: canPlay ? () => act(BlocksAction.rotate) : null,
-                      onPanStart: canPlay ? _panStart : null,
-                      onPanUpdate: canPlay ? _panUpdate : null,
-                      onPanEnd: canPlay ? _panEnd : null,
-                      child: RepaintBoundary(
-                        child: Container(
-                          width: boardW,
-                          height: boardH,
-                          decoration: BoxDecoration(
-                            color: GameColors.surface,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: CustomPaint(
-                            painter: BlocksBoardPainter(
-                              engine: engine,
-                              cell: cell,
-                              repaint: _boardRepaint,
+                    child: QuickDrag(
+                      child: ImpactBox(
+                        impact: _impact,
+                        child: GestureDetector(
+                          key: const ValueKey('blocks-board'),
+                          behavior: HitTestBehavior.opaque,
+                          dragStartBehavior: DragStartBehavior.down,
+                          onTap: canPlay
+                              ? () => act(BlocksAction.rotate)
+                              : null,
+                          onPanStart: canPlay ? _panStart : null,
+                          onPanUpdate: canPlay ? _panUpdate : null,
+                          onPanEnd: canPlay ? _panEnd : null,
+                          child: RepaintBoundary(
+                            child: Container(
+                              width: boardW,
+                              height: boardH,
+                              decoration: BoxDecoration(
+                                color: GameColors.surface,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: CustomPaint(
+                                painter: BlocksBoardPainter(
+                                  engine: engine,
+                                  cell: cell,
+                                  motion: _motion,
+                                  repaint: _boardRepaint,
+                                ),
+                              ),
                             ),
                           ),
                         ),

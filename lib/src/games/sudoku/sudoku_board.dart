@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../theme/game_text.dart';
+import '../../widgets/impact.dart';
 import 'sudoku_engine.dart';
 
 /// 판 숫자·메모의 글자 모양. 칸 크기에 묶여 있어 시스템 글자 크기를 따르지 않는다.
@@ -126,10 +127,15 @@ class _Cell extends StatelessWidget {
           ? GameColors.red
           : GameColors.blue;
       content = Center(
-        child: Text(
-          '$v',
-          textScaler: TextScaler.noScaling,
-          style: _digitStyle(size * 22 / 40, color),
+        child: PopIn(
+          // 숫자가 바뀔 때마다 새로 톡 나타난다.
+          key: ValueKey(v),
+          animate: engine.selected == index && !engine.isGiven(index),
+          child: Text(
+            '$v',
+            textScaler: TextScaler.noScaling,
+            style: _digitStyle(size * 22 / 40, color),
+          ),
         ),
       );
     } else if (notes != 0) {

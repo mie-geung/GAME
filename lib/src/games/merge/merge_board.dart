@@ -103,7 +103,7 @@ typedef _Drawn = ({Object key, double x, double y, int value, double scale});
 
 /// 숫자 판(Figma 13). [animation]과 [t](0~1)를 주면 그 순간을 그린다.
 ///
-/// 0~150ms(t 0~0.6): 옛 타일이 미끄러진다. 150~250ms: 합친 타일이 1→1.12→1,
+/// t 0~0.5(110ms): 옛 타일이 미끄러진다. 그 뒤 110ms: 합친 타일이 1→1.12→1,
 /// 새 타일이 0→1로 커진다.
 class MergeBoard extends StatelessWidget {
   const MergeBoard({
@@ -119,7 +119,7 @@ class MergeBoard extends StatelessWidget {
   final MergeAnimation? animation;
   final double t;
 
-  static const double slideEnd = 150 / 250;
+  static const double slideEnd = 0.5;
 
   @override
   Widget build(BuildContext context) {

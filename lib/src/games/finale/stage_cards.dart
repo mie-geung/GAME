@@ -144,10 +144,19 @@ class CardsStage extends FinaleStage {
     return to.rank == (from.rank == 1 ? 13 : from.rank - 1);
   }
 
+  /// 뛰는 동안 미리 누른 쪽. 내려앉자마자 이어서 뛴다.
+  int? _next;
+  bool _inAir = false;
+
   @override
   void step(double dt) {
     viewRow = approach(viewRow, row.toDouble(), 6.5 * dt);
     viewSide = approach(viewSide, side.toDouble(), 6.5 * dt);
+    if (_inAir && !hopping) {
+      // 카드에 내려앉는 순간.
+      _inAir = false;
+      bump(side == 0 ? -1.5 : 1.5, slipAt == null ? 8 : 4);
+    }
     dropped.removeWhere((d) => time - d.at > 1.6);
     // 뒤집힌 카드는 바로 앞에 오면 앞면이 된다.
     final next = row + 1;
@@ -172,6 +181,12 @@ class CardsStage extends FinaleStage {
       clear();
       return;
     }
+    final pressed = _next;
+    if (pressed != null) {
+      _next = null;
+      hop(pressed);
+      return;
+    }
     // 연습 시간에는 재촉하지 않는다.
     stood = inGrace ? min(stood + dt, 0.5) : stood + dt;
     if (!inGrace && stood > patience) {
@@ -183,6 +198,7 @@ class CardsStage extends FinaleStage {
   /// 연습 시간에 잘못 밟으면 앞 카드로 돌아온다.
   void _back() {
     slipAt = null;
+    _next = null;
     row -= 1;
     side = _lastSide;
     viewRow = row.toDouble();
@@ -195,7 +211,15 @@ class CardsStage extends FinaleStage {
 
   /// 왼쪽(0)이나 오른쪽(1) 카드로 뛴다.
   void hop(int s) {
-    if (!isPlaying || hopping || slipAt != null || row >= rows) return;
+    if (!isPlaying || slipAt != null || row >= rows) return;
+    if (hopping) {
+      // 거의 다 뛰었을 때 누른 것은 버리지 않는다.
+      if (row - viewRow < 0.7) _next = s;
+      return;
+    }
+    _next = null;
+    _inAir = true;
+    bump(0, -3);
     final ok = isRight(s);
     dropped.add(DroppedCard(track[row][side], side, row, time));
     _lastSide = side;
@@ -217,6 +241,9 @@ class CardsStage extends FinaleStage {
   /// 닿아 있던 손가락으로 저절로 뛰지는 않는다.
   @override
   void pointerResume(double px, double py) {}
+
+  @override
+  void pointerCancel() => _next = null;
 
   @override
   void pointerDown(double px, double py) => hop(px < worldW / 2 ? 0 : 1);
