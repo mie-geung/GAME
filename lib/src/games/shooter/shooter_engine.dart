@@ -76,6 +76,9 @@ class Foe {
 
   final FoeKind kind;
   double x, y;
+
+  /// 한 걸음 전 자리. 화면이 두 자리 사이를 이어 그린다.
+  late double px = x, py = y;
   int hp;
   final int maxHp;
 
@@ -98,12 +101,14 @@ class Shot {
   Shot(this.x, this.y);
   final double x;
   double y;
+  late double py = y;
 }
 
 /// 빨간 총알.
 class FoeBullet {
   FoeBullet(this.x, this.y, this.vx, this.vy);
   double x, y;
+  late double px = x, py = y;
   final double vx, vy;
 }
 
@@ -112,6 +117,7 @@ class PowerItem {
   PowerItem(this.x, this.y);
   final double x;
   double y;
+  late double py = y;
 }
 
 /// 방금 맞아 사라지는 적(그림만, 저장하지 않음).
@@ -124,7 +130,9 @@ class Fading {
 }
 
 /// 화면이 진동·저장에 쓰는 일.
-enum ShooterEvent { hurt, item, bomb, bossIn, stageUp, over }
+///
+/// [hit]은 쏘는 적을 떨어뜨린 것(화면이 살짝 흔들린다).
+enum ShooterEvent { hurt, item, bomb, hit, bossIn, stageUp, over }
 
 class ShooterEngine {
   ShooterEngine({required this._random});
@@ -202,16 +210,45 @@ class ShooterEngine {
 
   // ---- 시간 ----
 
-  void tick(int ms) {
+  void tick(int ms) => tickMicros(ms.clamp(0, maxShooterTickMs) * 1000);
+
+  /// 화면은 1/1000ms까지 넣는다(ms로 자르면 프레임마다 움직임이 고르지 않다).
+  void tickMicros(int us) {
     if (isOver) return;
-    _acc += ms.clamp(0, maxShooterTickMs) * stepsPerSecond;
-    while (_acc >= 1000 && !isOver) {
-      _acc -= 1000;
+    _acc += us.clamp(0, maxShooterTickMs * 1000) * stepsPerSecond;
+    while (_acc >= _stepAcc && !isOver) {
+      _acc -= _stepAcc;
       _step();
     }
   }
 
+  static const _stepAcc = 1000000;
+
+  /// 앞 걸음(0)과 지금 걸음(1) 사이 어디쯤인지. 화면이 걸음 사이를 이어
+  /// 그려서, 60번·120번 어떤 화면에서도 끊기지 않는다.
+  double get blend => isOver ? 1 : _acc / _stepAcc;
+
+  void _keepLast() {
+    for (final f in foes) {
+      f
+        ..px = f.x
+        ..py = f.y;
+    }
+    for (final s in shots) {
+      s.py = s.y;
+    }
+    for (final b in bullets) {
+      b
+        ..px = b.x
+        ..py = b.y;
+    }
+    for (final i in items) {
+      i.py = i.y;
+    }
+  }
+
   void _step() {
+    _keepLast();
     safe = max(0, safe - _dt);
     _fire();
     _spawn();
@@ -435,6 +472,7 @@ class ShooterEngine {
         _addScore(f.kind.score);
         gunnersDown = (gunnersDown + 1) % 2;
         if (gunnersDown == 0) items.add(PowerItem(f.x, f.y));
+        _events.add(ShooterEvent.hit);
       case FoeKind.boss:
         _addScore(f.kind.score * min(stage, 9));
         bullets.clear();

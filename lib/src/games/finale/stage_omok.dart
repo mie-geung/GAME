@@ -114,6 +114,16 @@ class OmokStage extends FinaleStage {
 
   @override
   void step(double dt) {
+    final wait = _queued;
+    if (wait != null) {
+      _queuedFor -= dt;
+      if (ready) {
+        _queued = null;
+        launch(wait);
+      } else if (_queuedFor <= 0) {
+        _queued = null;
+      }
+    }
     if (lap == 3) _tilt(dt);
     _rest = ready ? _rest + dt : 0;
     _slide(dt);
@@ -215,7 +225,11 @@ class OmokStage extends FinaleStage {
       s.vy += ny * rel * 1.02;
       vx -= nx * rel * 0.55;
       vy -= ny * rel * 0.55;
-      if (rel > 60) cue(StageCue.place);
+      if (rel > 60) {
+        cue(StageCue.place);
+        final k = 2 + 7 * min(1, rel / maxSpeed);
+        bump(nx * k, ny * k);
+      }
     }
     for (var i = 0; i < stones.length; i++) {
       final a = stones[i];
@@ -248,6 +262,7 @@ class OmokStage extends FinaleStage {
       if (s.x < left || s.x > right || s.y < top || s.y > bottom) {
         s.out = 0;
         knocked += 1;
+        bump(s.vx.sign * 2, s.vy.sign * 2);
         cue(StageCue.success);
         if (open) cue(StageCue.success);
       }
@@ -272,6 +287,7 @@ class OmokStage extends FinaleStage {
       );
       if (!blocked) {
         stones.add(SlideStone(t.x, t.y));
+        bump(0, 2);
         cue(StageCue.place);
       }
     }
@@ -374,6 +390,7 @@ class OmokStage extends FinaleStage {
     _downX = px;
     _downY = py;
     keyAim = false;
+    _queued = null;
     pull = (0, 0);
   }
 
@@ -390,11 +407,21 @@ class OmokStage extends FinaleStage {
   void pointerUp(double px, double py) {
     final p = pull;
     pull = null;
-    if (p != null) launch(p);
+    if (p == null) return;
+    if (ready) {
+      launch(p);
+    } else {
+      // 멈추기 조금 전에 놓은 것은 버리지 않고, 멈추는 대로 날아간다.
+      _queued = p;
+      _queuedFor = 0.5;
+    }
   }
 
+  (double, double)? _queued;
+  double _queuedFor = 0;
+
   @override
-  void pointerCancel() => pull = null;
+  void pointerCancel() => pull = _queued = null;
 
   /// 당긴 반대쪽으로 날아간다.
   void launch((double, double) p) {

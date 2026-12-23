@@ -1,9 +1,12 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/game_colors.dart';
 import '../../theme/game_text.dart';
 import '../../widgets/game_icons.dart';
 import 'blocks_engine.dart';
+import 'blocks_motion.dart';
 import 'blocks_pieces.dart';
 
 /// 판을 다시 그리라고 알리는 신호(매 프레임 setState 대신).
@@ -20,11 +23,13 @@ class BlocksBoardPainter extends CustomPainter {
   BlocksBoardPainter({
     required this.engine,
     required this.cell,
+    required this.motion,
     required Listenable repaint,
   }) : super(repaint: repaint);
 
   final BlocksEngine engine;
   final double cell;
+  final BlocksMotion motion;
 
   static final Paint _landed = Paint()..color = GameColors.blockLanded;
   static final Paint _piece = Paint()..color = GameColors.ink;
@@ -33,32 +38,94 @@ class BlocksBoardPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final inset = cell * 2 / figmaCell;
     final radius = Radius.circular(cell * 3 / figmaCell);
-    void block(int x, int y, Paint paint) {
-      final rect = Rect.fromLTWH(
-        x * cell + inset,
-        y * cell + inset,
-        cell - inset * 2,
-        cell - inset * 2,
+    void block(double x, double y, Paint paint, [double scale = 1]) {
+      final side = (cell - inset * 2) * scale;
+      if (side <= 0) return;
+      final rect = Rect.fromCenter(
+        center: Offset((x + 0.5) * cell, (y + 0.5) * cell),
+        width: side,
+        height: side,
       );
       canvas.drawRRect(RRect.fromRectAndRadius(rect, radius), paint);
     }
 
+    final m = motion;
+    // 떨어뜨린 길: 옅은 줄기가 남았다 사라진다.
+    final streak = m.streak;
+    if (streak > 0) {
+      for (final (x, top, bottom) in m.path) {
+        final r = Rect.fromLTRB(
+          x * cell + inset,
+          top * cell,
+          (x + 1) * cell - inset,
+          bottom * cell,
+        );
+        canvas.drawRect(
+          r,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                GameColors.gray(120, 0),
+                GameColors.gray(120, 0.3 * streak),
+              ],
+            ).createShader(r),
+        );
+      }
+    }
     for (var y = 0; y < BlocksEngine.rows; y++) {
+      final lift = m.liftOf(y);
       for (var x = 0; x < BlocksEngine.cols; x++) {
-        if (engine.isFilled(x, y)) block(x, y, _landed);
+        if (!engine.isFilled(x, y)) continue;
+        // 막 놓인 칸은 먹색에서 회색으로 식는다.
+        final warm = m.warmth(x, y);
+        block(
+          x.toDouble(),
+          y - lift,
+          warm > 0
+              ? (Paint()
+                  ..color = Color.lerp(
+                    GameColors.blockLanded,
+                    GameColors.ink,
+                    warm,
+                  )!)
+              : _landed,
+        );
+      }
+    }
+    // 지워지는 줄: 가운데부터 바깥으로 작아진다.
+    for (final y in m.rows) {
+      for (var x = 0; x < BlocksEngine.cols; x++) {
+        block(x.toDouble(), y.toDouble(), _piece, m.clearingScale(x));
       }
     }
     // 끝난 판의 새 조각은 나올 자리가 막혀 그리지 않는다.
-    if (!engine.isOver) {
-      for (final (x, y) in engine.pieceCells) {
-        block(x, y, _piece);
-      }
+    if (engine.isOver) return;
+    final cells = engine.pieceCells.toList();
+    canvas
+      ..save()
+      ..translate(m.dx * cell, m.dy * cell);
+    if (m.turn != 0) {
+      final xs = cells.map((c) => c.$1), ys = cells.map((c) => c.$2);
+      final cx = (xs.reduce(min) + xs.reduce(max) + 1) / 2 * cell;
+      final cy = (ys.reduce(min) + ys.reduce(max) + 1) / 2 * cell;
+      canvas
+        ..translate(cx, cy)
+        ..rotate(m.turn)
+        ..translate(-cx, -cy);
     }
+    for (final (x, y) in cells) {
+      block(x.toDouble(), y.toDouble(), _piece);
+    }
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(BlocksBoardPainter oldDelegate) =>
-      oldDelegate.engine != engine || oldDelegate.cell != cell;
+      oldDelegate.engine != engine ||
+      oldDelegate.cell != cell ||
+      oldDelegate.motion != motion;
 }
 
 /// '다음' 상자 안 조각 그림(가운데 정렬).
@@ -394,17 +461,21 @@ class _ControlButtonState extends State<_ControlButton> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Container(
-                  width: d,
-                  height: d,
-                  decoration: BoxDecoration(
-                    color: _pointers.isEmpty
-                        ? GameColors.surface
-                        : GameColors.divider,
-                    shape: BoxShape.circle,
+                AnimatedScale(
+                  scale: _pointers.isEmpty ? 1 : 0.92,
+                  duration: const Duration(milliseconds: 70),
+                  child: Container(
+                    width: d,
+                    height: d,
+                    decoration: BoxDecoration(
+                      color: _pointers.isEmpty
+                          ? GameColors.surface
+                          : GameColors.divider,
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: _icon(),
                   ),
-                  alignment: Alignment.center,
-                  child: _icon(),
                 ),
                 const SizedBox(height: 8),
                 SizedBox(

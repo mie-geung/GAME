@@ -75,6 +75,9 @@ class BlocksStage extends FinaleStage {
   int facing = 1;
   bool moving = false;
 
+  /// 내려앉은 뒤 납작해진 정도(1 → 0, 그림용).
+  double squash = 0;
+
   /// 어둠의 높이(칸).
   double dark = -1.5;
 
@@ -131,6 +134,7 @@ class BlocksStage extends FinaleStage {
 
   void _moveHero(double dt) {
     moving = _hold != 0;
+    squash = max(0, squash - 7 * dt);
     if (_hold != 0) {
       facing = _hold;
       var nx = heroX + _hold * 5.4 * dt;
@@ -165,7 +169,14 @@ class BlocksStage extends FinaleStage {
     } else if (heroY > floor) {
       vy += 32 * dt;
       heroY = max(floor, heroY - vy * dt);
-      if (heroY == floor) vy = 0;
+      if (heroY == floor) {
+        // 높은 데서 내려앉을수록 크게.
+        if (vy > 6) {
+          bump(0, min(7, vy * 0.45));
+          squash = 1;
+        }
+        vy = 0;
+      }
     }
   }
 
@@ -200,6 +211,9 @@ class BlocksStage extends FinaleStage {
           }
         }
         cue(StageCue.place);
+        // 가까이 떨어질수록 크게 울린다.
+        final far = (p.col + 1 - heroX).abs();
+        bump(0, 3 + 4 * clampD(1 - far / 5, 0, 1));
       }
     }
     // 옆에서 날아오는 동안에는 위에서 새로 떨어뜨리지 않는다.
@@ -295,7 +309,10 @@ class BlocksStage extends FinaleStage {
     final hit =
         front >= 0 && front < dropCols && settled.contains((front, s.row));
     if (hit || s.x < -3 || s.x > dropCols + 2) {
-      if (hit) cue(StageCue.place);
+      if (hit) {
+        cue(StageCue.place);
+        bump(s.dir * 5, 0);
+      }
       side = null;
     }
   }

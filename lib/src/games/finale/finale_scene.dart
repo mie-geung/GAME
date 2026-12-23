@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:flutter/widgets.dart';
 
+import '../../core/screen_kick.dart';
 import '../../theme/game_colors.dart';
 import 'finale_draw.dart';
 import 'finale_paint.dart';
@@ -72,6 +73,9 @@ class FinaleScene extends ChangeNotifier {
   /// 움직임 줄이기: 돌지 않고 서서히 바뀐다.
   bool still = false;
 
+  /// 뛰고 부딪힐 때 화면이 밀린 자리(세계 px).
+  final ScreenKick kick = ScreenKick();
+
   void notify() => notifyListeners();
 }
 
@@ -98,7 +102,7 @@ class FinalePainter extends CustomPainter {
     switch (scene.phase) {
       case FinalePhase.play:
         if (stage != null) {
-          paintStage(canvas, view, stage);
+          _kicked(canvas, view, stage);
           _headerShade(
             canvas,
             view,
@@ -114,6 +118,20 @@ class FinalePainter extends CustomPainter {
       case FinalePhase.pick:
         FinaleDraw(canvas, view).background(GameColors.night);
     }
+    canvas.restore();
+  }
+
+  /// 화면이 밀린 만큼 옮겨 그린다. 밀려도 가장자리가 비지 않게 넓게 칠한다.
+  void _kicked(Canvas canvas, Rect view, FinaleStage stage) {
+    final kick = scene.kick;
+    if (!kick.moving) {
+      paintStage(canvas, view, stage);
+      return;
+    }
+    canvas
+      ..save()
+      ..translate(kick.x, kick.y);
+    paintStage(canvas, view.inflate(kick.most), stage);
     canvas.restore();
   }
 
@@ -215,7 +233,7 @@ class FinalePainter extends CustomPainter {
     canvas
       ..save()
       ..translate(0, lift);
-    paintStage(canvas, view.shift(Offset(0, -lift)), stage);
+    _kicked(canvas, view.shift(Offset(0, -lift)), stage);
     canvas.restore();
     // 위 막대 글자가 어느 스테이지에서든 읽히게 어둡게 깐다.
     final top = Rect.fromLTRB(view.left, view.top, view.right, 200);

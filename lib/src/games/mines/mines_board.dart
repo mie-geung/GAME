@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_icons.dart';
+import '../../widgets/impact.dart';
 import 'mines_engine.dart';
 
 /// 판 한 변([side])과 칸 수([n])로 칸 크기·간격을 정한다(Figma 12: 393 폭 쉬움 38/2.4).
@@ -27,10 +28,14 @@ class MinesBoard extends StatelessWidget {
     required this.side,
     required this.onTap,
     required this.onLongPress,
+    this.touched = 0,
   });
 
   final MinesEngine engine;
   final double side;
+
+  /// 마지막으로 누른 칸. 여기서부터 차례로 열린다(그림만).
+  final int touched;
 
   /// 칸 탭(끝난 판이면 null).
   final void Function(int index)? onTap;
@@ -106,6 +111,16 @@ class MinesBoard extends StatelessWidget {
                             : l.minesModeFlag,
                       ),
                     ),
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: MinesReveal(
+                        engine: engine,
+                        from: touched,
+                        cell: cell,
+                        gap: gap,
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -181,11 +196,17 @@ class MinesCell extends StatelessWidget {
       child = const CustomPaint(painter: MinePainter(color: GameColors.white));
     } else if (e.isFlagged(i)) {
       child = Center(
-        child: SizedBox.square(
-          dimension: size * 22 / 38,
-          child: CustomPaint(
-            painter: const FlagPainter(),
-            foregroundPainter: e.isWrongFlag(i) ? const _CrossPainter() : null,
+        child: PopIn(
+          from: 0.4,
+          animate: !e.isOver,
+          child: SizedBox.square(
+            dimension: size * 22 / 38,
+            child: CustomPaint(
+              painter: const FlagPainter(),
+              foregroundPainter: e.isWrongFlag(i)
+                  ? const _CrossPainter()
+                  : null,
+            ),
           ),
         ),
       );
@@ -227,6 +248,124 @@ class MinesCell extends StatelessWidget {
       ),
     );
   }
+}
+
+/// 여러 칸이 한꺼번에 열릴 때, 누른 칸에서부터 물결처럼 열리는 그림.
+/// 칸은 이미 열렸고, 그 위에 덮개만 잠깐 그렸다가 차례로 줄인다.
+class MinesReveal extends StatefulWidget {
+  const MinesReveal({
+    super.key,
+    required this.engine,
+    required this.from,
+    required this.cell,
+    required this.gap,
+  });
+
+  final MinesEngine engine;
+  final int from;
+  final double cell, gap;
+
+  @override
+  State<MinesReveal> createState() => _MinesRevealState();
+}
+
+class _MinesRevealState extends State<MinesReveal>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _t = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 320),
+    value: 1,
+  );
+  // 첫 탭 전의 판을 기억해야 첫 물결이 보인다(늦게 읽으면 이미 열린 판이다).
+  late List<bool> _open;
+  List<int> _fresh = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _open = _look();
+  }
+
+  List<bool> _look() => [
+    for (var i = 0; i < widget.engine.cellCount; i++) widget.engine.isOpen(i),
+  ];
+
+  @override
+  void didUpdateWidget(MinesReveal old) {
+    super.didUpdateWidget(old);
+    final now = _look();
+    final same = identical(old.engine, widget.engine);
+    final fresh = [
+      if (same)
+        for (var i = 0; i < now.length; i++)
+          if (now[i] && !_open[i]) i,
+    ];
+    _open = now;
+    if (!same) {
+      _fresh = const [];
+      _t.value = 1;
+    } else if (fresh.isNotEmpty && !MediaQuery.disableAnimationsOf(context)) {
+      _fresh = fresh;
+      _t.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    painter: _RevealPainter(
+      _t,
+      _fresh,
+      widget.from,
+      widget.engine.cols,
+      widget.cell,
+      widget.gap,
+    ),
+  );
+}
+
+class _RevealPainter extends CustomPainter {
+  _RevealPainter(this.t, this.cells, this.from, this.cols, this.cell, this.gap)
+    : super(repaint: t);
+
+  final Animation<double> t;
+  final List<int> cells;
+  final int from, cols;
+  final double cell, gap;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (t.value >= 1) return;
+    final paint = Paint()..color = GameColors.surface2;
+    final radius = Radius.circular(max(3.0, cell * 6 / 38));
+    for (final i in cells) {
+      final dx = (i % cols - from % cols).abs();
+      final dy = (i ~/ cols - from ~/ cols).abs();
+      final wait = min(0.6, sqrt(dx * dx + dy * dy) * 0.07);
+      final k = 1 - ((t.value - wait) / 0.4).clamp(0.0, 1.0);
+      if (k <= 0) continue;
+      final center = Offset(
+        (i % cols) * (cell + gap) + cell / 2,
+        (i ~/ cols) * (cell + gap) + cell / 2,
+      );
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromCenter(center: center, width: cell * k, height: cell * k),
+          radius,
+        ),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RevealPainter old) =>
+      old.cells != cells || old.cell != cell || old.gap != gap;
 }
 
 /// 틀린 깃발 위의 × 표시.

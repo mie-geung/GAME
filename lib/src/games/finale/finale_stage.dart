@@ -102,6 +102,21 @@ abstract class FinaleStage {
 
   void cue(StageCue c) => _cues.add(c);
 
+  /// 화면이 함께 움직일 만큼(세계 px). 화면이 꺼내 쓴다.
+  double _bumpX = 0, _bumpY = 0;
+
+  /// 뛰고 내려앉고 부딪힌 순간: 화면을 ([dx], [dy])쪽으로 살짝 민다.
+  void bump(double dx, double dy) {
+    _bumpX += dx;
+    _bumpY += dy;
+  }
+
+  (double, double) takeBump() {
+    final out = (_bumpX, _bumpY);
+    _bumpX = _bumpY = 0;
+    return out;
+  }
+
   void clear() {
     if (!isPlaying) return;
     _status = StageStatus.cleared;
@@ -119,12 +134,22 @@ abstract class FinaleStage {
   /// [seconds]만큼 흐르게 한다. 오래 멈췄다 와도 한 번에 0.1초까지만.
   void tick(double seconds) {
     if (!isPlaying || seconds <= 0 || !seconds.isFinite) return;
-    _left += (seconds > 0.1 ? 0.1 : seconds) * pace;
-    while (_left >= stepSeconds && isPlaying) {
+    final s = seconds > 0.1 ? 0.1 : seconds;
+    _left += s;
+    // 화면 한 장마다 걸음 수를 고르게 한다. 60번 화면은 늘 두 걸음, 120번은
+    // 한 걸음. 남은 시간을 내림으로 세면 어떤 장은 한 걸음, 다음 장은 세
+    // 걸음이 되어 뚝뚝 끊겨 보인다. 어긋남이 한 걸음을 넘을 때만 바로잡는다.
+    var n = (s / stepSeconds).round();
+    if ((_left - n * stepSeconds).abs() > stepSeconds) {
+      n = (_left / stepSeconds).round();
+    }
+    // 느리게 할 때는 걸음 수가 아니라 한 걸음의 길이를 줄인다.
+    final dt = stepSeconds * pace;
+    for (; n > 0 && isPlaying; n--) {
       _left -= stepSeconds;
-      time += stepSeconds;
-      step(stepSeconds);
-      _ghostIn -= stepSeconds;
+      time += dt;
+      step(dt);
+      _ghostIn -= dt;
       if (_ghostIn <= 0) {
         _ghostIn = 0.045;
         final at = heroAt;

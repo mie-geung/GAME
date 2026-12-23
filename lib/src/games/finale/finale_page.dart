@@ -144,7 +144,9 @@ class FinalePageState extends State<FinalePage>
   void _setStage(FinaleRun r) {
     run = r;
     stage = createStage(r.stage, r.lap, _random)..pace = r.pace;
-    scene.stage = stage;
+    scene
+      ..stage = stage
+      ..kick.stop();
   }
 
   /// 지금 [run]의 스테이지를 처음부터 시작한다.
@@ -245,6 +247,7 @@ class FinalePageState extends State<FinalePage>
         _adoptFinger();
         stage.tick(dt);
         _cues();
+        _bump(dt);
         _updateLine();
         if (stage.status == StageStatus.cleared) _cleared();
         if (stage.status == StageStatus.failed) _caught();
@@ -262,14 +265,27 @@ class FinalePageState extends State<FinalePage>
         }
       case FinalePhase.failed:
         scene.t = min(1, scene.t + dt / _failedSeconds);
+        scene.kick.advance(dt);
         if (scene.t >= 1) {
           _ticker.stop();
+          scene.kick.stop();
           setState(() {});
         }
       case FinalePhase.lapDone || FinalePhase.pick:
         _ticker.stop();
     }
     scene.notify();
+  }
+
+  /// 뛰고 부딪힌 만큼 화면을 민다. '동작 줄이기'면 가만히 둔다.
+  void _bump(double dt) {
+    final (x, y) = stage.takeBump();
+    if (scene.still) {
+      scene.kick.stop();
+      return;
+    }
+    if (x != 0 || y != 0) scene.kick.push(x, y);
+    scene.kick.advance(dt);
   }
 
   void _cues() {
@@ -322,6 +338,7 @@ class FinalePageState extends State<FinalePage>
   void _caught() {
     _pointer = null;
     clock.pause();
+    if (!scene.still) scene.kick.push(4, 11);
     run = run.failed();
     setState(() {
       scene

@@ -36,7 +36,7 @@ const List<(int, int)> _stars = [(3, 3), (3, 11), (7, 7), (11, 3), (11, 11)];
 
 /// 오목 판(Figma 15). 그림은 CustomPainter 하나, 입력은 판 전체 제스처 하나.
 /// 화면 읽기용으로 칸마다 투명한 Semantics를 겹친다.
-class OmokBoard extends StatelessWidget {
+class OmokBoard extends StatefulWidget {
   const OmokBoard({
     super.key,
     required this.engine,
@@ -55,7 +55,48 @@ class OmokBoard extends StatelessWidget {
   final int? preview;
 
   @override
+  State<OmokBoard> createState() => _OmokBoardState();
+}
+
+class _OmokBoardState extends State<OmokBoard>
+    with SingleTickerProviderStateMixin {
+  /// 방금 둔 돌이 내려앉는 정도(0~1).
+  late final AnimationController _drop = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 160),
+    value: 1,
+  );
+  // 첫 돌을 두기 전의 수를 기억해야 첫 돌도 내려앉는다.
+  late int _count;
+
+  @override
+  void initState() {
+    super.initState();
+    _count = widget.engine.moveCount;
+  }
+
+  @override
+  void didUpdateWidget(OmokBoard old) {
+    super.didUpdateWidget(old);
+    final count = widget.engine.moveCount;
+    final placed = identical(old.engine, widget.engine) && count > _count;
+    _count = count;
+    if (placed && !MediaQuery.disableAnimationsOf(context)) {
+      _drop.forward(from: 0);
+    } else if (!placed && _drop.isAnimating && count == 0) {
+      _drop.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _drop.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final OmokBoard(:engine, :side, :onTapPoint, :preview) = widget;
     final l = AppLocalizations.of(context);
     final pitch = omokPitch(side);
     final inset = omokInset(side);
@@ -89,6 +130,7 @@ class OmokBoard extends StatelessWidget {
                       lastMove: last,
                       winLine: engine.winLine,
                       preview: preview,
+                      drop: _drop,
                     ),
                   ),
                 ),
@@ -118,6 +160,7 @@ class OmokBoard extends StatelessWidget {
   }
 
   String _pointLabel(AppLocalizations l, int i, int? last) {
+    final engine = widget.engine;
     var content = switch (engine.at(i)) {
       Stone.none => l.omokPointEmpty,
       Stone.black => l.omokPointBlack,
@@ -139,8 +182,11 @@ class OmokBoardPainter extends CustomPainter {
     required this.lastMove,
     required this.winLine,
     required this.preview,
-  });
+    this.drop = kAlwaysCompleteAnimation,
+  }) : super(repaint: drop);
 
+  /// 마지막 돌이 내려앉는 정도(0~1).
+  final Animation<double> drop;
   final List<Stone> board;
   final int? lastMove;
   final List<int> winLine;
@@ -175,7 +221,8 @@ class OmokBoardPainter extends CustomPainter {
       canvas.drawCircle(pt(r, c), pitch * 5 / 48, star);
     }
 
-    final stoneR = pitch * 10 / 24;
+    final fullR = pitch * 10 / 24;
+    final down = Curves.easeOutCubic.transform(drop.value);
     final ink = Paint()..color = GameColors.ink;
     final white = Paint()..color = GameColors.white;
     final ring = Paint()
@@ -186,6 +233,8 @@ class OmokBoardPainter extends CustomPainter {
       final s = board[i];
       if (s == Stone.none) continue;
       final o = pt(i ~/ OmokEngine.size, i % OmokEngine.size);
+      // 막 둔 돌은 위에서 내려앉듯 큰 데서 제 크기로 온다.
+      final stoneR = i == lastMove ? fullR * (1.45 - 0.45 * down) : fullR;
       if (s == Stone.black) {
         canvas.drawCircle(o, stoneR, ink);
       } else {
@@ -198,7 +247,7 @@ class OmokBoardPainter extends CustomPainter {
     if (p != null && board[p] == Stone.none) {
       canvas.drawCircle(
         pt(p ~/ OmokEngine.size, p % OmokEngine.size),
-        stoneR,
+        fullR,
         Paint()..color = GameColors.ink.withValues(alpha: 0.4),
       );
     }

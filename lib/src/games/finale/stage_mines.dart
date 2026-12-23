@@ -136,6 +136,14 @@ class MinesStage extends FinaleStage {
   void step(double dt) {
     viewRow = approach(viewRow, row.toDouble(), 5.2 * dt);
     viewLane = approach(viewLane, lane.toDouble(), 5.2 * dt);
+    if (_walking && !stepping) {
+      // 발이 땅에 닿는 순간.
+      _walking = false;
+      bump(0, 5);
+      final next = _next;
+      _next = null;
+      if (next != null) walkTo(next);
+    }
     if (!inGrace) {
       blast += (0.36 + lap * 0.03) * dt;
       // 너무 멀리 떨어지면 조금 빨라진다.
@@ -205,7 +213,14 @@ class MinesStage extends FinaleStage {
 
   /// [l] 칸으로 한 걸음.
   void walkTo(int l) {
-    if (!isPlaying || stepping || !canStep(l)) return;
+    if (!isPlaying || !canStep(l)) return;
+    if (stepping) {
+      // 걸음이 끝나 갈 때 누른 것은 버리지 않고 이어서 걷는다.
+      if (row - viewRow < 0.6) _next = l;
+      return;
+    }
+    _next = null;
+    _walking = true;
     final r = row + 1;
     row = r;
     lane = l;
@@ -223,6 +238,13 @@ class MinesStage extends FinaleStage {
       return;
     }
   }
+
+  /// 걷는 동안 미리 누른 칸.
+  int? _next;
+  bool _walking = false;
+
+  @override
+  void pointerCancel() => _next = null;
 
   int get _before => viewLane.round().clamp(0, lanes - 1);
 

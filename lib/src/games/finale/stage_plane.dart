@@ -95,10 +95,11 @@ class PlaneStage extends FinaleStage {
       _ty = clampD(_ty + axis(StageKey.up, StageKey.down) * 2.4 * dt, -1, 1);
     }
     final before = x;
-    x = lerpD(x, _tx, min(1, 8 * dt));
-    y = lerpD(y, _ty, min(1, 8 * dt));
+    // 손가락을 바짝 따라간다(늦게 따라오면 반응이 느리게 느껴진다).
+    x = lerpD(x, _tx, min(1, 15 * dt));
+    y = lerpD(y, _ty, min(1, 15 * dt));
     final turn = clampD((x - before) / dt * 0.3 + (_tx - x) * 0.5, -0.5, 0.5);
-    roll = lerpD(roll, turn, min(1, 6 * dt));
+    roll = lerpD(roll, turn, min(1, 9 * dt));
   }
 
   void _fly(double dt) {
@@ -134,6 +135,7 @@ class PlaneStage extends FinaleStage {
         if (j.locked > 0.8) {
           j.down = 0;
           downed += 1;
+          bump(0, -3);
           cue(StageCue.success);
           continue;
         }
@@ -190,6 +192,7 @@ class PlaneStage extends FinaleStage {
     if (safe > 0 || inGrace) return;
     shield -= 1;
     safe = 1.2;
+    bump(6, 8);
     cue(StageCue.danger);
     if (shield <= 0) fail();
   }

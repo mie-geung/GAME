@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
-import 'dart:ui' show Picture, PictureRecorder;
+import 'dart:ui' show Picture, PictureRecorder, lerpDouble;
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -456,11 +456,13 @@ void main() {
             final image = await pic.toImage(w, h);
             final data = (await image.toByteData())!;
             for (final b in e.bullets) {
-              final px = (b.x * w / skyW).floor(),
-                  py = (b.y * h / skyH).floor();
+              // 그림은 엔진의 두 걸음 사이를 이어 그린다.
+              final bx = lerpDouble(b.px, b.x, e.blend)!,
+                  by = lerpDouble(b.py, b.y, e.blend)!;
+              final px = (bx * w / skyW).floor(), py = (by * h / skyH).floor();
               if (px < 2 || py < 2 || px > w - 3 || py > h - 3) continue;
               // 대장 체력 막대 자리는 뺀다.
-              if (b.y < 26) continue;
+              if (by < 26) continue;
               final o = (py * w + px) * 4;
               expect(data.getUint8(o), greaterThan(200));
               expect(

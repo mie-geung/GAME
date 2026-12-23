@@ -155,6 +155,7 @@ class MergeStage extends FinaleStage {
           if ((a.x - b.x).abs() < r && (a.y - b.y).abs() < r) {
             a.value *= 2;
             tiles.removeAt(j);
+            bump(0, 3);
             cue(StageCue.place);
             break;
           }
@@ -173,6 +174,7 @@ class MergeStage extends FinaleStage {
       if (open) return;
       value *= 2;
       pop = 1;
+      bump(vx * 6, vy * 6);
       _spawnIn = 1.3;
       cue(StageCue.success);
     } else if (t.value > value) {
@@ -194,6 +196,7 @@ class MergeStage extends FinaleStage {
       if (halved == 0 && value > 2 && !open && inside(x, y)) {
         value ~/= 2;
         halved = 2;
+        bump(0, 5);
         cue(StageCue.danger);
       }
       for (final t in tiles) {

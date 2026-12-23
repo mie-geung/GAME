@@ -241,6 +241,7 @@ class SudokuStage extends FinaleStage {
     heading = null;
     between = 0;
     queued = null;
+    bump(d.dx * 2.5, d.dy * 2.5);
     if (ways.length > 1) cue(StageCue.tap);
   }
 
@@ -286,6 +287,7 @@ class SudokuStage extends FinaleStage {
     _path
       ..add(s.open)
       ..remove(s.close);
+    bump(0, 2);
     cue(StageCue.place);
   }
 

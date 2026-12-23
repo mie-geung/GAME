@@ -14,6 +14,7 @@ import '../../core/save_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_scaffold.dart';
+import '../../widgets/impact.dart';
 import '../../widgets/result_dialog.dart';
 import '../../widgets/tool_button.dart';
 import '../registry.dart';
@@ -76,6 +77,7 @@ class OmokPageState extends State<OmokPage> {
   late final Random _random = widget.random ?? Random();
   final GlobalKey<GameScaffoldState> _scaffoldKey = GlobalKey();
 
+  final Impact _impact = Impact();
   Timer? _thinkTimer;
   Timer? _resultTimer;
 
@@ -154,6 +156,7 @@ class OmokPageState extends State<OmokPage> {
       unawaited(_records?.submit(pending, perDifficulty: false));
     }
     clock.dispose();
+    _impact.dispose();
     super.dispose();
   }
 
@@ -191,6 +194,7 @@ class OmokPageState extends State<OmokPage> {
     final i = widget.chooseMove(engine, difficulty, _random);
     if (!engine.play(i)) return;
     thinking = false;
+    _impact.hit(0, 2);
     _scope.feedback.place();
     _changed();
   }
@@ -220,6 +224,7 @@ class OmokPageState extends State<OmokPage> {
     }
     if (!engine.play(i)) return;
     preview = null;
+    _impact.hit(0, 2);
     _scope.feedback.place();
     if (engine.isOver) {
       _changed();
@@ -409,11 +414,14 @@ class OmokPageState extends State<OmokPage> {
       width: constraints.maxWidth,
       height: side,
       child: Center(
-        child: OmokBoard(
-          engine: engine,
-          side: side,
-          preview: preview,
-          onTapPoint: canTap ? tapPoint : null,
+        child: ImpactBox(
+          impact: _impact,
+          child: OmokBoard(
+            engine: engine,
+            side: side,
+            preview: preview,
+            onTapPoint: canTap ? tapPoint : null,
+          ),
         ),
       ),
     );

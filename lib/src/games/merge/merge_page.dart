@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/semantics.dart';
+import 'package:flutter/gestures.dart' show DragStartBehavior;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,7 @@ import '../../core/save_store.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_scaffold.dart';
+import '../../widgets/impact.dart';
 import '../../widgets/result_dialog.dart';
 import '../../widgets/tool_button.dart';
 import '../registry.dart';
@@ -34,7 +36,7 @@ class MergePage extends StatefulWidget {
 }
 
 /// 한 수의 애니메이션 시간.
-const Duration mergeAnimationDuration = Duration(milliseconds: 250);
+const Duration mergeAnimationDuration = Duration(milliseconds: 220);
 
 /// 끝난 판·목표 도달 카드를 띄우기 전 기다리는 시간(애니메이션이 보이게).
 const Duration mergeCardDelay = Duration(milliseconds: 300);
@@ -58,6 +60,7 @@ class MergePageState extends State<MergePage>
   );
   final GlobalKey<GameScaffoldState> _scaffoldKey = GlobalKey();
 
+  final Impact _impact = Impact();
   MergeAnimation? _animation;
   bool _dialogOpen = false;
   Timer? _cardTimer;
@@ -124,6 +127,7 @@ class MergePageState extends State<MergePage>
       unawaited(_records?.submit(pending, perDifficulty: false));
     }
     _controller.dispose();
+    _impact.dispose();
     clock.dispose();
     super.dispose();
   }
@@ -176,6 +180,20 @@ class MergePageState extends State<MergePage>
       feedback.place();
     }
     final animate = !MediaQuery.disableAnimationsOf(context);
+    if (move.merged.isNotEmpty) {
+      // 합쳐질 때 민 쪽으로 판이 살짝 밀린다. 많이 합칠수록 조금 더.
+      final k = 2.0 + min(3, move.merged.length);
+      switch (d) {
+        case MergeDirection.left:
+          _impact.hit(-k, 0);
+        case MergeDirection.right:
+          _impact.hit(k, 0);
+        case MergeDirection.up:
+          _impact.hit(0, -k);
+        case MergeDirection.down:
+          _impact.hit(0, k);
+      }
+    }
     setState(() {
       _animation = animate ? MergeAnimation(move: move, oldValues: old) : null;
     });
@@ -433,6 +451,8 @@ class MergePageState extends State<MergePage>
     return GestureDetector(
       key: const ValueKey('merge-swipe'),
       behavior: HitTestBehavior.opaque,
+      // 손가락을 댄 곳부터 잰다(끌기로 알아챈 뒤부터 재면 그만큼 늦다).
+      dragStartBehavior: DragStartBehavior.down,
       onPanStart: canPlay ? _panStart : null,
       onPanUpdate: canPlay ? _panUpdate : null,
       onPanEnd: canPlay ? _panEnd : null,
@@ -466,13 +486,16 @@ class MergePageState extends State<MergePage>
                         slide(MergeDirection.down),
                   }
                 : null,
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) => MergeBoard(
-                engine: engine,
-                side: side,
-                animation: _animation,
-                t: _controller.value,
+            child: ImpactBox(
+              impact: _impact,
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => MergeBoard(
+                  engine: engine,
+                  side: side,
+                  animation: _animation,
+                  t: _controller.value,
+                ),
               ),
             ),
           ),

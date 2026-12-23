@@ -15,6 +15,7 @@ import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../theme/game_text.dart';
 import '../../widgets/game_scaffold.dart';
+import '../../widgets/impact.dart';
 import '../../widgets/result_dialog.dart';
 import '../registry.dart';
 import 'shooter_board.dart';
@@ -50,7 +51,8 @@ class ShooterPageState extends State<ShooterPage>
   final SkyRepaint _sky = SkyRepaint();
   final GlobalKey<GameScaffoldState> _scaffoldKey = GlobalKey();
 
-  int _lastMs = 0;
+  final Impact _impact = Impact();
+  Duration _last = Duration.zero;
   int _seenStats = 0;
   bool _finishing = false;
 
@@ -116,6 +118,7 @@ class ShooterPageState extends State<ShooterPage>
     clock = GameClock()..start();
     isOver = false;
     _finishing = false;
+    _sky.calm();
     _releaseAll();
   }
 
@@ -124,7 +127,7 @@ class ShooterPageState extends State<ShooterPage>
     setState(_start);
     old.dispose();
     if (!_ticker.isActive) {
-      _lastMs = 0;
+      _last = Duration.zero;
       _ticker.start();
     }
     unawaited(_save());
@@ -135,6 +138,7 @@ class ShooterPageState extends State<ShooterPage>
     _ticker.dispose();
     clock.dispose();
     _sky.dispose();
+    _impact.dispose();
     super.dispose();
   }
 
@@ -158,13 +162,18 @@ class ShooterPageState extends State<ShooterPage>
   // ---- 게임 고리 ----
 
   void _onTick(Duration elapsed) {
-    final now = elapsed.inMilliseconds;
-    final dt = min(now - _lastMs, maxShooterTickMs);
-    _lastMs = now;
+    final us = min(
+      (elapsed - _last).inMicroseconds,
+      maxShooterTickMs * Duration.microsecondsPerMillisecond,
+    );
+    _last = elapsed;
     if (!_canPlay) return;
-    _steerByKeys(dt / 1000);
-    engine.tick(dt);
-    if (!MediaQuery.disableAnimationsOf(context)) _sky.drift += dt * 0.03;
+    final dt = us / Duration.microsecondsPerSecond;
+    _steerByKeys(dt);
+    engine.tickMicros(us);
+    if (!MediaQuery.disableAnimationsOf(context)) {
+      _sky.advance(dt, engine.x);
+    }
     _process();
     _sky.notify();
   }
@@ -176,7 +185,7 @@ class ShooterPageState extends State<ShooterPage>
       return;
     }
     if (isOver || !clock.isRunning || _ticker.isActive) return;
-    _lastMs = 0;
+    _last = Duration.zero;
     _ticker.start();
   }
 
@@ -189,12 +198,21 @@ class ShooterPageState extends State<ShooterPage>
           feedback.tap();
         case ShooterEvent.bomb:
           feedback.place();
+          // '동작 줄이기'면 고리의 시간이 흐르지 않아 남으므로 아예 그리지 않는다.
+          if (!MediaQuery.disableAnimationsOf(context)) {
+            _sky.ring(engine.x, engine.y);
+          }
+          _impact.hit(0, -4);
+        case ShooterEvent.hit:
+          _impact.hit(0, -1.5);
         case ShooterEvent.hurt:
           feedback.error();
+          _impact.hit(3, 7);
         case ShooterEvent.bossIn:
           unawaited(_save());
         case ShooterEvent.stageUp:
           feedback.success();
+          _impact.hit(0, -7);
           unawaited(_save());
         case ShooterEvent.over:
           break;
@@ -419,16 +437,19 @@ class ShooterPageState extends State<ShooterPage>
                     child: LayoutBuilder(
                       builder: (context, box) {
                         _scale = max(0.01, box.maxWidth / skyW);
-                        return RepaintBoundary(
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(12),
-                            child: ColoredBox(
-                              color: GameColors.surface,
-                              child: CustomPaint(
-                                key: const ValueKey('shooter-sky'),
-                                painter: ShooterBoardPainter(
-                                  engine: engine,
-                                  sky: _sky,
+                        return ImpactBox(
+                          impact: _impact,
+                          child: RepaintBoundary(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: ColoredBox(
+                                color: GameColors.surface,
+                                child: CustomPaint(
+                                  key: const ValueKey('shooter-sky'),
+                                  painter: ShooterBoardPainter(
+                                    engine: engine,
+                                    sky: _sky,
+                                  ),
                                 ),
                               ),
                             ),
