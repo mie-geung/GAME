@@ -128,8 +128,20 @@ abstract class AppLocalizations {
   /// No description provided for @sound.
   ///
   /// In en, this message translates to:
-  /// **'Sound'**
+  /// **'Sound effects'**
   String get sound;
+
+  /// No description provided for @music.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get music;
+
+  /// No description provided for @soundCredits.
+  ///
+  /// In en, this message translates to:
+  /// **'Music by Joth, The Cynic Project, yd, Wolfgang_ · Sound effects by Kenney'**
+  String get soundCredits;
 
   /// No description provided for @haptics.
   ///

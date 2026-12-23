@@ -144,6 +144,14 @@ class SudokuEngine {
     return n == 9;
   }
 
+  /// 칸 [i]가 든 가로줄이나 세로줄이 해답대로 다 찼는지.
+  bool isLineDone(int i) {
+    bool right(int c) => _values[c] == puzzle.solution[c];
+    final row = i ~/ 9, col = i % 9;
+    return Iterable<int>.generate(9).every((k) => right(row * 9 + k)) ||
+        Iterable<int>.generate(9).every((k) => right(k * 9 + col));
+  }
+
   void select(int i) {
     if (i < 0 || i > 80) return;
     _selected = i;

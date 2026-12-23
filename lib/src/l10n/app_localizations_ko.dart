@@ -27,7 +27,14 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settingsTitle => '기록과 설정';
 
   @override
-  String get sound => '소리';
+  String get sound => '효과음';
+
+  @override
+  String get music => '음악';
+
+  @override
+  String get soundCredits =>
+      '음악 Joth, The Cynic Project, yd, Wolfgang_ · 효과음 Kenney';
 
   @override
   String get haptics => '진동';

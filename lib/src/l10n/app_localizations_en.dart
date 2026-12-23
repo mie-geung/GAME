@@ -27,7 +27,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTitle => 'Records & settings';
 
   @override
-  String get sound => 'Sound';
+  String get sound => 'Sound effects';
+
+  @override
+  String get music => 'Music';
+
+  @override
+  String get soundCredits =>
+      'Music by Joth, The Cynic Project, yd, Wolfgang_ · Sound effects by Kenney';
 
   @override
   String get haptics => 'Vibration';

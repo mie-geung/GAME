@@ -41,6 +41,9 @@ flutter:
   # 한글은 휴대폰 기본 글꼴로 보인다. 라이선스: assets/fonts/OFL.txt
   assets:
     - assets/fonts/OFL.txt
+    # 소리. 출처와 조건은 assets/audio/CREDITS.txt (모두 CC0)
+    - assets/audio/sfx/
+    - assets/audio/music/
   fonts:
     - family: Inter
       fonts:

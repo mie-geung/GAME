@@ -1,0 +1,33 @@
+GAME에 들어 있는 소리의 출처
+모두 CC0 1.0(https://creativecommons.org/publicdomain/zero/1.0/)이다.
+무료이고, 상업용 앱에 쓸 수 있으며, 출처 표시는 의무가 아니다.
+2026-12-23에 아래 페이지에서 조건을 확인했다.
+
+효과음 (sfx/)
+  만든 사람: Kenney (www.kenney.nl)
+  - Interface Sounds
+    https://opengameart.org/content/interface-sounds
+    tap=select_002, complete=confirmation_004, fail=minimize_006, back=back_002,
+    number=drop_002, wrong=error_005, line=confirmation_003, rotate=tick_002,
+    land=switch_007, clear=maximize_006, open=click_004, flag=toggle_001,
+    slide=select_007, merge=maximize_008, caught=error_006
+  - 54 Casino sound effects
+    https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips
+    card=card-place-2, deal=card-place-1, shuffle=card-shuffle, stone=chip-lay-3
+  - 63 Digital sound effects
+    https://opengameart.org/content/63-digital-sound-effects-lasers-phasers-space-etc
+    mine=spaceTrash3, foe=laser7, bomb=spaceTrash4, power=powerUp8,
+    hurt=phaserDown3, door=phaserUp4
+  고친 점: 크기를 비슷하게 맞추고 앞뒤 빈 부분을 잘라 모노 WAV로 바꿨다.
+
+음악 (music/)
+  - contemplation: "Contemplation" — Joth
+    https://opengameart.org/content/contemplation-0
+  - november_snow: "November Snow" — The Cynic Project / cynicmusic.com / pixelsphere.org
+    https://opengameart.org/content/november-snow
+    (만든 사람이 이름을 적어 달라고 부탁해 설정 화면에도 적는다.)
+  - out_there: "Space Music: Out There" — yd
+    https://opengameart.org/content/space-music-out-there
+  - chase: "Chase!" — Wolfgang_
+    https://opengameart.org/content/chase
+  고친 점: 크기를 -20 LUFS로 맞추고 AAC로 바꿨다. 앞의 두 곡은 처음과 끝을 부드럽게 했다.
