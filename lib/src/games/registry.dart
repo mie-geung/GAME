@@ -146,9 +146,20 @@ String winsSummary(AppLocalizations l, GameRecord r) {
   return b.isEmpty ? '' : l.summaryWins(formatNumber(b.wins, l.localeName));
 }
 
-/// 앱에 들어 있는 게임 8개. 순서는 Figma 01 순서이고 마지막 게임이 맨 뒤다.
+/// 앱에 들어 있는 게임 8개. 홈과 기록 화면의 순서이고 Unknown이 맨 앞이다
+/// (2026-12-23 사용자 결정). 저장과 기억은 게임 이름으로 하므로 순서를 바꿔도 된다.
 /// M4부터 모두 켜져 있다(`enabled: true`).
 final List<GameInfo> gameRegistry = [
+  GameInfo(
+    id: GameId.finale,
+    name: (l) => l.finaleName,
+    tagline: (l) => l.finaleTagline,
+    rules: (l) => [l.finaleRule1, l.finaleRule2, l.finaleRule3],
+    enabled: true,
+    buildPage: (launch) => FinalePage(launch: launch),
+    homeSummary: finaleHomeSummary,
+    recordSummary: finaleRecordSummary,
+  ),
   GameInfo(
     id: GameId.sudoku,
     name: (l) => l.sudokuName,
@@ -255,16 +266,6 @@ final List<GameInfo> gameRegistry = [
     homeSummary: bestScoreSummary,
     recordSummary: (l, r) =>
         l.recordBestScore(_numberOrDash(l, r.bucket(null).bestScore)),
-  ),
-  GameInfo(
-    id: GameId.finale,
-    name: (l) => l.finaleName,
-    tagline: (l) => l.finaleTagline,
-    rules: (l) => [l.finaleRule1, l.finaleRule2, l.finaleRule3],
-    enabled: true,
-    buildPage: (launch) => FinalePage(launch: launch),
-    homeSummary: finaleHomeSummary,
-    recordSummary: finaleRecordSummary,
   ),
 ];
 

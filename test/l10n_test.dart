@@ -84,16 +84,16 @@ void main() {
     expect(all.toLowerCase().contains('back to list'), isFalse);
   });
 
-  testWidgets('한국어로 홈을 띄우면 START와 "스도쿠 시작" 라벨', (tester) async {
+  testWidgets('한국어로 홈을 띄우면 START와 "Unknown 시작" 라벨', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpGameApp(tester, storage: MemoryStorage());
     expect(find.text('START'), findsWidgets);
-    expect(find.bySemanticsLabel('스도쿠 시작'), findsOneWidget);
+    expect(find.bySemanticsLabel('Unknown 시작'), findsOneWidget);
     expect(find.bySemanticsLabel('8개 중 1번째 게임'), findsOneWidget);
     handle.dispose();
   });
 
-  testWidgets('영어로 홈을 띄우면 START와 "Start Sudoku" 라벨', (tester) async {
+  testWidgets('영어로 홈을 띄우면 START와 "Start Unknown" 라벨', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpGameApp(
       tester,
@@ -101,8 +101,8 @@ void main() {
       locale: const Locale('en'),
     );
     expect(find.text('START'), findsWidgets);
-    expect(find.text('Sudoku'), findsOneWidget);
-    expect(find.bySemanticsLabel('Start Sudoku'), findsOneWidget);
+    expect(find.text('Unknown'), findsOneWidget);
+    expect(find.bySemanticsLabel('Start Unknown'), findsOneWidget);
     expect(find.bySemanticsLabel('Game 1 of 8'), findsOneWidget);
     handle.dispose();
   });

@@ -190,7 +190,7 @@ void main() {
         const CustomSemanticsAction(label: '다음 게임'),
       );
       await tester.pumpAndSettle();
-      expect(currentHomeGame(tester), GameId.blocks);
+      expect(currentHomeGame(tester), GameId.sudoku);
       final second = tester
           .getSemantics(find.bySemanticsLabel('8개 중 2번째 게임'))
           .getSemanticsData();
@@ -206,8 +206,8 @@ void main() {
         const CustomSemanticsAction(label: '이전 게임'),
       );
       await tester.pumpAndSettle();
-      expect(currentHomeGame(tester), GameId.sudoku);
-      await showHomeGame(tester, GameId.finale);
+      expect(currentHomeGame(tester), GameId.finale);
+      await showHomeGame(tester, GameId.shooter);
       final last = tester
           .getSemantics(find.bySemanticsLabel('8개 중 8번째 게임'))
           .getSemanticsData();
@@ -251,7 +251,7 @@ void main() {
         const Offset(-300, 0),
       );
       await tester.pumpAndSettle();
-      expect(currentHomeGame(tester), GameId.blocks);
+      expect(currentHomeGame(tester), GameId.sudoku);
       return [
         for (final m in sent)
           if (m is Map && m['type'] == 'announce') m,
@@ -263,7 +263,7 @@ void main() {
       expect(sent, hasLength(1));
       expect(
         ((sent.single! as Map)['data'] as Map)['message'],
-        '블록 내리기, 8개 중 2번째 게임',
+        '스도쿠, 8개 중 2번째 게임',
       );
     });
 
@@ -275,7 +275,7 @@ void main() {
     testWidgets('START 터치 영역 ≥ 48, 설정 48×48', (tester) async {
       await pumpGameApp(tester, storage: MemoryStorage());
       final start = tester.getSize(
-        find.byKey(const ValueKey('home-start-sudoku')),
+        find.byKey(const ValueKey('home-start-finale')),
       );
       expect(start.width, greaterThanOrEqualTo(48));
       expect(start.height, greaterThanOrEqualTo(48));

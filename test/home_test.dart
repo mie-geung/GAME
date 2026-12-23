@@ -48,10 +48,11 @@ void main() {
       expect(find.text('Make play easy'), findsNothing);
     });
 
-    testWidgets('8개 게임이 정한 순서이고(마지막 게임이 맨 뒤) 모두 켜져 있으며, 페이지·점이 8개', (
+    testWidgets('8개 게임이 정한 순서이고(Unknown이 맨 앞) 모두 켜져 있으며, 페이지·점이 8개', (
       tester,
     ) async {
       const all = [
+        'finale',
         'sudoku',
         'blocks',
         'mines',
@@ -59,12 +60,12 @@ void main() {
         'solitaire',
         'omok',
         'shooter',
-        'finale',
       ];
       expect(gameRegistry.map((g) => g.id.name), all);
       expect(gameRegistry.where((g) => g.enabled).map((g) => g.id.name), all);
       await pumpGameApp(tester, storage: MemoryStorage());
       const names = [
+        'Unknown',
         '스도쿠',
         '블록 내리기',
         '지뢰 찾기',
@@ -72,9 +73,9 @@ void main() {
         '솔리테어',
         '오목',
         '비행기 슈팅',
-        'Unknown',
       ];
       const taglines = [
+        '문을 지날 때마다 다른 게임이 돼요',
         '숫자 1~9로 칸을 채워요',
         '떨어지는 블록으로 줄을 채워요',
         '숫자를 보고 지뢰를 피해요',
@@ -82,9 +83,8 @@ void main() {
         '카드를 무늬별로 모아요',
         '컴퓨터와 다섯 줄 만들기',
         '총알을 피하며 적을 맞혀요',
-        '문을 지날 때마다 다른 게임이 돼요',
       ];
-      for (final (i, id) in GameId.values.indexed) {
+      for (final (i, id) in gameRegistry.map((g) => g.id).indexed) {
         await showHomeGame(tester, id);
         expect(currentHomeGame(tester), id);
         expect(
@@ -118,9 +118,9 @@ void main() {
   });
 
   group('처음 페이지', () {
-    testWidgets('저장·기억이 없으면 첫 페이지(스도쿠)', (tester) async {
+    testWidgets('저장·기억이 없으면 첫 페이지(Unknown)', (tester) async {
       await pumpGameApp(tester, storage: MemoryStorage());
-      expect(currentHomeGame(tester), GameId.sudoku);
+      expect(currentHomeGame(tester), GameId.finale);
       expect(_dotWidth(tester, 0), 18);
     });
 
@@ -133,7 +133,7 @@ void main() {
         }),
       );
       expect(currentHomeGame(tester), GameId.merge);
-      expect(_dotWidth(tester, 3), 18);
+      expect(_dotWidth(tester, 4), 18);
       expect(_dotWidth(tester, 0), 6);
     });
 
@@ -237,10 +237,10 @@ void main() {
         const Offset(-300, 0),
       );
       await tester.pumpAndSettle();
-      expect(currentHomeGame(tester), GameId.blocks);
+      expect(currentHomeGame(tester), GameId.sudoku);
       expect(_dotWidth(tester, 1), 18);
       expect(_dotWidth(tester, 0), 6);
-      expect(jsonDecode(storage.values['home']!), {'v': 1, 'page': 'blocks'});
+      expect(jsonDecode(storage.values['home']!), {'v': 1, 'page': 'sudoku'});
       // 위 막대는 넘겨도 제자리.
       expect(find.text('GAME'), findsOneWidget);
       expect(tester.getTopLeft(find.text('GAME')).dx, 24);
@@ -254,37 +254,37 @@ void main() {
         const Offset(300, 0),
       );
       await tester.pumpAndSettle();
-      expect(currentHomeGame(tester), GameId.sudoku);
+      expect(currentHomeGame(tester), GameId.finale);
       expect(storage.values.containsKey('home'), isFalse);
     });
 
     testWidgets('마지막 페이지에서 왼쪽으로 끌어도 처음으로 돌아가지 않는다', (tester) async {
       await pumpGameApp(tester, storage: MemoryStorage());
-      await showHomeGame(tester, GameId.finale);
+      await showHomeGame(tester, GameId.shooter);
       await tester.drag(
         find.byKey(const ValueKey('home-pager')),
         const Offset(-300, 0),
       );
       await tester.pumpAndSettle();
-      expect(currentHomeGame(tester), GameId.finale);
+      expect(currentHomeGame(tester), GameId.shooter);
     });
 
     testWidgets('→ / ← 키로 넘기고, 끝에서는 무시', (tester) async {
       await pumpGameApp(tester, storage: MemoryStorage());
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pumpAndSettle();
-      expect(currentHomeGame(tester), GameId.sudoku);
+      expect(currentHomeGame(tester), GameId.finale);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
-      expect(currentHomeGame(tester), GameId.blocks);
+      expect(currentHomeGame(tester), GameId.sudoku);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pumpAndSettle();
-      expect(currentHomeGame(tester), GameId.sudoku);
+      expect(currentHomeGame(tester), GameId.finale);
       for (var i = 0; i < 8; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
         await tester.pumpAndSettle();
       }
-      expect(currentHomeGame(tester), GameId.finale);
+      expect(currentHomeGame(tester), GameId.shooter);
     });
 
     testWidgets('게임에서 돌아와도 페이지가 튀지 않는다', (tester) async {
