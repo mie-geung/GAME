@@ -69,6 +69,12 @@ abstract class FinaleStage {
   /// 지금까지 흐른 시간(초).
   double time = 0;
 
+  /// 잡힌 뒤에 흐른 시간. 떨어지던 것을 끝까지 떨어뜨리는 그림에만 쓴다.
+  double after = 0;
+
+  /// 잡힌 뒤에도 아직 움직이는 그림이 남았는지.
+  bool get settling => false;
+
   StageStatus _status = StageStatus.playing;
   StageStatus get status => _status;
   bool get isPlaying => _status == StageStatus.playing;

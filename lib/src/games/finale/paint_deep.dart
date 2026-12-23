@@ -26,86 +26,105 @@ void paintMines(FinaleDraw d, MinesStage s) {
       GameColors.gray(242),
     ])
     ..shade(Rect.fromLTRB(view.left, horizon, view.right, view.bottom), [
-      GameColors.gray(240),
-      GameColors.gray(206),
+      GameColors.gray(226),
+      GameColors.gray(178),
     ]);
   final near = 900 / (view.bottom - horizon);
-  // 바닥 격자
-  for (var l = -14; l <= 18; l++) {
-    final wx = l - 0.5;
-    canvas.drawLine(
-      Offset(s.screenX(wx, 24), s.screenY(24)),
-      Offset(s.screenX(wx, near), s.screenY(near)),
-      d.line(GameColors.gray(188), 1),
-    );
-  }
-  final first = s.viewRow.floor() - 2;
-  for (var r = first; r < first + 26; r++) {
-    final z = s.depthOf(r.toDouble());
-    if (z < near) continue;
-    canvas.drawLine(
-      Offset(view.left, s.screenY(z)),
-      Offset(view.right, s.screenY(z)),
-      d.line(GameColors.gray(188, clampD(1.3 - z / 24, 0.15, 1)), 1),
-    );
-  }
-  // 문까지 이어지는 빛
-  final doorZ = s.depthOf(s.rows.toDouble());
+  // 문은 마지막에 디딜 줄의 끝에 서 있다.
+  final doorZ = s.depthOf(s.rows + 1.0);
   final doorX = s.screenX(2, doorZ), doorY = s.screenY(doorZ);
   final doorH = min(420.0, 520 / doorZ), doorW = doorH * 0.5;
-  d.light(
-    [
-      Offset(doorX - doorW / 2, doorY),
-      Offset(doorX + doorW / 2, doorY),
-      Offset(doorX + doorW / 2 + 90, view.bottom),
-      Offset(doorX - doorW / 2 - 90, view.bottom),
-    ],
-    Offset(doorX, doorY),
-    Offset(doorX, doorY + 330),
-  );
 
-  List<Offset> quad(int r, double l) {
-    final z0 = max(near * 0.8, s.depthOf(r.toDouble()));
-    final z1 = s.depthOf(r + 1.0);
-    return [
-      Offset(s.screenX(l - 0.5, z0), s.screenY(z0)),
-      Offset(s.screenX(l + 0.5, z0), s.screenY(z0)),
-      Offset(s.screenX(l + 0.5, z1), s.screenY(z1)),
-      Offset(s.screenX(l - 0.5, z1), s.screenY(z1)),
+  // 걸을 수 있는 다섯 줄만 밝다. 양 끝의 굵은 선으로 왼쪽인지 오른쪽인지 안다.
+  Offset at(double l, double z) => Offset(s.screenX(l, z), s.screenY(z));
+  const leftEdge = -0.5, rightEdge = MinesStage.lanes - 0.5;
+  if (doorZ > near) {
+    final floor = [
+      at(leftEdge, near),
+      at(rightEdge, near),
+      at(rightEdge, doorZ),
+      at(leftEdge, doorZ),
     ];
+    canvas.drawPath(
+      Path()..addPolygon(floor, true),
+      Paint()
+        ..shader =
+            LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [GameColors.gray(246), GameColors.gray(226)],
+            ).createShader(
+              Rect.fromLTRB(view.left, horizon, view.right, view.bottom),
+            ),
+    );
+    for (var r = s.viewRow.floor() - 2; r <= s.rows + 1; r++) {
+      final z = s.depthOf(r.toDouble());
+      if (z < near) continue;
+      canvas.drawLine(
+        at(leftEdge, z),
+        at(rightEdge, z),
+        d.line(GameColors.gray(188, clampD(1.3 - z / 24, 0.15, 1)), 1),
+      );
+    }
+    for (var l = 0; l <= MinesStage.lanes; l++) {
+      final edge = l == 0 || l == MinesStage.lanes;
+      canvas.drawLine(
+        at(l - 0.5, doorZ),
+        at(l - 0.5, near),
+        d.line(edge ? GameColors.ink : GameColors.gray(188), edge ? 2.5 : 1),
+      );
+    }
   }
 
-  // 확인한 칸
+  /// 칸의 네 모서리. [inset]만큼 안으로 들인다.
+  List<Offset> quad(int r, double l, [double inset = 0]) {
+    final z0 = max(near * 0.8, s.depthOf(r + inset));
+    final z1 = s.depthOf(r + 1 - inset);
+    final w = 0.5 - inset;
+    return [at(l - w, z0), at(l + w, z0), at(l + w, z1), at(l - w, z1)];
+  }
+
+  // 한 번에 갈 수 있는 칸은 흰색
   final next = s.row + 1;
+  if (next <= s.rows) {
+    for (var l = 0; l < MinesStage.lanes; l++) {
+      if (!s.canStep(l)) continue;
+      d.poly(quad(next, l.toDouble(), 0.05), GameColors.white);
+    }
+  }
+  // 확인한 칸
   for (var r = min(s.rows - 1, next + 4); r >= max(0, s.row - 1); r--) {
     if (s.depthOf(r + 1.0) < near) continue;
     for (var l = 0; l < MinesStage.lanes; l++) {
       if (!s.scanned.contains((r, l))) continue;
       final z = s.depthOf(r + 0.5);
       if (z < 1) continue;
-      final at = Offset(s.screenX(l.toDouble(), z), s.screenY(z));
+      final spot = at(l.toDouble(), z);
       if (s.isMine(r, l)) {
         d.poly(quad(r, l.toDouble()), GameColors.red.withValues(alpha: 0.2));
         final h = 240 / z;
         canvas.drawLine(
-          at,
-          at - Offset(0, h),
+          spot,
+          spot - Offset(0, h),
           d.line(GameColors.ink, max(1.2, 6 / z)),
         );
         d.rect(
-          at.dx,
-          at.dy - h,
-          at.dx + h * 0.42,
-          at.dy - h * 0.72,
+          spot.dx,
+          spot.dy - h,
+          spot.dx + h * 0.42,
+          spot.dy - h * 0.72,
           GameColors.red,
         );
       } else {
         d.poly(quad(r, l.toDouble()), GameColors.gray(255, 0.55));
         final n = s.around(r, l);
-        if (n > 0) {
+        // 지나온 줄의 숫자는 주인공과 겹치므로 쓰지 않는다.
+        if (n > 0 && r > s.row) {
+          // 탐지기에 가리지 않게 칸의 앞쪽에 쓴다.
+          final low = at(l.toDouble(), s.depthOf(r + 0.24));
           canvas
             ..save()
-            ..translate(at.dx, at.dy)
+            ..translate(low.dx, low.dy)
             ..scale(1, 0.5);
           d.text(
             '$n',
@@ -118,18 +137,23 @@ void paintMines(FinaleDraw d, MinesStage s) {
       }
     }
   }
-  // 한 번에 갈 수 있는 세 칸
-  if (next < s.rows && !s.stepping) {
+  // 한 번에 갈 수 있는 칸의 테두리
+  void border(int r, int l, Color c, double w) => canvas.drawPath(
+    Path()..addPolygon(quad(r, l.toDouble(), 0.05), true),
+    d.line(c, w)..strokeJoin = StrokeJoin.round,
+  );
+  if (next <= s.rows) {
     for (var l = 0; l < MinesStage.lanes; l++) {
       if (!s.canStep(l)) continue;
       final here = l == s.detectorLane;
-      final hot = here && s.signal == 5;
-      canvas.drawPath(
-        Path()..addPolygon(quad(next, l.toDouble()), true),
-        d.line(
-          hot ? GameColors.red : (here ? GameColors.ink : GameColors.gray(140)),
-          here ? 2 : 1.2,
-        ),
+      final danger =
+          (here && s.signal == 5) ||
+          (s.scanned.contains((next, l)) && s.isMine(next, l));
+      border(
+        next,
+        l,
+        danger ? GameColors.red : GameColors.ink,
+        here ? 3.5 : 1.6,
       );
     }
   }
@@ -138,15 +162,15 @@ void paintMines(FinaleDraw d, MinesStage s) {
     final z = s.depthOf(walk.row + 0.5);
     if (z > 1) {
       final l = lerpD(walk.from.toDouble(), walk.to.toDouble(), walk.t);
-      final at = Offset(s.screenX(l, z), s.screenY(z));
+      final spot = at(l, z);
       canvas
         ..drawOval(
-          Rect.fromCenter(center: at, width: 130 / z, height: 60 / z),
+          Rect.fromCenter(center: spot, width: 130 / z, height: 60 / z),
           d.fill(GameColors.red.withValues(alpha: 0.35)),
         )
         ..drawOval(
           Rect.fromCenter(
-            center: at - Offset(0, 14 / z * (1 + sin(walk.t * 20))),
+            center: spot - Offset(0, 14 / z * (1 + sin(walk.t * 20))),
             width: 80 / z,
             height: 56 / z,
           ),
@@ -192,33 +216,58 @@ void paintMines(FinaleDraw d, MinesStage s) {
     count: 6 + (close * 22).round(),
     size: 15,
   );
-  // 탐지기
+  // 내가 선 칸: 굵은 테두리와 옅은 그늘
+  if (s.row <= s.rows) {
+    d.poly(quad(s.row, s.lane.toDouble(), 0.05), GameColors.gray(44, 0.16));
+    border(s.row, s.lane, GameColors.ink, 4);
+  }
+  // 주인공의 뒷모습과 탐지기. 화면이 주인공을 따라가서 늘 가운데에 있다.
+  const foot = 700.0, body = 58.0;
+  // 터진 뒤에는 주인공만 그 자리에 남는다.
+  if (s.status == StageStatus.failed) d.heroBack(_cx, foot, body);
   if (next <= s.rows && s.isPlaying) {
-    const z = 3.4;
-    final at = Offset(s.screenX(s.detector, z), s.screenY(z) - 14);
-    final grip = Offset(lerpD(_cx + 26, at.dx, 0.25), view.bottom);
-    canvas.drawLine(at, grip, d.line(GameColors.ink, 6));
+    final step = clampD((s.row - s.viewRow).abs(), 0, 1);
+    final up = s.stepping ? sin(step * pi) * 12 : 0.0;
+    final tip = Offset(
+      s.screenX(s.detector, MinesStage.detectorDepth),
+      s.screenY(MinesStage.detectorDepth),
+    );
     canvas
       ..drawOval(
         Rect.fromCenter(
-          center: at + const Offset(4, 12),
-          width: 74,
-          height: 22,
+          center: const Offset(_cx, foot + 2),
+          width: 80 - up,
+          height: 20,
         ),
-        d.fill(GameColors.gray(60, 0.28)),
+        d.fill(GameColors.gray(44, 0.3)),
       )
       ..drawOval(
-        Rect.fromCenter(center: at, width: 74, height: 26),
-        d.line(GameColors.ink, 5),
+        Rect.fromCenter(
+          center: tip + const Offset(3, 8),
+          width: 66,
+          height: 18,
+        ),
+        d.fill(GameColors.gray(44, 0.22)),
+      )
+      ..drawLine(
+        Offset(_cx + body / 2 - 4, foot - up - body * 0.9),
+        tip,
+        d.line(GameColors.ink, 4),
       )
       ..drawOval(
-        Rect.fromCenter(center: at, width: 34, height: 11),
+        Rect.fromCenter(center: tip, width: 66, height: 22),
+        d.line(GameColors.ink, 4.5),
+      )
+      ..drawOval(
+        Rect.fromCenter(center: tip, width: 30, height: 10),
         d.line(GameColors.ink, 2),
       );
+    d.heroBack(_cx, foot - up, body, stride: s.stepping ? step * pi : null);
+    // 신호 상자는 내 칸을 가리지 않게 맨 아래에 둔다.
     final box = Rect.fromCenter(
-      center: Offset(lerpD(at.dx, grip.dx, 0.55), 668),
+      center: const Offset(_cx, 803),
       width: 136,
-      height: 74,
+      height: 62,
     );
     final signal = s.signal;
     canvas.drawRRect(
@@ -235,16 +284,16 @@ void paintMines(FinaleDraw d, MinesStage s) {
           ? '!'
           : (known ? '${s.around(next, l)}' : '–'),
       Offset(box.left + 36, box.center.dy + 1),
-      36,
+      32,
       GameColors.white,
     );
     for (var i = 0; i < 5; i++) {
-      final h = 12.0 + i * 8;
+      final h = 10.0 + i * 7;
       d.rect(
         box.left + 72 + i * 10,
-        box.bottom - 15 - h,
+        box.bottom - 12 - h,
         box.left + 77 + i * 10,
-        box.bottom - 15,
+        box.bottom - 12,
         i < signal
             ? (signal >= 4 ? GameColors.red : GameColors.white)
             : GameColors.gray(78),
@@ -294,19 +343,30 @@ void paintCards(FinaleDraw d, CardsStage s) {
     if (z0 < 0.45 || z0 > 9) return;
     final here = r == s.row;
     for (var side = 0; side < 2; side++) {
-      if (r == 0 && side != s.side && s.row == 0) continue;
-      if (r < s.row || (here && side != s.side)) continue;
+      final fell = s.fallenFor(r, side);
+      if (fell == null) {
+        if (r == 0 && side != s.side && s.row == 0) continue;
+        if (r < s.row || (here && side != s.side)) continue;
+      }
       final card = track[r][side];
       final wx = (side * 2 - 1) * CardsStage.lane;
-      final slip = here ? s.slipAt : null;
-      final fall = slip == null ? 0.0 : (s.time - slip) * 260;
-      final worry = here && !s.inGrace
+      final fall = fell == null ? 0.0 : CardsStage.fallOf(fell);
+      if (fall > 1200) continue;
+      final worry = here && fell == null && !s.inGrace
           ? clampD(s.stood / s.patience, 0, 1)
           : 0.0;
       final shake = worry > 0.6 ? sin(s.time * 60) * (worry - 0.6) * 5 : 0.0;
       canvas
         ..save()
         ..translate(shake, fall * drop.sign);
+      if (fall > 0) {
+        // 떨어지며 바깥쪽으로 조금씩 기운다.
+        final mid = Offset(sx(wx, z0 + 0.2), v + drop / (z0 + 0.2));
+        canvas
+          ..translate(mid.dx, mid.dy)
+          ..rotate((side * 2 - 1) * drop.sign * min(0.6, fall / 900))
+          ..translate(-mid.dx, -mid.dy);
+      }
       // 카드 두께
       final fy = v + drop / z0;
       final edge = clampD(11 / z0, 2, 12) * drop.sign;
@@ -378,42 +438,17 @@ void paintCards(FinaleDraw d, CardsStage s) {
     }
   }
 
-  for (var r = min(s.rows, s.row + 12); r >= s.row; r--) {
+  // 밟고 지나온 카드도 화면 아래로 다 떨어질 때까지 그린다.
+  for (var r = min(s.rows, s.row + 12); r >= max(0, s.row - 2); r--) {
     row(r, s.track, k);
     if (s.lap == 3) row(r, s.mirror, -k);
-  }
-  // 떨어지는 카드
-  for (final c in s.dropped) {
-    final t = s.time - c.at;
-    if (t < 0) continue;
-    final x = _cx + (c.side * 2 - 1) * (95 + t * 60);
-    final y = 700 + t * 60 + t * t * 420;
-    canvas
-      ..save()
-      ..translate(x, y)
-      ..rotate((c.side * 2 - 1) * (0.5 + t * 1.6))
-      ..scale(1, 0.75);
-    final a = clampD(0.7 - t * 0.42, 0, 1);
-    canvas.drawRect(
-      Rect.fromCenter(center: Offset.zero, width: 118, height: 118),
-      d.fill(GameColors.gray(170, a)),
-    );
-    canvas
-      ..translate(-22, -22)
-      ..scale(44)
-      ..drawPath(
-        SuitPainter.unitPath(c.card.suit),
-        d.fill(
-          (c.card.red ? GameColors.red : GameColors.ink).withValues(alpha: a),
-        ),
-      )
-      ..restore();
   }
   // 주인공
   final (hx, fy) = s.heroAt;
   final hopT = clampD((s.row - s.viewRow).abs(), 0, 1);
   final up = sin(hopT * pi) * 46;
-  final slip = s.slipAt == null ? 0.0 : (s.time - s.slipAt!) * 300;
+  // 잘못 밟으면 카드와 함께 떨어진다.
+  final slip = CardsStage.fallOf(s.slipping);
   void hero(double y, double sign) {
     canvas
       ..save()

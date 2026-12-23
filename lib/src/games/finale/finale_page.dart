@@ -264,12 +264,15 @@ class FinalePageState extends State<FinalePage>
           _updateLine();
         }
       case FinalePhase.failed:
+        final shown = scene.t >= 1;
         scene.t = min(1, scene.t + dt / _failedSeconds);
         scene.kick.advance(dt);
+        stage.after += max(0, dt);
         if (scene.t >= 1) {
-          _ticker.stop();
           scene.kick.stop();
-          setState(() {});
+          // 떨어지던 카드가 화면 밖으로 나갈 때까지는 그림만 더 움직인다.
+          if (!stage.settling) _ticker.stop();
+          if (!shown) setState(() {});
         }
       case FinalePhase.lapDone || FinalePhase.pick:
         _ticker.stop();

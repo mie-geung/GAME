@@ -120,6 +120,28 @@ class FinaleDraw {
       ..restore();
   }
 
+  /// 뒷모습(눈이 보이지 않는다). [stride]가 있으면 걷는 중이다.
+  void heroBack(double x, double foot, double w, {double? stride}) {
+    final leg = w * 0.42;
+    final lift = stride == null ? 0.0 : sin(stride) * w * 0.16;
+    final pen = line(GameColors.night, w * 0.07);
+    final top = foot - leg;
+    canvas
+      ..drawLine(Offset(x - w * 0.21, top), Offset(x - w * 0.21, foot), pen)
+      ..drawLine(
+        Offset(x + w * 0.21, top),
+        Offset(x + w * 0.21, foot - lift),
+        pen,
+      )
+      ..drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(x - w / 2, top - w, w, w),
+          const Radius.circular(1.5),
+        ),
+        fill(GameColors.night),
+      );
+  }
+
   /// 위에서 본 모습.
   void heroTop(Offset at, double w, {double angle = 0, String? label}) {
     canvas
