@@ -55,9 +55,9 @@ void main() {
           walk(s, steps);
           final at = await _pixels(t, (d) => paintMines(d, s));
           expect(at(worldW / 2, 645), night, reason: '$steps걸음 주인공');
-          final z = s.depthOf(s.row + 1.75);
+          final z = s.depthOf(s.row + 1.2);
           for (var l = 0; l < MinesStage.lanes; l++) {
-            final x = s.screenX(l + 0.3, z);
+            final x = s.screenX(l - 0.3, z);
             if (x < 2 || x > worldW - 2) continue;
             final c = at(x, s.screenY(z));
             if (s.canStep(l)) {
