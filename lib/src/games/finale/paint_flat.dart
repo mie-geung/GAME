@@ -446,7 +446,20 @@ void paintOmok(FinaleDraw d, OmokStage s) {
         d.fill(GameColors.gray(96)),
       );
   }
-  canvas.drawRect(board, d.fill(GameColors.gray(246)));
+  // 판의 두께. 여기 아래는 낭떠러지다.
+  final side = Rect.fromLTWH(board.left, board.bottom, board.width, 22);
+  canvas
+    ..drawRect(
+      side,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [GameColors.gray(138), GameColors.gray(58)],
+        ).createShader(side),
+    )
+    ..drawRect(board, d.fill(GameColors.gray(243)));
+  _omokEdge(d, s, board);
   final pen = d.line(GameColors.gray(190), 1);
   for (var c = 0; c < OmokStage.cols; c++) {
     final x = OmokStage.px(c);
@@ -503,13 +516,29 @@ void paintOmok(FinaleDraw d, OmokStage s) {
       0.25 + k * 0.6,
     );
   }
+  final hunt = s.threat;
+  if (hunt != null && !s.fell) _omokAim(d, s, hunt);
   for (final st in s.stones) {
     final o = st.out ?? 0;
+    final red = st.charging || st == hunt?.stone;
+    if (st.charging && st.out == null) {
+      // 달려드는 뒤로 남는 잔상
+      for (var k = 1; k <= 4; k++) {
+        final back = Offset(st.x - st.vx * 0.035 * k, st.y - st.vy * 0.035 * k);
+        if (!board.contains(back)) break;
+        canvas.drawCircle(
+          back,
+          OmokStage.stoneR,
+          d.fill(GameColors.gray(44, 0.24 - k * 0.05)),
+        );
+      }
+    }
     _stone(
       d,
       Offset(st.x, st.y),
       OmokStage.stoneR * (1 - o * 0.7) * (1 + max(0, 0.12 - st.age) * 2),
       1 - o * 1.2,
+      red: red,
     );
   }
   if (s.line.isNotEmpty) {
@@ -531,15 +560,39 @@ void paintOmok(FinaleDraw d, OmokStage s) {
         ..drawLine(at, end, d.line(GameColors.ink, 1.5))
         ..drawCircle(end, 9, d.fill(GameColors.gray(246)))
         ..drawCircle(end, 9, d.line(GameColors.ink, 1.5));
-      // 날아갈 방향: 세게 당길수록 멀리
-      final dir = Offset(-px / len, -py / len);
-      final reach = 40 + 640 * (len / OmokStage.maxPull);
+      // 날아가서 멈출 곳까지. 판을 벗어나면 그 끝에 빨간 표시.
+      final (tx, ty) = s.landing(pull);
+      final stop = Offset(tx, ty);
+      final reach = (stop - at).distance;
       for (var k = 30.0; k < reach; k += 9) {
-        final p = at + dir * k;
-        if (!board.contains(p)) break;
-        canvas.drawCircle(p, 1.2, d.fill(GameColors.ink));
+        canvas.drawCircle(
+          Offset.lerp(at, stop, k / reach)!,
+          1.2,
+          d.fill(GameColors.ink),
+        );
+      }
+      if (!board.contains(stop)) {
+        const a = Offset(6, 6), b = Offset(6, -6);
+        final red = d.line(GameColors.red, 3);
+        canvas
+          ..drawLine(stop - a, stop + a, red)
+          ..drawLine(stop - b, stop + b, red);
       }
     }
+  }
+  if (s.fell) {
+    // 밀려난 쪽으로 돌면서 작아진다.
+    final t = min(s.after, OmokStage.fallSeconds);
+    final k = 1 - t / OmokStage.fallSeconds;
+    if (k > 0) {
+      d.heroTop(
+        at + Offset(s.vx, s.vy) * t * 0.15 + Offset(0, 160 * t * t),
+        36 * k,
+        angle: s.angle + t * 6 * (s.vx < 0 ? -1 : 1),
+      );
+    }
+    canvas.restore();
+    return;
   }
   d
     ..ghosts(s, 34)
@@ -547,7 +600,73 @@ void paintOmok(FinaleDraw d, OmokStage s) {
   canvas.restore();
 }
 
-void _stone(FinaleDraw d, Offset at, double r, double alpha) {
+/// 떨어질 것 같은 가장자리를 빨갛게 칠한다.
+void _omokEdge(FinaleDraw d, OmokStage s, Rect board) {
+  final to = s.fell ? (s.x, s.y) : s.danger;
+  if (to == null) return;
+  final (x, y) = to;
+  final pen = d.line(GameColors.red, 4)..strokeCap = StrokeCap.butt;
+  const half = 95.0;
+  if (x < board.left || x > board.right) {
+    final ex = x < board.left ? board.left : board.right;
+    d.canvas.drawLine(
+      Offset(ex, max(board.top, y - half)),
+      Offset(ex, min(board.bottom, y + half)),
+      pen,
+    );
+  } else {
+    final ey = y < board.top ? board.top : board.bottom;
+    d.canvas.drawLine(
+      Offset(max(board.left, x - half), ey),
+      Offset(min(board.right, x + half), ey),
+      pen,
+    );
+  }
+}
+
+/// 나를 노리는 돌의 빨간 선, 맞으면 밀려날 길의 빨간 점선.
+void _omokAim(FinaleDraw d, OmokStage s, StoneAim t) {
+  final canvas = d.canvas;
+  final from = Offset(t.stone.x, t.stone.y), to = Offset(t.x, t.y);
+  final gap = (to - from).distance;
+  if (gap < 1) return;
+  final dir = (to - from) / gap;
+  final k = max(0.0, 1 - t.left / OmokStage.aimTime);
+  // 방향이 굳으면 선이 굵어진다: 지금 비키면 피한다.
+  final locked = t.left <= OmokStage.lockTime;
+  if (gap > OmokStage.stoneR + 26) {
+    canvas.drawLine(
+      from + dir * OmokStage.stoneR,
+      to - dir * 24,
+      d.line(GameColors.red, locked ? 4 : 2.5),
+    );
+  }
+  canvas.drawCircle(
+    from,
+    OmokStage.stoneR + 4 + (1 - k) * 16,
+    d.line(GameColors.red.withValues(alpha: 0.5), 2),
+  );
+  final end = s.pushedTo;
+  if (end == null) return;
+  final stop = Offset(end.$1, end.$2);
+  final reach = (stop - to).distance;
+  final pen = d.line(GameColors.red, 2);
+  for (var at = 26.0; at < reach; at += 11) {
+    canvas.drawLine(
+      Offset.lerp(to, stop, at / reach)!,
+      Offset.lerp(to, stop, min(1, (at + 5) / reach))!,
+      pen,
+    );
+  }
+}
+
+void _stone(
+  FinaleDraw d,
+  Offset at,
+  double r,
+  double alpha, {
+  bool red = false,
+}) {
   if (alpha <= 0 || r <= 0) return;
   final a = min(1.0, alpha);
   final box = Rect.fromCircle(center: at, radius: r);
@@ -567,5 +686,11 @@ void _stone(FinaleDraw d, Offset at, double r, double alpha) {
           colors: [GameColors.gray(255, a), GameColors.gray(222, a)],
         ).createShader(box),
     )
-    ..drawCircle(at, r, d.line(GameColors.gray(44, a), 1.4));
+    ..drawCircle(
+      at,
+      r,
+      red
+          ? d.line(GameColors.red.withValues(alpha: a), 2.5)
+          : d.line(GameColors.gray(44, a), 1.4),
+    );
 }

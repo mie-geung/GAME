@@ -598,7 +598,13 @@ class FinalePageState extends State<FinalePage>
           dark: _dark,
           rules: picking || phase == FinalePhase.lapDone
               ? null
-              : [stageGuide(l, run.stage), ?rule, l.finaleRule1, l.finaleRule3],
+              : [
+                  stageGuide(l, run.stage),
+                  if (run.stage == StageId.omok) l.finaleOmokFive,
+                  ?rule,
+                  l.finaleRule1,
+                  l.finaleRule3,
+                ],
           below: picking
               ? const SizedBox.shrink()
               : FinaleHeader(

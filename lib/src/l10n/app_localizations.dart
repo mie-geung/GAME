@@ -1346,7 +1346,7 @@ abstract class AppLocalizations {
   /// No description provided for @finaleOmokGuide.
   ///
   /// In en, this message translates to:
-  /// **'Pull and let go to bump. Five in a row ends it'**
+  /// **'Pull and let go to bump. Fall off and it ends'**
   String get finaleOmokGuide;
 
   /// No description provided for @finalePlaneGuide.
@@ -1432,6 +1432,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New rule: 16 stones on a tilting board'**
   String get finaleOmokLap3;
+
+  /// No description provided for @finaleOmokFive.
+  ///
+  /// In en, this message translates to:
+  /// **'Five stones in a row also end it.'**
+  String get finaleOmokFive;
 
   /// No description provided for @finalePlaneLap2.
   ///
