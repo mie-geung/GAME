@@ -73,6 +73,9 @@ class FinalePageState extends State<FinalePage>
   /// 잡힌 직후 연달아 누르던 손가락이 버튼을 누르지 않게 기다리는 시간.
   static const _failedSeconds = 0.45;
 
+  /// 잡힌 뒤 아직 떨어지는 것을 보여 주는 중인지.
+  bool _falling = false;
+
   FinalePhase get phase => scene.phase;
   bool get _over => phase != FinalePhase.play && phase != FinalePhase.door;
 
@@ -165,7 +168,7 @@ class FinalePageState extends State<FinalePage>
   void _startTime() {
     clock.start();
     _last = Duration.zero;
-    // 떨어지는 카드 때문에 아직 돌고 있을 수 있다. 시간을 0부터 다시 센다.
+    // 아직 돌고 있을 수 있다. 시간을 0부터 다시 센다.
     if (_ticker.isActive) _ticker.stop();
     _ticker.start();
   }
@@ -268,15 +271,17 @@ class FinalePageState extends State<FinalePage>
           _updateLine();
         }
       case FinalePhase.failed:
-        final shown = scene.t >= 1;
-        scene.t = min(1, scene.t + dt / _failedSeconds);
         scene.kick.advance(dt);
         stage.after += max(0, dt);
+        if (_falling) {
+          // 떨어지는 것이 화면 밖으로 나간 뒤에 어둠이 올라온다.
+          if (!stage.settling) setState(() => _falling = false);
+          break;
+        }
+        scene.t = min(1, scene.t + dt / _failedSeconds);
         if (scene.t >= 1) {
           scene.kick.stop();
-          // 떨어지던 카드가 화면 밖으로 나갈 때까지는 그림만 더 움직인다.
-          if (!stage.settling) _ticker.stop();
-          if (!shown) setState(() {});
+          setState(_ticker.stop);
         }
       case FinalePhase.lapDone || FinalePhase.pick:
         _ticker.stop();
@@ -361,6 +366,7 @@ class FinalePageState extends State<FinalePage>
     if (!scene.still) scene.kick.push(4, 11);
     run = run.failed();
     setState(() {
+      _falling = stage.settling;
       scene
         ..phase = FinalePhase.failed
         ..t = 0;
@@ -645,7 +651,7 @@ class FinalePageState extends State<FinalePage>
             ),
           ),
         ),
-        if (phase == FinalePhase.failed)
+        if (phase == FinalePhase.failed && !_falling)
           _FailedSlide(
             still: scene.still,
             top: max(header + 40, size.height * 0.43),

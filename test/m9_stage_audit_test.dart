@@ -923,7 +923,7 @@ void main() {
               await t.pump(const Duration(milliseconds: 16));
               ms += 16;
             }
-            expect(ms, inInclusiveRange(1080, 1200), reason: tag);
+            expect(ms, inInclusiveRange(680, 1120), reason: tag);
             expect(p.stage.settling, isFalse);
             expect(p.scene.kick.moving, isFalse);
             // 프레임마다 화면을 다시 만들지 않는다.
@@ -936,17 +936,24 @@ void main() {
 
           testWidgets('$tag: 떨어지는 도중 다시 하기', (t) async {
             if (still) m8.reduceMotion(t);
-            for (final wait in [480, 700, 1000, 1300]) {
+            for (final wait in [1090, 1300]) {
               final (p, _) = await caught(t, lap, wrong: wrong);
               final old = p.stage;
-              // 0.45초 전에는 눌러도 아무 일이 없다.
+              // 떨어지는 동안에는 단추가 없고, 올라온 뒤 0.45초 안에는
+              // 눌러도 아무 일이 없다.
               await t.pump(const Duration(milliseconds: 200));
-              await t.tap(
-                find.byKey(const ValueKey('finale-retry')),
-                warnIfMissed: false,
-              );
+              final retry = find.byKey(const ValueKey('finale-retry'));
+              expect(retry, findsNothing);
+              var waited = 200;
+              while (retry.evaluate().isEmpty) {
+                await t.pump(const Duration(milliseconds: 16));
+                waited += 16;
+              }
+              await t.pump(const Duration(milliseconds: 100));
+              waited += 100;
+              await t.tap(retry, warnIfMissed: false);
               expect(p.phase, FinalePhase.failed);
-              await m8.flow(t, wait - 200);
+              await m8.flow(t, wait - waited);
               await t.tap(find.byKey(const ValueKey('finale-retry')));
               await t.pump(const Duration(milliseconds: 16));
               expect(p.phase, FinalePhase.play);
@@ -992,7 +999,7 @@ void main() {
               await m8.flow(t, 1500);
               expect(t.binding.transientCallbackCount, 0);
               expect(p.phase, FinalePhase.failed);
-              expect(p.stage.after, greaterThanOrEqualTo(1.1));
+              expect(p.stage.after, greaterThanOrEqualTo(0.7));
               await t.tap(find.byKey(const ValueKey('finale-retry')));
               await fi.frames(t, 30);
               expect(p.phase, FinalePhase.play);
@@ -1135,7 +1142,7 @@ void main() {
 
     testWidgets('C. 떨어지는 도중 다시 하면 첫 장면이 0.1초 건너뛰지 않는다', (t) async {
       final firsts = <int, double>{};
-      for (final wait in [500, 800, 1000, 1400]) {
+      for (final wait in [760, 800, 1000, 1400]) {
         final (p, _) = await caught(t, 1, wrong: true);
         await m8.flow(t, wait);
         await t.tap(find.byKey(const ValueKey('finale-retry')));

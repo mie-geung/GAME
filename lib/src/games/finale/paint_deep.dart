@@ -228,7 +228,7 @@ void paintMines(FinaleDraw d, MinesStage s) {
   final up = walking ? sin(step * pi) * 12 : 0.0;
   var here = const Offset(_cx, foot);
   var size = body;
-  if (s.status == StageStatus.failed) {
+  if (s.status == StageStatus.failed && s.isDeadly(s.row, s.lane)) {
     // 지뢰를 밟는 순간 화면은 앞 칸에 멈춘다. 주인공은 밟은 칸에 그린다.
     const stand = 900 / (foot - horizon);
     final z = s.depthOf(s.row + stand - 1.9);

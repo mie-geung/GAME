@@ -1,7 +1,7 @@
 import 'dart:math';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/games/finale/finale_draw.dart';
 import 'package:game/src/games/finale/finale_stage.dart';
@@ -124,10 +124,10 @@ void main() {
           s.after += 1 / 60;
         }
         expect(
-          CardsStage.fallOf(s.fallenFor(s.row, s.side)!),
-          greaterThan(worldH),
+          s.focusY + CardsStage.fallOf(s.fallenFor(s.row, s.side)!),
+          greaterThan(worldH + 40),
         );
-        expect(CardsStage.fallOf(s.slipping), greaterThan(worldH));
+        expect(s.fallenFor(s.row, s.side), closeTo(s.slipping, 1e-6));
       });
     }
 
@@ -154,10 +154,17 @@ void main() {
         await t.pump(const Duration(milliseconds: 16));
       }
       expect(s.status, StageStatus.failed);
+      // 떨어지는 동안에는 올라오는 어둠이 가리지 않는다.
+      expect(find.byKey(const ValueKey('finale-retry')), findsNothing);
+      while (s.settling) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      await t.pump(const Duration(milliseconds: 16));
+      expect(find.byKey(const ValueKey('finale-retry')), findsOneWidget);
       for (var i = 0; i < 100; i++) {
         await t.pump(const Duration(milliseconds: 16));
       }
-      expect(s.after, greaterThanOrEqualTo(1.1));
+      expect(s.after, greaterThanOrEqualTo(1));
       // 다 떨어진 뒤에는 프레임을 더 쓰지 않는다.
       expect(t.binding.transientCallbackCount, 0);
       await unmount(t);

@@ -69,7 +69,7 @@ class CardsStage extends FinaleStage {
   static double fallOf(double t) => t <= 0 ? 0 : 60 * t + 1000 * t * t;
 
   @override
-  bool get settling => slipAt != null && after < 1.1;
+  bool get settling => slipAt != null && slipping < 0.6;
 
   bool get hopping => (viewRow - row).abs() > 0.05;
 
