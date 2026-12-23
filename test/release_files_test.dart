@@ -144,26 +144,29 @@ void main() {
       expect(s, contains('red="1" green="1" blue="1"'));
     });
 
-    test('아이콘: Contents.json의 모든 항목이 있고, 크기 = pt × 배율, RGB(알파 없음)', () {
+    test('아이콘: 밝은·다크·틴트 1024 세 장이 있고, 다크만 투명 바탕', () {
       const dir = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
       final json =
           jsonDecode(read('$dir/Contents.json')) as Map<String, Object?>;
       final images = (json['images'] as List).cast<Map<String, Object?>>();
-      expect(images, isNotEmpty);
+      final looks = <String, String>{};
       for (final img in images) {
-        final name = img['filename'] as String;
-        final pt = double.parse((img['size'] as String).split('x').first);
-        final scale = int.parse((img['scale'] as String).replaceAll('x', ''));
-        final p = png('$dir/$name');
-        final px = (pt * scale).round();
-        expect(p.width, px, reason: name);
-        expect(p.height, px, reason: name);
-        expect(p.colorType, 2, reason: '$name는 RGB(알파 없음)');
+        final appearances = (img['appearances'] as List?)
+            ?.cast<Map<String, Object?>>();
+        looks[(appearances?.single['value'] as String?) ?? 'light'] =
+            img['filename'] as String;
       }
-      expect(
-        images.map((i) => i['filename']),
-        contains('Icon-App-1024x1024@1x.png'),
-      );
+      expect(looks, {
+        'light': 'Icon-App-1024x1024@1x.png',
+        'dark': 'Icon-App-1024x1024-dark.png',
+        'tinted': 'Icon-App-1024x1024-tinted.png',
+      });
+      for (final MapEntry(key: look, value: name) in looks.entries) {
+        final p = png('$dir/$name');
+        expect((p.width, p.height), (1024, 1024), reason: name);
+        // 스토어에 쓰이는 밝은 그림은 투명하면 거절된다.
+        expect(p.colorType, look == 'dark' ? 6 : 2, reason: name);
+      }
     });
   });
 

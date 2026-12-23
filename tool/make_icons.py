@@ -1,10 +1,11 @@
 """GAME 앱 아이콘 PNG를 만든다 (Figma `07 앱 아이콘`, 노드 12:2 와 같은 모양).
 
-모양: 흰 바탕 가운데 굵은 `GAME`(Inter Bold, 자간 -3%, 먹색 #2C2C2C) + 글자 아래 먹색 밑줄.
+모양: 흰 바탕 가운데 굵은 `GAME`(Inter Bold, 자간 -3%, DAY와 같은 먹색 #1E1E1E) + 글자 아래 먹색 밑줄.
+iOS 다크 모드용은 투명 바탕 + 흰 글자(바탕은 iOS가 깐다), 틴트용은 검은 바탕 + 흰 글자.
 그라데이션·그림자·다른 색은 없다. AI·외부 이미지 서비스 없이 글꼴로 직접 그린다.
 
 만드는 파일(모두 커밋한다. CI는 이 스크립트를 돌리지 않는다):
-- ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png : iOS 아이콘(RGB, 알파 없음)
+- ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png : iOS 아이콘(밝은·다크·틴트 1024 세 장)
 - android/app/src/main/res/mipmap-*/ic_launcher.png   : Android 옛 아이콘(RGB)
 - android/app/src/main/res/mipmap-*/ic_launcher_foreground.png : Android 적응형 앞면(투명 바탕)
 - store/icon-512.png, store/feature-graphic.png        : 스토어용(앱에는 안 들어감)
@@ -20,9 +21,10 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 BOLD = ROOT / "assets/fonts/Inter-Bold.ttf"
 REGULAR = ROOT / "assets/fonts/Inter-Regular.ttf"
-INK = (0x2C, 0x2C, 0x2C, 255)  # GameColors.ink
+INK = (0x1E, 0x1E, 0x1E, 255)  # DAY 아이콘과 같은 색(앱 안 글자색 GameColors.ink와 다름)
 SUB = (0x6B, 0x6B, 0x6B, 255)  # GameColors.sub
 WHITE = (255, 255, 255, 255)
+BLACK = (0, 0, 0, 255)
 CLEAR = (0, 0, 0, 0)
 
 TEXT = "GAME"
@@ -91,9 +93,9 @@ def draw_scaled_centered(img, frame, width, ink=INK, dy=0):
     draw(img, (target_top - top) / s)
 
 
-def ios_master():
-    """iOS 1024 원본: Figma 좌표 그대로."""
-    icon = Image.new("RGBA", (1024, 1024), WHITE)
+def ios_icon(background=WHITE, ink=INK):
+    """iOS 1024 그림: Figma 좌표 그대로."""
+    icon = Image.new("RGBA", (1024, 1024), background)
     draw_wordmark(
         icon,
         1,
@@ -103,8 +105,9 @@ def ios_master():
         FIGMA["line_top"],
         FIGMA["line_w"],
         FIGMA["line_h"],
+        ink=ink,
     )
-    return icon.convert("RGB")
+    return icon
 
 
 def save(img, path):
@@ -113,24 +116,14 @@ def save(img, path):
 
 
 def main():
-    master = ios_master()
+    master = ios_icon().convert("RGB")
 
-    # iOS: Contents.json 의 파일 이름 그대로(픽셀 = pt x 배율).
+    # iOS: Contents.json 의 파일 이름 그대로. 작은 크기는 Xcode가 1024에서 만든다.
+    # 다크·틴트용이 없으면 iOS가 밝은 그림을 바꿔서 글자가 회색으로 흐려진다.
     ios = ROOT / "ios/Runner/Assets.xcassets/AppIcon.appiconset"
-    for pt, scales in {
-        20: (1, 2, 3),
-        29: (1, 2, 3),
-        40: (1, 2, 3),
-        60: (2, 3),
-        76: (1, 2),
-        83.5: (2,),
-        1024: (1,),
-    }.items():
-        for sc in scales:
-            px = round(pt * sc)
-            name = f"Icon-App-{pt:g}x{pt:g}@{sc}x.png"
-            img = master if px == 1024 else master.resize((px, px), Image.LANCZOS)
-            save(img, ios / name)
+    save(master, ios / "Icon-App-1024x1024@1x.png")
+    save(ios_icon(CLEAR, WHITE), ios / "Icon-App-1024x1024-dark.png")
+    save(ios_icon(BLACK, WHITE).convert("RGB"), ios / "Icon-App-1024x1024-tinted.png")
 
     res = ROOT / "android/app/src/main/res"
     densities = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
