@@ -18,7 +18,7 @@ GAME은 누구나 아는 고전 게임 7개와 마지막 게임을 MIE 모양으
 ## 앱 이름
 
 - 기기 홈 화면 이름 `GAME`은 일반 낱말이라 상표 등록은 어렵다. 다른 회사 이름을 흉내 내지 않는다.
-- 스토어 이름은 (제안) `GAME by MIE` — `docs/store.md`. 사용자가 App Store Connect·Play Console에 등록할 때 확정한다.
+- 스토어 이름은 `GAME: Make it easy`(사용자 확정, 2026-12-23) — `docs/store.md`.
 
 ## 글꼴·그림
 

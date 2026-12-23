@@ -8,7 +8,8 @@
 | 항목 | 값 |
 |---|---|
 | 앱 이름(기기 홈 화면) | `GAME` |
-| 스토어 이름 (제안) | `GAME by MIE` (11자, en/ko 같음 — iOS·Play 한도 30) |
+| 스토어 이름 (확정, 2026-12-23) | `GAME: Make it easy` (18자, en/ko 같음 — iOS·Play 한도 30). DAY의 'DAY: Make it easy'와 같은 형식 |
+| 기본 언어 | 영어(미국), 한국어 추가 (MIE 앱 공통) |
 | 번들 ID / 패키지 이름 | `app.mie.game` |
 | 카테고리 | iOS: 게임 › 퍼즐 (보조: 보드) / Play: 게임 › 퍼즐 |
 | 연령 등급 | iOS 4+ / Play 전체 이용가 (예상). 설문에서 도박·구매·채팅은 '없음'. 비행기 슈팅이 있으므로 폭력 문항은 '없음'으로 넘기지 말고 사실대로 답한다: 도형으로 그린 비행기를 쏘아 맞히는 놀이이고, 사람·피·다침은 나오지 않는다. 답에 따라 등급이 한 단계 올라갈 수 있다 |
@@ -18,15 +19,15 @@
 | 개인정보 처리방침 URL | `docs/privacy.md`를 공개한 주소(`docs/release.md` 4단계) |
 | 지원 URL | (사용자가 정함) 처리방침과 같은 공개 저장소의 페이지 |
 
-> 마지막 게임(8번째)의 이름은 지금 'Unknown'인데 바뀔 수 있어 스토어 글에는 넣지 않았다. 확정되면 '게임 7개'를 8개로 바꾸고 한 줄을 더한다.
+> 마지막 게임(8번째)의 이름은 지금 'Unknown'인데 바뀔 수 있어 스토어 글에는 이름 없이 '마지막 게임'으로만 적었다.
 
 ## 한국어
 
 **부제 (iOS, 30자 한도)**: `Make play easy` (14자 — MIE 브랜드 문구라 두 언어 모두 영어 그대로)
 
-**홍보 문구 (iOS, 170자 한도)** — 68자:
+**홍보 문구 (iOS, 170자 한도)** — 80자:
 
-> 광고도 가입도 없는 고전 게임 7개. 스도쿠부터 비행기 슈팅까지, 인터넷 없이 바로 시작하고 기록은 내 휴대폰에만 남아요.
+> 광고도 가입도 없는 고전 게임 7개, 그리고 그 게임들이 새로워지는 마지막 게임 하나. 인터넷 없이 바로 시작하고 기록은 내 휴대폰에만 남아요.
 
 **짧은 설명 (Play, 80자 한도)** — 37자:
 
@@ -44,6 +45,7 @@
 > • 솔리테어 — 카드를 무늬별로 모아요. 탭 한 번으로 알맞은 자리로.
 > • 오목 — 컴퓨터와 다섯 줄 만들기. 세 단계 실력.
 > • 비행기 슈팅 — 총알을 피하며 비행기를 맞혀요. 밀어서 움직이면 돼요.
+> • 그리고 마지막 게임 — 문을 지날 때마다 앞의 게임들이 새로운 모습으로 나타나요.
 >
 > 이렇게 만들었어요
 > • 광고 없음, 가입 없음, 앱 내 구매 없음
@@ -61,9 +63,9 @@
 
 **Subtitle (iOS, 30 max)**: `Make play easy` (14)
 
-**Promotional text (iOS, 170 max)** — 127:
+**Promotional text (iOS, 170 max)** — 138:
 
-> Seven classic games with no ads and no sign-up. From Sudoku to Plane Shooter, play offline and keep your records on your phone.
+> Seven classic games, plus a last one that turns them all into something new. No ads, no sign-up. Play offline; records stay on your phone.
 
 **Short description (Play, 80 max)** — 68:
 
@@ -81,6 +83,7 @@
 > • Solitaire — Sort the cards by suit. One tap sends a card where it fits.
 > • Omok — Five in a row vs. computer, at three levels.
 > • Plane Shooter — Dodge shots and hit planes. Just slide to fly.
+> • And one last game — Go through each door and the classics come back in a new form.
 >
 > How it's made
 > • No ads, no sign-up, no in-app purchases
@@ -96,7 +99,7 @@
 
 ## 스크린샷 규격 메모
 
-- iPhone 6.9형: 1320×2868(세로). 6.5형은 6.9형으로 대신할 수 있다. iPhone 전용 앱이라 iPad 스크린샷은 필요 없다.
+- iPhone: 1206×2622(6.3형)와 1320×2868(6.9형)을 영어·한국어로 10장씩 만들어 두었다(프로젝트 파일 `app-store/screenshots`). DAY를 올릴 때는 1206×2622가 통과했고 1320×2868은 거절됐다. iPhone 전용 앱이라 iPad 스크린샷은 필요 없다.
 - Play 휴대폰: 최소 2장, 16:9 또는 9:16, 한 변 320~3840px(예: 1080×1920 또는 1080×2400).
 - Play 대표 그림 1024×500: `store/feature-graphic.png`. Play 아이콘 512×512: `store/icon-512.png` (`python3 tool/make_icons.py`로 다시 만듦).
 - 권장 장면(6~8장): 홈(스도쿠 페이지), 스도쿠, 블록 내리기, 지뢰 찾기, 숫자 합치기, 솔리테어, 오목, 비행기 슈팅, 기록과 설정. 화면에 실제 개인정보가 보이지 않게.

@@ -116,6 +116,14 @@ void main() {
 
     test('Info.plist: iPad 방향 없음, 암호화 신고 생략, 표시 이름 GAME, 세로만', () {
       final s = read('ios/Runner/Info.plist');
+      // 앱스토어가 지원 언어를 영어·한국어로 알아보게 한다.
+      expect(
+        s.replaceAll(RegExp(r'\s'), ''),
+        contains(
+          '<key>CFBundleLocalizations</key><array>'
+          '<string>en</string><string>ko</string></array>',
+        ),
+      );
       expect(s, isNot(contains('~ipad')));
       expect(
         RegExp(r'<key>ITSAppUsesNonExemptEncryption</key>\s*<false/>')
