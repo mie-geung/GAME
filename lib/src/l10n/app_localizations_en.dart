@@ -768,8 +768,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finaleCardsGuide => 'Tap left or right. Alternate red and black';
 
   @override
-  String get finaleOmokGuide =>
-      'Pull and let go to bump. Five in a row ends it';
+  String get finaleOmokGuide => 'Pull and let go to bump. Fall off and it ends';
 
   @override
   String get finalePlaneGuide => 'Slide to steer. Dodge until the door';
@@ -813,6 +812,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finaleOmokLap3 => 'New rule: 16 stones on a tilting board';
+
+  @override
+  String get finaleOmokFive => 'Five stones in a row also end it.';
 
   @override
   String get finalePlaneLap2 => 'New rule: 45 seconds, through clouds';

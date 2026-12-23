@@ -69,8 +69,10 @@ void sane(FinaleStage s, String why) {
       inside(s.row.toDouble(), 0, s.rows.toDouble(), '줄');
       expect(s.side == 0 || s.side == 1, isTrue);
     case OmokStage():
-      inside(s.x, OmokStage.left, OmokStage.right, 'x');
-      inside(s.y, OmokStage.top, OmokStage.bottom, 'y');
+      // 떨어지는 순간에는 한 걸음만큼 판을 벗어나 있다.
+      final out = s.fell ? 12.0 : 0.0;
+      inside(s.x, OmokStage.left - out, OmokStage.right + out, 'x');
+      inside(s.y, OmokStage.top - out, OmokStage.bottom + out, 'y');
       expect(s.stones.length, lessThan(26), reason: why);
       for (final t in s.stones) {
         expect(t.x.isFinite && t.y.isFinite, isTrue, reason: why);
@@ -162,8 +164,14 @@ void main() {
               times.add(t);
             }
           }
-          // 블록은 단순한 봇이 자주 깔린다. 그래도 절반은 넘어야 한다.
-          expect(wins, greaterThanOrEqualTo(id == StageId.blocks ? 20 : 36));
+          // 블록은 단순한 봇이 자주 깔린다. 그래도 절반은 넘어야 한다. 오목은
+          // 바퀴가 오를수록 떨어지기 쉽게 만들었다.
+          final least = switch (id) {
+            StageId.blocks => 20,
+            StageId.omok => const [36, 26, 22][lap - 1],
+            _ => 36,
+          };
+          expect(wins, greaterThanOrEqualTo(least));
           times.sort();
           expect(times[times.length ~/ 2], inInclusiveRange(8, 70));
         });
@@ -508,7 +516,7 @@ void main() {
           final s = OmokStage(lap: 1, random: Random(1))
             ..time = 6
             ..stones.clear()
-            ..y = 810
+            ..y = 790
             ..x = 40;
           for (var k = 0; k < n; k++) {
             s.stones.add(
@@ -520,17 +528,6 @@ void main() {
           if (n == 5) expect(s.line, hasLength(5));
         }
       }
-    });
-
-    test('돌이 꽉 차도 오래 가만히 있으면 내 자리에 빨간 표시가 뜬다', () {
-      final s = OmokStage(lap: 3, random: Random(502));
-      var marked = false;
-      while (s.isPlaying && s.time < 60) {
-        s.tick(1 / 60);
-        marked |= s.targets.any((t) => t.x == s.x && t.y == s.y);
-      }
-      expect(marked, isTrue);
-      expect(s.status, StageStatus.failed);
     });
 
     test('당긴 반대쪽으로 날아가고, 살짝 당기면 그대로', () {

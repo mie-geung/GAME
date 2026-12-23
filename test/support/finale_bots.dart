@@ -208,44 +208,100 @@ class FinaleBot {
     return 0.05;
   }
 
+  bool _onBoard((double, double) p, [double gap = 0]) =>
+      p.$1 > OmokStage.left + gap &&
+      p.$1 < OmokStage.right - gap &&
+      p.$2 > OmokStage.top + gap &&
+      p.$2 < OmokStage.bottom - gap;
+
+  /// 이 방향으로 날아가 맞은 돌이 떨어지고 나는 판에 남는 가장 약한 세기.
+  double? _knock(OmokStage s, SlideStone t) {
+    final dx = t.x - s.x, dy = t.y - s.y;
+    final d = sqrt(dx * dx + dy * dy);
+    final ux = dx / d, uy = dy / d;
+    final gap = max(0.0, d - OmokStage.stoneR - OmokStage.heroR);
+    for (var p = 50.0; p <= 120; p += 10) {
+      final v = OmokStage.maxSpeed * p / OmokStage.maxPull;
+      final n = v * v - 2 * 620 * gap;
+      if (n < 60 * 60) continue;
+      final c = sqrt(n);
+      if (_onBoard(s.stopAt(t.x, t.y, ux * c, uy * c))) continue;
+      final me = s.stopAt(
+        s.x + ux * gap,
+        s.y + uy * gap,
+        ux * c * 0.45,
+        uy * c * 0.45,
+      );
+      if (_onBoard(me, 12)) return p;
+    }
+    return null;
+  }
+
   double _omok(OmokStage s) {
     if (!s.ready) return 0.05;
+    double wobble() => (_r.nextDouble() - 0.5) * 0.08;
+    void go(double dx, double dy, double power) {
+      final a = atan2(dy, dx) + wobble();
+      _shoot(s, cos(a), sin(a), power);
+    }
+
+    final threat = s.threat;
+    if (threat != null && threat.left < 0.95) {
+      final to = s.pushedTo!;
+      if (!_onBoard(to, 6)) {
+        final t = threat.stone;
+        final p = _knock(s, t);
+        if (p != null) {
+          go(t.x - s.x, t.y - s.y, p);
+          return 0.5;
+        }
+        // 방향이 굳으면 가운데에 가까운 쪽 옆으로 비킨다.
+        if (threat.left > OmokStage.lockTime) return 0.05;
+        final dx = s.x - t.x, dy = s.y - t.y;
+        final d = max(1.0, sqrt(dx * dx + dy * dy));
+        var sx = -dy / d, sy = dx / d;
+        if (sx * (196.5 - s.x) + sy * (485 - s.y) < 0) {
+          sx = -sx;
+          sy = -sy;
+        }
+        go(sx, sy, 50);
+        return 0.5;
+      }
+    }
     if (s.open) {
-      if ((s.x - 196.5).abs() > 26 || _blockedUp(s)) {
+      final dx = 196.5 - s.x;
+      if (dx.abs() > 26 || _blockedUp(s)) {
         // 옆으로 비켜 문 앞에 선다.
-        final dx = (196.5 - s.x);
         if (dx.abs() > 26) {
           _shoot(
             s,
             dx,
-            _blockedUp(s) ? 60 : -30,
-            clampD(dx.abs() / 2.2, 14, 110),
+            _blockedUp(s) && s.y < 700 ? 60 : -30,
+            min(110, max(14, sqrt(dx.abs() / 596) * 120)),
           );
           return 0.5;
         }
       }
-      _shoot(s, 196.5 - s.x, OmokStage.top - s.y, 120);
+      _shoot(s, dx, OmokStage.top - s.y, 120);
       return 0.5;
     }
-    // 곧 돌이 놓일 자리면 비킨다.
     final g = s.grid();
-    var best = (0.0, -1.0);
+    (double, double, double)? best;
     var bestV = -1e9;
     for (final t in s.stones) {
       if (t.out != null) continue;
       final dx = t.x - s.x, dy = t.y - s.y;
       final d = sqrt(dx * dx + dy * dy);
       if (d < 1) continue;
-      final ux = dx / d, uy = dy / d;
-      var exit = 1e9;
-      if (ux > 0.05) exit = min(exit, (OmokStage.right - t.x) / ux);
-      if (ux < -0.05) exit = min(exit, (OmokStage.left - t.x) / ux);
-      if (uy > 0.05) exit = min(exit, (OmokStage.bottom - t.y) / uy);
-      if (uy < -0.05) exit = min(exit, (OmokStage.top - t.y) / uy);
-      var v = -exit - d * 0.5;
+      final p = _knock(s, t);
+      if (p == null) continue;
+      var v = -d * 0.5 - p;
+      // 빗나가면 떨어지는 세기는 바로 앞에 있는 돌에만 쓴다.
+      final k = p / d;
+      if (!_onBoard(s.landing((-dx * k, -dy * k))) && d > 90) v -= 5000;
       // 줄이 길어진 돌을 먼저 친다.
-      final c = ((t.x - 36) / OmokStage.pitch).round();
-      final r = ((t.y - 172) / OmokStage.pitch).round();
+      final c = ((t.x - OmokStage.px(0)) / OmokStage.pitch).round();
+      final r = ((t.y - OmokStage.py(0)) / OmokStage.pitch).round();
       for (final (ax, ay) in const [(1, 0), (0, 1), (1, 1), (1, -1)]) {
         var n = 1;
         for (final sg in const [1, -1]) {
@@ -261,11 +317,27 @@ class FinaleBot {
       }
       if (v > bestV) {
         bestV = v;
-        best = (ux, uy);
+        best = (dx, dy, p);
       }
     }
-    _shoot(s, best.$1, best.$2, 120);
-    return 0.55;
+    if (best != null && bestV > -3000) {
+      go(best.$1, best.$2, best.$3);
+      return 0.55 + _r.nextDouble() * 0.3;
+    }
+    // 안전하게 칠 돌이 없으면 떨어지지 않게 가까운 돌 옆이나 가운데로 간다.
+    final to = <(double, double)>[
+      if (best != null) (best.$1, best.$2),
+      (196.5 - s.x, 485 - s.y),
+    ];
+    for (final (dx, dy) in to) {
+      final d = sqrt(dx * dx + dy * dy);
+      if (d < 30) continue;
+      final p = sqrt(min(max(d - 45, 12), 260) / 596) * 120;
+      if (!_onBoard(s.landing((-dx / d * p, -dy / d * p)), 14)) continue;
+      go(dx, dy, p);
+      return 0.6;
+    }
+    return 0.3;
   }
 
   bool _blockedUp(OmokStage s) => s.stones.any(

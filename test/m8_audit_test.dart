@@ -441,6 +441,11 @@ void main() {
       for (final id in StageId.values) {
         for (var lap = 1; lap <= 3; lap++) {
           for (var seed = 0; seed < 12; seed++) {
+            // 오목은 M10에서 규칙을 일부러 바꿨다(밀려나면 탈락).
+            if (id == StageId.omok) {
+              i++;
+              continue;
+            }
             expect(
               hex(finaleTrace(id, lap, seed)),
               at(_oldFinale, i++),

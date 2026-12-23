@@ -727,7 +727,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get finaleCardsGuide => '빨강과 검정을 번갈아 밟아요. 왼쪽이나 오른쪽을 눌러요';
 
   @override
-  String get finaleOmokGuide => '당겼다 놓아 부딪혀요. 다섯 개가 이어지면 끝나요';
+  String get finaleOmokGuide => '당겼다 놓아 부딪혀요. 밀려나 떨어지면 끝나요';
 
   @override
   String get finalePlaneGuide => '밀면 기울어요. 총알을 피해 빛나는 문까지 날아요';
@@ -770,6 +770,9 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get finaleOmokLap3 => '새 규칙: 돌 16개, 판이 기울어요';
+
+  @override
+  String get finaleOmokFive => '돌 다섯 개가 한 줄로 이어져도 끝나요.';
 
   @override
   String get finalePlaneLap2 => '새 규칙: 45초, 구름 속을 날아요';
