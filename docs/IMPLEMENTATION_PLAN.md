@@ -43,10 +43,12 @@ lib/
       storage.dart          # abstract GameStorage + PrefsStorage + MemoryStorage(테스트)
       save_store.dart       # SaveStore: 게임별 저장/불러오기/삭제, 가장 최근 저장(이어 하기 카드)
       records.dart          # RecordsStore: 게임별 기록(최고 점수, 가장 빠른 시간, 이긴/진 판)
-      settings.dart         # GameSettings: 소리, 진동 (ChangeNotifier)
+      settings.dart         # GameSettings: 효과음, 음악, 진동 (ChangeNotifier)
       app_scope.dart        # AppScope(InheritedWidget): 저장소·기록·설정·피드백·게임 목록 전달
       format.dart           # 시간(mm:ss)·숫자(12,480) 글자 만들기
-      feedback.dart         # GameFeedback: 진동(HapticFeedback)·소리(SystemSound) 한 곳
+      feedback.dart         # GameFeedback: 진동(HapticFeedback)·효과음(SoundPlayer) 한 곳
+      sound.dart            # 효과음 25개·음악 4곡의 이름과 기기 재생기(M9)
+      music.dart            # GameMusic: 게임 화면에 맞는 음악 켜기·멈춤(M9)
       game_clock.dart       # 앱이 멈추면 멈추는 경과 시간
       home_memory.dart      # 홈에서 마지막으로 본 게임(키 `home`)
     screens/
@@ -325,9 +327,9 @@ class RecordUpdate { final RecordBucket before, after; final bool isNewBest; }
 
 #### B-8. 설정 (`GameSettings`)·피드백 (`GameFeedback`)
 
-- 키 `settings`: `{"v":1,"sound":true,"haptics":true}`. 기본 둘 다 켬(Figma 02). 형식 오류면 기본값.
-- `GameSettings extends ChangeNotifier { bool sound, haptics; Future<void> setSound(bool); Future<void> setHaptics(bool); }`
-- `GameFeedback(GameSettings)`: `tap()`(selectionClick + SystemSoundType.click), `place()`(lightImpact), `success()`(mediumImpact), `error()`(heavyImpact). 설정이 꺼져 있으면 아무것도 안 함. 이름은 `Feedback`이 아니라 `GameFeedback`(옛 Material `Feedback` 클래스와 겹침 방지). 주의: iOS에서 `SystemSoundType.click`은 소리가 나지 않는다 → M5에서 점검 문서에 적는다(지금은 허용).
+- 키 `settings`: `{"v":1,"sound":true,"music":true,"haptics":true}`. 기본 모두 켬(Figma 02). 옛 저장에 `music`이 없으면 `sound` 값을 따른다. 형식 오류면 기본값.
+- `GameSettings extends ChangeNotifier { bool sound, music, haptics; Future<void> setSound(bool); Future<void> setMusic(bool); Future<void> setHaptics(bool); }`
+- `GameFeedback(GameSettings, SoundPlayer)`: `tap()`(selectionClick), `place()`(lightImpact), `success()`(mediumImpact), `error()`(heavyImpact)에 어울리는 `Sfx`를 함께 낸다. 설정이 꺼져 있으면 아무것도 안 함. 이름은 `Feedback`이 아니라 `GameFeedback`(옛 Material `Feedback` 클래스와 겹침 방지).
 
 #### B-9. 시간 (`GameClock`)
 
@@ -1861,3 +1863,12 @@ case Difficulty.easy:
 - 손가락은 `Listener`로 하나씩 따라가고, 폭탄을 누른 손가락은 운전하지 않는다. 멈춤·끝·새 판에서 눌린 키와 손가락을 비운다. 안내 한 줄도 미는 영역 안에 둔다.
 - 끝난 뒤(`isOver`)에는 규칙 시트를 열지 않는다(결과 카드와 겹치지 않게, 공통 틀).
 - 글: 이름 비행기 슈팅 / Plane Shooter, 설명 "총알을 피하며 적을 맞혀요" / "Dodge shots, hit planes", 안내 "화면을 밀면 움직여요" / "Slide anywhere to fly".
+
+## M9 계획 — 효과음과 음악
+
+- 소리는 사용자가 듣고 고른 것만 쓴다. 모두 CC0이고 출처는 `assets/audio/CREDITS.txt`.
+- 새 패키지 없이 `MethodChannel`(`app.mie.game/sound`) 하나로 iOS(AVAudioPlayer)와 Android(SoundPool·MediaPlayer)를 부른다. 권한과 네트워크는 쓰지 않는다.
+- 조용한 게임 여섯은 Contemplation과 November Snow를 번갈아(첫 곡은 게임마다 바뀜), 비행기 슈팅은 Out There, 마지막 게임은 Chase!. 홈과 설정은 조용하다(제안).
+- 멈춤 시트(이어지는 난이도 시트 포함)·앱 가림·나가기에서 음악이 그친다. 다른 앱의 음악이 나고 있으면 틀지 않는다.
+- 메뉴 버튼은 모두 `AppScope.withTap`으로 같은 소리를 낸다. 판이 끝날 때는 끝나는 소리 하나만 낸다.
+- 검정 기록: `docs/qa/m9-audit.md`.

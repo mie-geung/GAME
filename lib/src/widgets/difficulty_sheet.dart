@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_scope.dart';
 import '../core/difficulty.dart';
 import '../games/registry.dart';
 import '../l10n/app_localizations.dart';
@@ -104,7 +105,7 @@ class _DifficultyOption extends StatelessWidget {
         shape: shape,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onTap,
+          onTap: AppScope.withTap(context, onTap),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 52),
             child: Padding(

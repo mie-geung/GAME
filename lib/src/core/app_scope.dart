@@ -4,6 +4,7 @@ import '../games/registry.dart';
 import 'feedback.dart';
 import 'game_id.dart';
 import 'home_memory.dart';
+import 'music.dart';
 import 'records.dart';
 import 'save_store.dart';
 import 'settings.dart';
@@ -17,6 +18,7 @@ class AppScope extends InheritedWidget {
     required this.records,
     required this.settings,
     required this.feedback,
+    required this.music,
     required this.home,
     required this.games,
     required this.version,
@@ -27,6 +29,7 @@ class AppScope extends InheritedWidget {
   final RecordsStore records;
   final GameSettings settings;
   final GameFeedback feedback;
+  final GameMusic music;
 
   /// 홈에서 마지막으로 본 게임 페이지.
   final HomeMemory home;
@@ -53,12 +56,23 @@ class AppScope extends InheritedWidget {
     return scope!;
   }
 
+  /// 누르면 '버튼 누르기' 소리와 진동을 내고 [action]을 부르는 함수.
+  /// [action]이 null이면(누를 수 없으면) null.
+  static VoidCallback? withTap(BuildContext context, VoidCallback? action) {
+    if (action == null) return null;
+    return () {
+      context.getInheritedWidgetOfExactType<AppScope>()?.feedback.tap();
+      action();
+    };
+  }
+
   @override
   bool updateShouldNotify(AppScope oldWidget) =>
       saves != oldWidget.saves ||
       records != oldWidget.records ||
       settings != oldWidget.settings ||
       feedback != oldWidget.feedback ||
+      music != oldWidget.music ||
       home != oldWidget.home ||
       games != oldWidget.games ||
       version != oldWidget.version;

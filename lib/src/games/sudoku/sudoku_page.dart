@@ -11,6 +11,7 @@ import '../../core/game_clock.dart';
 import '../../core/game_id.dart';
 import '../../core/records.dart';
 import '../../core/save_store.dart';
+import '../../core/sound.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_scaffold.dart';
@@ -139,13 +140,19 @@ class SudokuPageState extends State<SudokuPage> {
     if (!notes && engine.isDigitDone(d)) return;
     if (!engine.input(d)) return;
     final feedback = _scope.feedback;
-    if (notes) {
+    if (notes || engine.valueAt(engine.selected) == 0) {
+      // 메모를 적거나, 같은 숫자를 또 눌러 지웠다.
       feedback.tap();
     } else if (engine.isWrong(engine.selected)) {
-      feedback.error();
+      feedback.error(Sfx.wrong);
       _impact.hit(5, 0);
+    } else if (engine.isSolved) {
+      // 끝났을 때의 소리는 [_finish]가 낸다.
+      feedback.place(null);
     } else {
-      feedback.place();
+      feedback.place(
+        engine.isLineDone(engine.selected) ? Sfx.line : Sfx.number,
+      );
     }
     _changed();
   }
@@ -158,7 +165,7 @@ class SudokuPageState extends State<SudokuPage> {
 
   void _undo() {
     if (isOver || !engine.undo()) return;
-    _scope.feedback.tap();
+    _scope.feedback.tap(Sfx.back);
     _changed();
   }
 

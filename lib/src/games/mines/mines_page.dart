@@ -11,6 +11,7 @@ import '../../core/game_clock.dart';
 import '../../core/game_id.dart';
 import '../../core/records.dart';
 import '../../core/save_store.dart';
+import '../../core/sound.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_icons.dart';
@@ -149,19 +150,22 @@ class MinesPageState extends State<MinesPage> {
   void _open(int i) {
     if (!engine.open(i)) return;
     if (!clock.isRunning && !engine.isOver) clock.start();
-    _scope.feedback.tap();
+    _openCue();
     _changed();
   }
 
+  /// 칸을 연 소리. 판이 끝났으면 그 소리는 [_end]가 낸다.
+  void _openCue() => _scope.feedback.tap(engine.isOver ? null : Sfx.open);
+
   void _chord(int i) {
     if (!engine.chord(i)) return;
-    _scope.feedback.tap();
+    _openCue();
     _changed();
   }
 
   void _flag(int i) {
     if (!engine.toggleFlag(i)) return;
-    _scope.feedback.place();
+    _scope.feedback.place(Sfx.flag);
     _changed();
   }
 
@@ -213,7 +217,7 @@ class MinesPageState extends State<MinesPage> {
     if (won) {
       scope.feedback.success();
     } else {
-      scope.feedback.error();
+      scope.feedback.error(Sfx.mine);
       _impact.hit(5, 9);
     }
     setState(() => isOver = true);
