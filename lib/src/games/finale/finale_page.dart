@@ -163,7 +163,9 @@ class FinalePageState extends State<FinalePage>
   void _startTime() {
     clock.start();
     _last = Duration.zero;
-    if (!_ticker.isActive) _ticker.start();
+    // 떨어지는 카드 때문에 아직 돌고 있을 수 있다. 시간을 0부터 다시 센다.
+    if (_ticker.isActive) _ticker.stop();
+    _ticker.start();
   }
 
   void _restart([Object? _]) {

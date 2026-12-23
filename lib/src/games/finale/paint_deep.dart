@@ -223,24 +223,33 @@ void paintMines(FinaleDraw d, MinesStage s) {
   }
   // 주인공의 뒷모습과 탐지기. 화면이 주인공을 따라가서 늘 가운데에 있다.
   const foot = 700.0, body = 58.0;
-  // 터진 뒤에는 주인공만 그 자리에 남는다.
-  if (s.status == StageStatus.failed) d.heroBack(_cx, foot, body);
-  if (next <= s.rows && s.isPlaying) {
-    final step = clampD((s.row - s.viewRow).abs(), 0, 1);
-    final up = s.stepping ? sin(step * pi) * 12 : 0.0;
+  final step = clampD((s.row - s.viewRow).abs(), 0, 1);
+  final walking = s.stepping && s.status != StageStatus.failed;
+  final up = walking ? sin(step * pi) * 12 : 0.0;
+  var here = const Offset(_cx, foot);
+  var size = body;
+  if (s.status == StageStatus.failed) {
+    // 지뢰를 밟는 순간 화면은 앞 칸에 멈춘다. 주인공은 밟은 칸에 그린다.
+    const stand = 900 / (foot - horizon);
+    final z = s.depthOf(s.row + stand - 1.9);
+    here = at(s.lane.toDouble(), z);
+    size = body * stand / z;
+  }
+  canvas.drawOval(
+    Rect.fromCenter(
+      center: here + const Offset(0, 2),
+      width: (80 - up) * size / body,
+      height: 20 * size / body,
+    ),
+    d.fill(GameColors.gray(44, 0.3)),
+  );
+  final scanning = next <= s.rows && s.isPlaying;
+  if (scanning) {
     final tip = Offset(
       s.screenX(s.detector, MinesStage.detectorDepth),
       s.screenY(MinesStage.detectorDepth),
     );
     canvas
-      ..drawOval(
-        Rect.fromCenter(
-          center: const Offset(_cx, foot + 2),
-          width: 80 - up,
-          height: 20,
-        ),
-        d.fill(GameColors.gray(44, 0.3)),
-      )
       ..drawOval(
         Rect.fromCenter(
           center: tip + const Offset(3, 8),
@@ -262,7 +271,9 @@ void paintMines(FinaleDraw d, MinesStage s) {
         Rect.fromCenter(center: tip, width: 30, height: 10),
         d.line(GameColors.ink, 2),
       );
-    d.heroBack(_cx, foot - up, body, stride: s.stepping ? step * pi : null);
+  }
+  d.heroBack(here.dx, here.dy - up, size, stride: walking ? step * pi : null);
+  if (scanning) {
     // 신호 상자는 내 칸을 가리지 않게 맨 아래에 둔다.
     final box = Rect.fromCenter(
       center: const Offset(_cx, 803),
