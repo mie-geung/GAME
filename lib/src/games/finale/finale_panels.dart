@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/app_scope.dart';
 import '../../core/format.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
@@ -299,7 +300,10 @@ class _FinalePickerState extends State<FinalePicker> {
                     selected: lap == _lap,
                     child: TextButton(
                       key: ValueKey('finale-lap-$lap'),
-                      onPressed: () => setState(() => _lap = lap),
+                      onPressed: AppScope.withTap(
+                        context,
+                        () => setState(() => _lap = lap),
+                      ),
                       style: TextButton.styleFrom(
                         minimumSize: const Size(48, 48),
                         foregroundColor: lap == _lap
@@ -332,7 +336,10 @@ class _FinalePickerState extends State<FinalePicker> {
               for (final id in StageId.values)
                 InkWell(
                   key: ValueKey('finale-pick-${id.name}'),
-                  onTap: () => widget.onPick(_lap, id),
+                  onTap: AppScope.withTap(
+                    context,
+                    () => widget.onPick(_lap, id),
+                  ),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(minHeight: 56),
                     child: Padding(

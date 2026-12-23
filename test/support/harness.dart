@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:game/src/app.dart';
 import 'package:game/src/core/app_scope.dart';
 import 'package:game/src/core/game_id.dart';
+import 'package:game/src/core/sound.dart';
 import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/registry.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,6 +46,7 @@ Future<void> pumpGameApp(
   List<GameInfo>? games,
   Locale locale = const Locale('ko'),
   double textScale = 1.0,
+  SoundPlayer? sound,
 }) async {
   usePhoneSize(tester, textScale: textScale);
   await tester.pumpWidget(
@@ -52,6 +54,7 @@ Future<void> pumpGameApp(
       storage: storage,
       games: games,
       locale: locale,
+      sound: sound,
       versionLoader: () async => '1.0.0',
     ),
   );

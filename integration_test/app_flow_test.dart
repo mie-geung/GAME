@@ -36,10 +36,10 @@ void main() {
     await launch(tester, fakes);
     expect(find.byKey(const ValueKey('home-resume-blocks')), findsNothing);
 
-    // 설정에서 소리를 끈다.
+    // 설정에서 효과음을 끈다.
     await tester.tap(find.byTooltip('기록과 설정'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('소리'));
+    await tester.tap(find.text('효과음'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('뒤로'));
     await tester.pumpAndSettle();
@@ -75,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
     final storage = await PrefsStorage.open();
     expect(storage.getString('settings'), contains('"sound":false'));
-    // 화면의 소리 스위치도 꺼져 있다.
+    // 화면의 효과음 스위치도 꺼져 있다.
     expect(
       tester.widget<GameSwitch>(find.byType(GameSwitch).first).value,
       isFalse,

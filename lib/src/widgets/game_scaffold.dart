@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_scope.dart';
 import '../core/difficulty.dart';
 import '../core/format.dart';
 import '../core/game_clock.dart';
+import '../core/music.dart';
 import '../games/registry.dart';
 import '../l10n/app_localizations.dart';
 import '../theme/game_colors.dart';
@@ -140,6 +142,8 @@ class GameScaffoldState extends State<GameScaffold> {
 
   bool _leaving = false;
 
+  GameMusic? _music;
+
   @override
   void initState() {
     super.initState();
@@ -151,7 +155,15 @@ class GameScaffoldState extends State<GameScaffold> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_music != null) return;
+    _music = AppScope.of(context).music..enter(this, widget.game.id);
+  }
+
+  @override
   void dispose() {
+    _music?.leave(this);
     _lifecycle.dispose();
     super.dispose();
   }
@@ -229,14 +241,18 @@ class GameScaffoldState extends State<GameScaffold> {
     if (_overlayOpen || _leaving || widget.isOver) return;
     _hold();
     _overlayOpen = true;
+    _music?.hold(this, true);
     final action = await showPauseSheet(context);
     _overlayOpen = false;
     if (!mounted) return;
     switch (action) {
       case PauseAction.resume:
+        _music?.hold(this, false);
         _release();
       case PauseAction.newGame:
+        // 난이도를 고르는 동안에도 판은 멈춰 있으니 음악도 조용히 둔다.
         await _newGame();
+        _music?.hold(this, false);
       case PauseAction.backToHome:
         await leave();
     }
@@ -274,6 +290,7 @@ class GameScaffoldState extends State<GameScaffold> {
   Future<void> leave() async {
     if (_leaving) return;
     _leaving = true;
+    _music?.leave(this);
     if (!widget.isOver) {
       widget.clock.pause();
       await _safeSave();
@@ -504,7 +521,7 @@ class BarIconButton extends StatelessWidget {
     width: 44,
     height: 48,
     child: IconButton(
-      onPressed: onPressed,
+      onPressed: AppScope.withTap(context, onPressed),
       tooltip: tooltip,
       padding: EdgeInsets.zero,
       iconSize: iconSize,

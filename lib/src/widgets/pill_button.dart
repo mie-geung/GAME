@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../core/app_scope.dart';
 import '../theme/game_colors.dart';
 import '../theme/game_text.dart';
 
@@ -61,7 +62,7 @@ class PillButton extends StatelessWidget {
         minWidth: double.infinity,
       ),
       child: TextButton(
-        onPressed: onPressed,
+        onPressed: AppScope.withTap(context, onPressed),
         style: TextButton.styleFrom(
           backgroundColor: bg,
           foregroundColor: fg,

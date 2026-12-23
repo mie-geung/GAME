@@ -11,6 +11,7 @@ import '../../core/game_clock.dart';
 import '../../core/game_id.dart';
 import '../../core/records.dart';
 import '../../core/save_store.dart';
+import '../../core/sound.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_scaffold.dart';
@@ -195,7 +196,7 @@ class OmokPageState extends State<OmokPage> {
     if (!engine.play(i)) return;
     thinking = false;
     _impact.hit(0, 2);
-    _scope.feedback.place();
+    _scope.feedback.place(Sfx.stone);
     _changed();
   }
 
@@ -225,7 +226,7 @@ class OmokPageState extends State<OmokPage> {
     if (!engine.play(i)) return;
     preview = null;
     _impact.hit(0, 2);
-    _scope.feedback.place();
+    _scope.feedback.place(Sfx.stone);
     if (engine.isOver) {
       _changed();
       return;
@@ -237,7 +238,7 @@ class OmokPageState extends State<OmokPage> {
 
   void _undo() {
     if (isOver || thinking || !engine.undoPair()) return;
-    _scope.feedback.tap();
+    _scope.feedback.tap(Sfx.back);
     preview = null;
     setState(() {});
     unawaited(_save());

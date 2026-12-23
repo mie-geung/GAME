@@ -10,12 +10,14 @@ import '../../core/game_clock.dart';
 import '../../core/game_id.dart';
 import '../../core/records.dart';
 import '../../core/save_store.dart';
+import '../../core/sound.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/game_scaffold.dart';
 import '../registry.dart';
 import 'finale_paint.dart';
 import 'finale_panels.dart';
 import 'finale_run.dart';
+import 'finale_sound.dart';
 import 'finale_scene.dart';
 import 'finale_stage.dart';
 import 'finale_text.dart';
@@ -290,17 +292,30 @@ class FinalePageState extends State<FinalePage>
 
   void _cues() {
     final f = _scope.feedback;
+    // 한 장에 같은 일이 여럿 나도 소리는 한 번만 낸다(겹치면 크게 들린다).
+    final played = <Sfx>{};
     for (final c in stage.takeCues()) {
+      var sfx = stage.isPlaying ? cueSound(stage.id, c) : null;
+      if (sfx != null && !played.add(sfx)) sfx = null;
       switch (c) {
         case StageCue.tap:
-          f.tap();
+          f.tap(sfx);
         case StageCue.place:
-          f.place();
+          f.place(sfx);
         case StageCue.success:
-          f.success();
+          f.success(sfx);
         case StageCue.danger:
-          f.error();
+          f.error(sfx);
       }
+    }
+    // 스테이지가 끝나면 마지막 신호 대신 끝나는 소리 하나만 낸다.
+    switch (stage.status) {
+      case StageStatus.playing:
+        break;
+      case StageStatus.cleared:
+        f.sound(run.isLast && !practice ? Sfx.complete : Sfx.door);
+      case StageStatus.failed:
+        f.sound(Sfx.caught);
     }
   }
 

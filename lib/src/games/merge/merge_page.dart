@@ -12,6 +12,7 @@ import '../../core/game_clock.dart';
 import '../../core/game_id.dart';
 import '../../core/records.dart';
 import '../../core/save_store.dart';
+import '../../core/sound.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_scaffold.dart';
@@ -177,7 +178,9 @@ class MergePageState extends State<MergePage>
     } else if (move.reachedTarget) {
       feedback.success();
     } else if (move.merged.isNotEmpty) {
-      feedback.place();
+      feedback.place(Sfx.merge);
+    } else {
+      feedback.sound(Sfx.slide);
     }
     final animate = !MediaQuery.disableAnimationsOf(context);
     if (move.merged.isNotEmpty) {
@@ -216,7 +219,7 @@ class MergePageState extends State<MergePage>
 
   void _undo() {
     if (!_canPlay || !engine.undo()) return;
-    _scope.feedback.tap();
+    _scope.feedback.tap(Sfx.back);
     _controller.stop();
     setState(() => _animation = null);
     unawaited(_save());

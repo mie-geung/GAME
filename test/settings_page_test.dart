@@ -55,6 +55,8 @@ void main() {
       find.text('광고, 가입, 데이터 수집이 없어요. 모든 기록은 이 휴대폰에만 있어요.'),
       findsOneWidget,
     );
+    // 만든 사람이 이름을 적어 달라고 부탁한 곡이 있다.
+    expect(find.textContaining('The Cynic Project'), findsOneWidget);
     expect(find.text('GAME 1.0 · MIE'), findsOneWidget);
   });
 
@@ -72,24 +74,30 @@ void main() {
     expect(find.text('게임을 준비하고 있어요.'), findsOneWidget);
   });
 
-  testWidgets('소리·진동 토글이 저장된다', (tester) async {
+  testWidgets('효과음·음악·진동 토글이 저장된다', (tester) async {
     final storage = MemoryStorage();
     await pumpGameApp(tester, storage: storage);
     await _openSettings(tester);
-    await tester.tap(find.text('소리'));
+    await tester.tap(find.text('효과음'));
     await tester.pumpAndSettle();
     var json = jsonDecode(storage.values['settings']!) as Map;
     expect(json['sound'], isFalse);
+    expect(json['music'], isTrue);
     expect(json['haptics'], isTrue);
+    await tester.tap(find.text('음악'));
+    await tester.pumpAndSettle();
+    json = jsonDecode(storage.values['settings']!) as Map;
+    expect(json['music'], isFalse);
+    expect(json['sound'], isFalse);
     await tester.tap(find.text('진동'));
     await tester.pumpAndSettle();
     json = jsonDecode(storage.values['settings']!) as Map;
     expect(json['haptics'], isFalse);
     // 스위치 줄은 토글 상태를 읽어 준다.
     expect(
-      tester.getSemantics(find.text('소리')),
+      tester.getSemantics(find.text('효과음')),
       matchesSemantics(
-        label: '소리',
+        label: '효과음',
         hasToggledState: true,
         isToggled: false,
         hasTapAction: true,
