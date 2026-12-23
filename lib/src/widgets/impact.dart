@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart' show DeviceGestureSettings, kTouchSlop;
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -81,30 +80,6 @@ class _ImpactBoxState extends State<ImpactBox>
     builder: (context, at, child) =>
         Transform.translate(offset: at, transformHitTests: false, child: child),
     child: widget.child,
-  );
-}
-
-class _QuickPan extends DeviceGestureSettings {
-  const _QuickPan();
-
-  @override
-  double? get panSlop => kTouchSlop;
-}
-
-/// 판 끌기를 더 빨리 알아챈다.
-///
-/// 기본값은 손가락이 36px 움직여야 끌기로 보기 때문에 반응이 늦다.
-/// 이 안에서는 18px이면 끌기가 시작된다. 누르기로 봐 주는 흔들림도 18px까지라
-/// 조금 흔들린 누르기는 그대로 누르기다.
-class QuickDrag extends StatelessWidget {
-  const QuickDrag({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => MediaQuery(
-    data: MediaQuery.of(context).copyWith(gestureSettings: const _QuickPan()),
-    child: child,
   );
 }
 

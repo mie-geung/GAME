@@ -158,31 +158,6 @@ void main() {
         expect(flew, flies, reason: '$v');
       }
     });
-
-    testWidgets('판 끌기는 20px이면 시작되고, 흔들린 누르기는 누르기다', (t) async {
-      var tapped = 0, moved = 0.0;
-      await t.pumpWidget(
-        MaterialApp(
-          home: QuickDrag(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => tapped++,
-              onPanUpdate: (d) => moved += d.delta.dx,
-            ),
-          ),
-        ),
-      );
-      final g = await t.startGesture(const Offset(200, 200));
-      await g.moveBy(const Offset(20, 0));
-      await g.moveBy(const Offset(5, 0));
-      expect(moved, greaterThan(0));
-      await g.up();
-      expect(tapped, 0);
-      final tap = await t.startGesture(const Offset(200, 200));
-      await tap.moveBy(const Offset(15, 0));
-      await tap.up();
-      expect(tapped, 1);
-    });
   });
 
   group('임팩트', () {

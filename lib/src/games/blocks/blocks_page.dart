@@ -460,34 +460,30 @@ class BlocksPageState extends State<BlocksPage>
                   Semantics(
                     label: l.blocksBoard,
                     container: true,
-                    child: QuickDrag(
-                      child: ImpactBox(
-                        impact: _impact,
-                        child: GestureDetector(
-                          key: const ValueKey('blocks-board'),
-                          behavior: HitTestBehavior.opaque,
-                          dragStartBehavior: DragStartBehavior.down,
-                          onTap: canPlay
-                              ? () => act(BlocksAction.rotate)
-                              : null,
-                          onPanStart: canPlay ? _panStart : null,
-                          onPanUpdate: canPlay ? _panUpdate : null,
-                          onPanEnd: canPlay ? _panEnd : null,
-                          child: RepaintBoundary(
-                            child: Container(
-                              width: boardW,
-                              height: boardH,
-                              decoration: BoxDecoration(
-                                color: GameColors.surface,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: CustomPaint(
-                                painter: BlocksBoardPainter(
-                                  engine: engine,
-                                  cell: cell,
-                                  motion: _motion,
-                                  repaint: _boardRepaint,
-                                ),
+                    child: ImpactBox(
+                      impact: _impact,
+                      child: GestureDetector(
+                        key: const ValueKey('blocks-board'),
+                        behavior: HitTestBehavior.opaque,
+                        dragStartBehavior: DragStartBehavior.down,
+                        onTap: canPlay ? () => act(BlocksAction.rotate) : null,
+                        onPanStart: canPlay ? _panStart : null,
+                        onPanUpdate: canPlay ? _panUpdate : null,
+                        onPanEnd: canPlay ? _panEnd : null,
+                        child: RepaintBoundary(
+                          child: Container(
+                            width: boardW,
+                            height: boardH,
+                            decoration: BoxDecoration(
+                              color: GameColors.surface,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: CustomPaint(
+                              painter: BlocksBoardPainter(
+                                engine: engine,
+                                cell: cell,
+                                motion: _motion,
+                                repaint: _boardRepaint,
                               ),
                             ),
                           ),

@@ -66,7 +66,14 @@ class _OmokBoardState extends State<OmokBoard>
     duration: const Duration(milliseconds: 160),
     value: 1,
   );
-  late int _count = widget.engine.moveCount;
+  // 첫 돌을 두기 전의 수를 기억해야 첫 돌도 내려앉는다.
+  late int _count;
+
+  @override
+  void initState() {
+    super.initState();
+    _count = widget.engine.moveCount;
+  }
 
   @override
   void didUpdateWidget(OmokBoard old) {

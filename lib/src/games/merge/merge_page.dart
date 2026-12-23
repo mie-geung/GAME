@@ -448,60 +448,58 @@ class MergePageState extends State<MergePage>
       engine.score,
     );
     final canPlay = _canPlay;
-    return QuickDrag(
-      child: GestureDetector(
-        key: const ValueKey('merge-swipe'),
-        behavior: HitTestBehavior.opaque,
-        // 손가락을 댄 곳부터 잰다(끌기로 알아챈 뒤부터 재면 그만큼 늦다).
-        dragStartBehavior: DragStartBehavior.down,
-        onPanStart: canPlay ? _panStart : null,
-        onPanUpdate: canPlay ? _panUpdate : null,
-        onPanEnd: canPlay ? _panEnd : null,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: MergeScoreCards(
-                height: cardH,
-                cards: [
-                  (l.mergeScore, formatNumber(engine.score, locale)),
-                  (l.mergeBest, formatNumber(best, locale)),
-                ],
-              ),
+    return GestureDetector(
+      key: const ValueKey('merge-swipe'),
+      behavior: HitTestBehavior.opaque,
+      // 손가락을 댄 곳부터 잰다(끌기로 알아챈 뒤부터 재면 그만큼 늦다).
+      dragStartBehavior: DragStartBehavior.down,
+      onPanStart: canPlay ? _panStart : null,
+      onPanUpdate: canPlay ? _panUpdate : null,
+      onPanEnd: canPlay ? _panEnd : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: MergeScoreCards(
+              height: cardH,
+              cards: [
+                (l.mergeScore, formatNumber(engine.score, locale)),
+                (l.mergeBest, formatNumber(best, locale)),
+              ],
             ),
-            SizedBox(height: gap),
-            Semantics(
-              container: true,
-              label: l.mergeBoard,
-              value: _rowsValue(l),
-              customSemanticsActions: canPlay
-                  ? {
-                      CustomSemanticsAction(label: l.mergeSlideLeft): () =>
-                          slide(MergeDirection.left),
-                      CustomSemanticsAction(label: l.mergeSlideRight): () =>
-                          slide(MergeDirection.right),
-                      CustomSemanticsAction(label: l.mergeSlideUp): () =>
-                          slide(MergeDirection.up),
-                      CustomSemanticsAction(label: l.mergeSlideDown): () =>
-                          slide(MergeDirection.down),
-                    }
-                  : null,
-              child: ImpactBox(
-                impact: _impact,
-                child: AnimatedBuilder(
-                  animation: _controller,
-                  builder: (context, _) => MergeBoard(
-                    engine: engine,
-                    side: side,
-                    animation: _animation,
-                    t: _controller.value,
-                  ),
+          ),
+          SizedBox(height: gap),
+          Semantics(
+            container: true,
+            label: l.mergeBoard,
+            value: _rowsValue(l),
+            customSemanticsActions: canPlay
+                ? {
+                    CustomSemanticsAction(label: l.mergeSlideLeft): () =>
+                        slide(MergeDirection.left),
+                    CustomSemanticsAction(label: l.mergeSlideRight): () =>
+                        slide(MergeDirection.right),
+                    CustomSemanticsAction(label: l.mergeSlideUp): () =>
+                        slide(MergeDirection.up),
+                    CustomSemanticsAction(label: l.mergeSlideDown): () =>
+                        slide(MergeDirection.down),
+                  }
+                : null,
+            child: ImpactBox(
+              impact: _impact,
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => MergeBoard(
+                  engine: engine,
+                  side: side,
+                  animation: _animation,
+                  t: _controller.value,
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

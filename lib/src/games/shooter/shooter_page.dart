@@ -198,7 +198,10 @@ class ShooterPageState extends State<ShooterPage>
           feedback.tap();
         case ShooterEvent.bomb:
           feedback.place();
-          _sky.ring(engine.x, engine.y);
+          // '동작 줄이기'면 고리의 시간이 흐르지 않아 남으므로 아예 그리지 않는다.
+          if (!MediaQuery.disableAnimationsOf(context)) {
+            _sky.ring(engine.x, engine.y);
+          }
           _impact.hit(0, -4);
         case ShooterEvent.hit:
           _impact.hit(0, -1.5);

@@ -280,7 +280,10 @@ class FinalePageState extends State<FinalePage>
   /// 뛰고 부딪힌 만큼 화면을 민다. '동작 줄이기'면 가만히 둔다.
   void _bump(double dt) {
     final (x, y) = stage.takeBump();
-    if (scene.still) return;
+    if (scene.still) {
+      scene.kick.stop();
+      return;
+    }
     if (x != 0 || y != 0) scene.kick.push(x, y);
     scene.kick.advance(dt);
   }

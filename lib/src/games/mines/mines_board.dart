@@ -276,8 +276,15 @@ class _MinesRevealState extends State<MinesReveal>
     duration: const Duration(milliseconds: 320),
     value: 1,
   );
-  late List<bool> _open = _look();
+  // 첫 탭 전의 판을 기억해야 첫 물결이 보인다(늦게 읽으면 이미 열린 판이다).
+  late List<bool> _open;
   List<int> _fresh = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _open = _look();
+  }
 
   List<bool> _look() => [
     for (var i = 0; i < widget.engine.cellCount; i++) widget.engine.isOpen(i),
