@@ -10,6 +10,7 @@ import '../../core/game_clock.dart';
 import '../../core/game_id.dart';
 import '../../core/records.dart';
 import '../../core/save_store.dart';
+import '../../core/sound.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_scaffold.dart';
@@ -65,7 +66,10 @@ class SolitairePageState extends State<SolitairePage> {
     switch (widget.launch) {
       case NewGame():
         _start();
-        _afterFrame(_save);
+        _afterFrame(() {
+          _scope.feedback.sound(Sfx.shuffle);
+          return _save();
+        });
       case ResumeGame(:final save):
         final restored = SolitaireEngine.fromJson(save.state);
         if (restored == null) {
@@ -104,6 +108,7 @@ class SolitairePageState extends State<SolitairePage> {
     final old = clock;
     setState(_start);
     old.dispose();
+    _scope.feedback.sound(Sfx.shuffle);
     unawaited(_save());
   }
 
@@ -145,28 +150,28 @@ class SolitairePageState extends State<SolitairePage> {
   /// 덱 탭: 한 장 넘기기 / 다시 뒤집기.
   void drawStock() {
     if (!_canPlay || !engine.drawOrRecycle()) return;
-    _scope.feedback.tap();
+    _scope.feedback.tap(Sfx.deal);
     _changed();
   }
 
   /// 카드 탭: 갈 수 있는 곳으로 자동 이동(없으면 아무것도 안 함).
   void tapCard(int pile, int index) {
     if (!_canPlay || !engine.tap(pile, index)) return;
-    _scope.feedback.place();
+    _scope.feedback.place(Sfx.card);
     _changed();
   }
 
   /// 끌어서 놓기.
   bool dropCards(int from, int index, int to) {
     if (!_canPlay || !engine.move(from, index, to)) return false;
-    _scope.feedback.place();
+    _scope.feedback.place(Sfx.card);
     _changed();
     return true;
   }
 
   void _undo() {
     if (!_canPlay || !engine.undo()) return;
-    _scope.feedback.tap();
+    _scope.feedback.tap(Sfx.back);
     setState(() {});
     unawaited(_save());
   }

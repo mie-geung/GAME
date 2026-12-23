@@ -96,6 +96,12 @@ class SettingsPage extends StatelessWidget {
                               unawaited(scope.settings.setSound(v)),
                         ),
                         _SwitchRow(
+                          label: l.music,
+                          value: scope.settings.music,
+                          onChanged: (v) =>
+                              unawaited(scope.settings.setMusic(v)),
+                        ),
+                        _SwitchRow(
                           label: l.haptics,
                           value: scope.settings.haptics,
                           onChanged: (v) =>
@@ -123,6 +129,8 @@ class SettingsPage extends StatelessWidget {
                   ),
                   const SizedBox(height: 29),
                   Text(l.privacyNote, style: GameText.small),
+                  const SizedBox(height: 8),
+                  Text(l.soundCredits, style: GameText.small),
                   const SizedBox(height: 16),
                   FutureBuilder<String>(
                     future: scope.version,

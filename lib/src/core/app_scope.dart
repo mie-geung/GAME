@@ -4,6 +4,7 @@ import '../games/registry.dart';
 import 'feedback.dart';
 import 'game_id.dart';
 import 'home_memory.dart';
+import 'music.dart';
 import 'records.dart';
 import 'save_store.dart';
 import 'settings.dart';
@@ -17,6 +18,7 @@ class AppScope extends InheritedWidget {
     required this.records,
     required this.settings,
     required this.feedback,
+    required this.music,
     required this.home,
     required this.games,
     required this.version,
@@ -27,6 +29,7 @@ class AppScope extends InheritedWidget {
   final RecordsStore records;
   final GameSettings settings;
   final GameFeedback feedback;
+  final GameMusic music;
 
   /// 홈에서 마지막으로 본 게임 페이지.
   final HomeMemory home;
@@ -59,6 +62,7 @@ class AppScope extends InheritedWidget {
       records != oldWidget.records ||
       settings != oldWidget.settings ||
       feedback != oldWidget.feedback ||
+      music != oldWidget.music ||
       home != oldWidget.home ||
       games != oldWidget.games ||
       version != oldWidget.version;

@@ -12,6 +12,7 @@ import '../../core/game_clock.dart';
 import '../../core/game_id.dart';
 import '../../core/records.dart';
 import '../../core/save_store.dart';
+import '../../core/sound.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../widgets/game_scaffold.dart';
@@ -205,9 +206,9 @@ class BlocksPageState extends State<BlocksPage>
       if (!engine.isOver) {
         final feedback = _scope.feedback;
         if (engine.lastCleared > 0) {
-          feedback.success();
+          feedback.success(Sfx.clear);
         } else {
-          feedback.place();
+          feedback.place(Sfx.land);
         }
         unawaited(_save());
       }
@@ -285,7 +286,7 @@ class BlocksPageState extends State<BlocksPage>
       case BlocksAction.right:
         engine.moveRight();
       case BlocksAction.rotate:
-        engine.rotate();
+        if (engine.rotate()) _scope.feedback.sound(Sfx.rotate);
       case BlocksAction.softDrop:
         engine.softDrop();
       case BlocksAction.hardDrop:

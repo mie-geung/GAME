@@ -11,6 +11,7 @@ import '../../core/game_clock.dart';
 import '../../core/game_id.dart';
 import '../../core/records.dart';
 import '../../core/save_store.dart';
+import '../../core/sound.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme/game_colors.dart';
 import '../../theme/game_text.dart';
@@ -195,18 +196,19 @@ class ShooterPageState extends State<ShooterPage>
     for (final event in engine.takeEvents()) {
       switch (event) {
         case ShooterEvent.item:
-          feedback.tap();
+          feedback.tap(Sfx.power);
         case ShooterEvent.bomb:
-          feedback.place();
+          feedback.place(Sfx.bomb);
           // '동작 줄이기'면 고리의 시간이 흐르지 않아 남으므로 아예 그리지 않는다.
           if (!MediaQuery.disableAnimationsOf(context)) {
             _sky.ring(engine.x, engine.y);
           }
           _impact.hit(0, -4);
         case ShooterEvent.hit:
+          feedback.sound(Sfx.foe);
           _impact.hit(0, -1.5);
         case ShooterEvent.hurt:
-          feedback.error();
+          feedback.error(Sfx.hurt);
           _impact.hit(3, 7);
         case ShooterEvent.bossIn:
           unawaited(_save());
