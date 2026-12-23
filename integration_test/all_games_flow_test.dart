@@ -94,10 +94,23 @@ void main() {
     final saved = <GameId, String>{};
 
     await launch(tester);
-    expect(currentHomeGame(tester), GameId.sudoku);
+    expect(currentHomeGame(tester), GameId.finale);
     expect(find.textContaining('이어서 해요'), findsNothing);
 
-    // ---- 1. 스도쿠: START → 쉬움 → 빈칸 하나에 맞는 숫자 ----
+    // ---- 1. Unknown: START → 첫 문 통과 → 둘째 스테이지에서 뒤로 ----
+    await pressStart(tester, GameId.finale);
+    await run(tester, 800);
+    final finale = stateOf<FinalePageState>(tester, FinalePage);
+    final order = finale.run.order;
+    expect(finale.stage.id, order.first);
+    finale.stage.clear();
+    await run(tester, 2500);
+    expect(finale.phase, FinalePhase.play);
+    expect(finale.stage.id, order[1]);
+    await backHome(tester, GameId.finale);
+    await swipe(tester, next: true);
+
+    // ---- 2. 스도쿠: START → 쉬움 → 빈칸 하나에 맞는 숫자 ----
     await pressStart(tester, GameId.sudoku);
     await pickEasy(tester);
     final sudoku = stateOf<SudokuPageState>(tester, SudokuPage).engine;
@@ -111,7 +124,7 @@ void main() {
     final sudokuLeft = sudoku.emptyCount;
     await backHome(tester, GameId.sudoku);
 
-    // ---- 2. 블록 내리기: 밀어서 → START → 떨어뜨리기 2번(pump만) ----
+    // ---- 3. 블록 내리기: 밀어서 → START → 떨어뜨리기 2번(pump만) ----
     await swipe(tester, next: true);
     await pressStart(tester, GameId.blocks);
     await run(tester, 800);
@@ -127,7 +140,7 @@ void main() {
     final blocksGrid = blocks.toJson()['grid'].toString();
     await backHome(tester, GameId.blocks);
 
-    // ---- 3. 지뢰 찾기: START → 쉬움 → 가운데 칸 열기 ----
+    // ---- 4. 지뢰 찾기: START → 쉬움 → 가운데 칸 열기 ----
     await swipe(tester, next: true);
     await pressStart(tester, GameId.mines);
     await pickEasy(tester);
@@ -138,7 +151,7 @@ void main() {
     saved[GameId.mines] = mines.toJson().toString();
     await backHome(tester, GameId.mines);
 
-    // ---- 4. 숫자 합치기: START → 움직이는 밀기 2번 ----
+    // ---- 5. 숫자 합치기: START → 움직이는 밀기 2번 ----
     await swipe(tester, next: true);
     await pressStart(tester, GameId.merge);
     await tester.pumpAndSettle();
@@ -169,7 +182,7 @@ void main() {
     saved[GameId.merge] = merge.toJson().toString();
     await backHome(tester, GameId.merge);
 
-    // ---- 5. 솔리테어: START → 덱 탭 2번 ----
+    // ---- 6. 솔리테어: START → 덱 탭 2번 ----
     await swipe(tester, next: true);
     await pressStart(tester, GameId.solitaire);
     await tester.pumpAndSettle();
@@ -182,7 +195,7 @@ void main() {
     saved[GameId.solitaire] = solitaire.toJson().toString();
     await backHome(tester, GameId.solitaire);
 
-    // ---- 6. 오목: START → 쉬움 → 가운데 → 컴퓨터 응수 ----
+    // ---- 7. 오목: START → 쉬움 → 가운데 → 컴퓨터 응수 ----
     await swipe(tester, next: true);
     await pressStart(tester, GameId.omok);
     await pickEasy(tester);
@@ -201,7 +214,7 @@ void main() {
     saved[GameId.omok] = omok.toJson().toString();
     await backHome(tester, GameId.omok);
 
-    // ---- 7. 비행기 슈팅: START → 밀어서 움직이기 → 폭탄 → 뒤로 ----
+    // ---- 8. 비행기 슈팅: START → 밀어서 움직이기 → 폭탄 → 뒤로 ----
     await swipe(tester, next: true);
     await pressStart(tester, GameId.shooter);
     await run(tester, 800);
@@ -219,33 +232,15 @@ void main() {
     await backHome(tester, GameId.shooter);
     final shooterX = shooter.x;
 
-    // ---- 8. 마지막 게임: START → 첫 문 통과 → 둘째 스테이지에서 뒤로 ----
-    await swipe(tester, next: true);
-    await pressStart(tester, GameId.finale);
-    await run(tester, 800);
-    final finale = stateOf<FinalePageState>(tester, FinalePage);
-    final order = finale.run.order;
-    expect(finale.stage.id, order.first);
-    finale.stage.clear();
-    await run(tester, 2500);
-    expect(finale.phase, FinalePhase.play);
-    expect(finale.stage.id, order[1]);
-    await backHome(tester, GameId.finale);
-
     // ---- 앱 다시 띄움 ----
     await tester.pumpWidget(const SizedBox());
     await tester.pumpAndSettle();
     await prefs.reload();
     await launch(tester);
-    // 가장 최근 저장 = 마지막 게임. 스테이지 처음부터 이어진다.
-    expect(currentHomeGame(tester), GameId.finale);
-    await pressStart(tester, GameId.finale);
-    await run(tester, 800);
-    expect(stateOf<FinalePageState>(tester, FinalePage).run.stage, order[1]);
-    await backHome(tester, GameId.finale);
-    await swipe(tester, next: false);
+    // 가장 최근 저장 = 비행기 슈팅.
+    expect(currentHomeGame(tester), GameId.shooter);
 
-    // ---- 거꾸로: 슈팅 → 오목 → 솔리테어 → 합치기 → 지뢰 → 블록 → 스도쿠 ----
+    // ---- 거꾸로: 슈팅 → 오목 → 솔리테어 → 합치기 → 지뢰 → 블록 → 스도쿠 → Unknown ----
     Future<void> resume(GameId id) async {
       expect(currentHomeGame(tester), id);
       expect(
@@ -329,6 +324,13 @@ void main() {
       saved[GameId.sudoku],
     );
     await backHome(tester, GameId.sudoku);
+
+    // 스테이지 처음부터 이어진다.
+    await swipe(tester, next: false);
+    await resume(GameId.finale);
+    await run(tester, 800);
+    expect(stateOf<FinalePageState>(tester, FinalePage).run.stage, order[1]);
+    await backHome(tester, GameId.finale);
 
     // ---- 기록과 설정 ----
     await tester.tap(find.byTooltip('기록과 설정'));

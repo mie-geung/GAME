@@ -47,10 +47,12 @@ void main() {
     await prefs.clear();
 
     await launch(tester);
-    // 빈 저장: 첫 페이지는 스도쿠, 이어서 줄 없음.
-    expect(currentHomeGame(tester), GameId.sudoku);
+    // 빈 저장: 첫 페이지는 Unknown, 이어서 줄 없음.
+    expect(currentHomeGame(tester), GameId.finale);
     expect(find.textContaining('이어서 해요'), findsNothing);
 
+    await swipeLeft(tester);
+    expect(currentHomeGame(tester), GameId.sudoku);
     await swipeLeft(tester);
     expect(currentHomeGame(tester), GameId.blocks);
     await swipeLeft(tester);
