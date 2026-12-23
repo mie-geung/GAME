@@ -135,6 +135,7 @@ class FinalePageState extends State<FinalePage>
       _line.value = null;
       return;
     }
+    run = FinaleRun.start(_random);
     _begin();
   }
 
@@ -177,7 +178,7 @@ class FinalePageState extends State<FinalePage>
 
   void _fromStart() {
     practice = false;
-    run = const FinaleRun();
+    run = FinaleRun.start(_random);
     final old = clock;
     setState(() {
       clock = GameClock();
@@ -307,7 +308,7 @@ class FinalePageState extends State<FinalePage>
     }
     final from = stage;
     setState(() {
-      _setStage(run.next());
+      _setStage(run.next(_random));
       scene
         ..from = from
         ..phase = FinalePhase.door
@@ -345,7 +346,7 @@ class FinalePageState extends State<FinalePage>
       scene.phase = FinalePhase.lapDone;
       // 다음 바퀴는 새 시계로 처음부터 잰다.
       clock = GameClock();
-      run = run.next();
+      run = run.next(_random);
     });
     old.dispose();
     _line.value = null;
@@ -559,9 +560,9 @@ class FinalePageState extends State<FinalePage>
               ? const SizedBox.shrink()
               : FinaleHeader(
                   lap: phase == FinalePhase.lapDone ? _lapShown : run.lap,
-                  stage: phase == FinalePhase.lapDone
-                      ? StageId.last
-                      : run.stage,
+                  place: phase == FinalePhase.lapDone
+                      ? finaleDoors + 1
+                      : run.place,
                   dark: _dark,
                   line: _line,
                 ),

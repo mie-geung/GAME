@@ -8,7 +8,7 @@ enum GameId {
   omok,
   shooter,
 
-  /// 마지막 게임(이름 미정)
+  /// 마지막 게임(Unknown)
   finale;
 
   /// 새 게임을 시작할 때 난이도를 고르는 게임인지.

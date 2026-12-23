@@ -668,14 +668,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get finaleName => 'Untitled';
+  String get finaleName => 'Unknown';
 
   @override
   String get finaleTagline => 'Each door, a new game';
 
   @override
   String get finaleRule1 =>
-      'Go through the shining door and a different game begins.';
+      'Go through the shining door and a different game begins. The order is shuffled every lap.';
 
   @override
   String get finaleRule2 =>

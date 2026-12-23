@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -607,12 +608,66 @@ void main() {
   });
 
   group('이어가기', () {
-    test('스테이지 순서와 바퀴', () {
+    test('바퀴마다 섞이고, 일곱 스테이지가 한 번씩, 마지막은 늘 마지막 판', () {
+      final firsts = <StageId>{};
+      final orders = <String>{};
+      for (var seed = 0; seed < 300; seed++) {
+        final random = Random(seed);
+        var r = FinaleRun.start(random);
+        firsts.add(r.stage);
+        StageId? before;
+        for (var lap = 1; lap <= 3; lap++) {
+          orders.add(r.order.join());
+          expect(r.stage, isNot(before), reason: '바퀴 사이 같은 스테이지 $seed');
+          final seen = <StageId>[];
+          for (var i = 1; i <= 8; i++) {
+            expect(r.place, i);
+            seen.add(r.stage);
+            // 어디서 껐다 켜도 순서가 그대로다.
+            r = FinaleRun.fromJson(
+              jsonDecode(jsonEncode(r.failed().toJson()))
+                  as Map<String, Object?>,
+            )!;
+            if (i == 7) before = r.stage;
+            r = r.next(random);
+          }
+          expect(seen.toSet(), StageId.values.toSet());
+          expect(seen.last, StageId.last);
+        }
+      }
+      expect(firsts, hasLength(7));
+      expect(orders.length, greaterThan(500));
+    });
+
+    test('순서가 없거나 깨진 저장은 섞지 않은 순서로 이어진다', () {
+      final names = [for (final s in plainOrder) s.name];
+      for (final order in <Object?>[
+        null,
+        'x',
+        <Object?>[],
+        [...names.take(6), 'nope'],
+        [...names.take(6), names.first],
+        [...names.take(6), 'last'],
+        [...names, 'blocks'],
+        [1, 2, 3, 4, 5, 6, 7],
+      ]) {
+        final r = FinaleRun.fromJson({
+          'lap': 2,
+          'stage': 'mines',
+          'fails': 0,
+          'order': ?order,
+        })!;
+        expect(r.order, plainOrder, reason: '$order');
+        expect(r.reached, 23);
+      }
+    });
+
+    test('섞지 않은 순서의 번호와 바퀴', () {
       var r = const FinaleRun();
       final seen = <int>[];
       for (var i = 0; i < 24; i++) {
         seen.add(r.reached);
-        r = r.next();
+        r = !r.isLast ? r.next(Random(1)) : FinaleRun(lap: min(3, r.lap + 1));
       }
       expect(seen, [
         for (var lap = 1; lap <= 3; lap++)
