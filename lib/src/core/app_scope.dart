@@ -56,6 +56,16 @@ class AppScope extends InheritedWidget {
     return scope!;
   }
 
+  /// 누르면 '버튼 누르기' 소리와 진동을 내고 [action]을 부르는 함수.
+  /// [action]이 null이면(누를 수 없으면) null.
+  static VoidCallback? withTap(BuildContext context, VoidCallback? action) {
+    if (action == null) return null;
+    return () {
+      context.getInheritedWidgetOfExactType<AppScope>()?.feedback.tap();
+      action();
+    };
+  }
+
   @override
   bool updateShouldNotify(AppScope oldWidget) =>
       saves != oldWidget.saves ||

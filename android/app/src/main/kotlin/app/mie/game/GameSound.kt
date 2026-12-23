@@ -166,7 +166,8 @@ class GameSound(private val context: Context, messenger: BinaryMessenger) :
     private fun pauseMusic() {
         musicWanted = false
         val player = music ?: return
-        if (musicReady) fadeTo(0f, 250) { player.pause() }
+        // 준비만 되고 아직 틀지 않은 음악은 멈출 것이 없다.
+        if (musicReady && player.isPlaying) fadeTo(0f, 250) { player.pause() }
     }
 
     private fun resumeMusic() {

@@ -140,7 +140,8 @@ class SudokuPageState extends State<SudokuPage> {
     if (!notes && engine.isDigitDone(d)) return;
     if (!engine.input(d)) return;
     final feedback = _scope.feedback;
-    if (notes) {
+    if (notes || engine.valueAt(engine.selected) == 0) {
+      // 메모를 적거나, 같은 숫자를 또 눌러 지웠다.
       feedback.tap();
     } else if (engine.isWrong(engine.selected)) {
       feedback.error(Sfx.wrong);

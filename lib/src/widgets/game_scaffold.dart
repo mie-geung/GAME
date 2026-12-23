@@ -244,13 +244,15 @@ class GameScaffoldState extends State<GameScaffold> {
     _music?.hold(this, true);
     final action = await showPauseSheet(context);
     _overlayOpen = false;
-    _music?.hold(this, false);
     if (!mounted) return;
     switch (action) {
       case PauseAction.resume:
+        _music?.hold(this, false);
         _release();
       case PauseAction.newGame:
+        // 난이도를 고르는 동안에도 판은 멈춰 있으니 음악도 조용히 둔다.
         await _newGame();
+        _music?.hold(this, false);
       case PauseAction.backToHome:
         await leave();
     }
@@ -519,7 +521,7 @@ class BarIconButton extends StatelessWidget {
     width: 44,
     height: 48,
     child: IconButton(
-      onPressed: onPressed,
+      onPressed: AppScope.withTap(context, onPressed),
       tooltip: tooltip,
       padding: EdgeInsets.zero,
       iconSize: iconSize,

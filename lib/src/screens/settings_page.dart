@@ -115,7 +115,10 @@ class SettingsPage extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: TextButton(
                       key: const ValueKey('clear-records'),
-                      onPressed: () => unawaited(_confirmClear(context)),
+                      onPressed: AppScope.withTap(
+                        context,
+                        () => unawaited(_confirmClear(context)),
+                      ),
                       style: TextButton.styleFrom(
                         foregroundColor: GameColors.red,
                         padding: EdgeInsets.zero,
@@ -167,12 +170,18 @@ class SettingsPage extends StatelessWidget {
           content: Text(l.clearRecordsConfirmBody, style: GameText.sheetBody),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
+              onPressed: AppScope.withTap(
+                context,
+                () => Navigator.of(context).pop(false),
+              ),
               style: TextButton.styleFrom(foregroundColor: GameColors.ink),
               child: Text(l.cancel),
             ),
             TextButton(
-              onPressed: () => Navigator.of(context).pop(true),
+              onPressed: AppScope.withTap(
+                context,
+                () => Navigator.of(context).pop(true),
+              ),
               style: TextButton.styleFrom(foregroundColor: GameColors.red),
               child: Text(l.clearRecordsConfirmAction),
             ),
@@ -243,7 +252,11 @@ class _SwitchRow extends StatelessWidget {
       child: Semantics(
         toggled: value,
         child: InkWell(
-          onTap: () => onChanged(!value),
+          onTap: () {
+            // 바꾼 뒤에 낸다. 효과음을 켜면 바로 들리고, 끄면 조용하다.
+            onChanged(!value);
+            AppScope.of(context).feedback.tap();
+          },
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: const BoxDecoration(

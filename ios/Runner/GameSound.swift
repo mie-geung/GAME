@@ -37,6 +37,9 @@ final class GameSound: NSObject, AVAudioPlayerDelegate {
     NotificationCenter.default.addObserver(
       sound, selector: #selector(mediaServicesReset),
       name: AVAudioSession.mediaServicesWereResetNotification, object: nil)
+    NotificationCenter.default.addObserver(
+      sound, selector: #selector(interrupted),
+      name: AVAudioSession.interruptionNotification, object: nil)
   }
 
   private init(registrar: FlutterPluginRegistrar) {
@@ -132,6 +135,26 @@ final class GameSound: NSObject, AVAudioPlayerDelegate {
     musicTurn += 1
     music?.play()
     music?.setVolume(volume, fadeDuration: 0.8)
+    watchEnd()
+  }
+
+  /// 곡이 끝났다는 알림이 오지 않아도 다음 곡으로 넘어가게, 끝날 때쯤 한 번 더 본다.
+  private func watchEnd() {
+    guard tracks.count > 1, let player = music else { return }
+    let turn = musicTurn
+    let left = max(0, player.duration - player.currentTime)
+    queue.asyncAfter(deadline: .now() + left + 1) {
+      guard self.musicTurn == turn, !player.isPlaying else { return }
+      self.nextTrack(after: player)
+    }
+  }
+
+  /// [player]가 지금 곡이면 다음 곡을 튼다. 두 번 불려도 한 번만 넘어간다.
+  private func nextTrack(after player: AVAudioPlayer) {
+    guard player === music, !tracks.isEmpty else { return }
+    music = nil
+    trackIndex = (trackIndex + 1) % tracks.count
+    playTrack()
   }
 
   private func pauseMusic() {
@@ -170,12 +193,15 @@ final class GameSound: NSObject, AVAudioPlayerDelegate {
 
   /// 한 곡이 끝나면 다음 곡.
   func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
-    queue.async {
-      guard player === self.music, !self.tracks.isEmpty else { return }
-      self.music = nil
-      self.trackIndex = (self.trackIndex + 1) % self.tracks.count
-      self.playTrack()
-    }
+    queue.async { self.nextTrack(after: player) }
+  }
+
+  /// 전화나 알람이 소리를 끊었다가 끝나면 음악을 다시 튼다.
+  @objc private func interrupted(_ note: Notification) {
+    guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+      AVAudioSession.InterruptionType(rawValue: raw) == .ended
+    else { return }
+    queue.async { self.playTrack() }
   }
 
   /// iOS의 소리 기능이 다시 켜지면 재생기를 모두 새로 만든다.

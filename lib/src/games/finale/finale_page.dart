@@ -292,8 +292,11 @@ class FinalePageState extends State<FinalePage>
 
   void _cues() {
     final f = _scope.feedback;
+    // 한 장에 같은 일이 여럿 나도 소리는 한 번만 낸다(겹치면 크게 들린다).
+    final played = <Sfx>{};
     for (final c in stage.takeCues()) {
-      final sfx = stage.isPlaying ? cueSound(stage.id, c) : null;
+      var sfx = stage.isPlaying ? cueSound(stage.id, c) : null;
+      if (sfx != null && !played.add(sfx)) sfx = null;
       switch (c) {
         case StageCue.tap:
           f.tap(sfx);
