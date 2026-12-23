@@ -531,9 +531,9 @@
       }
     }
   },
-  "finaleName": "Untitled",
+  "finaleName": "Unknown",
   "finaleTagline": "Each door, a new game",
-  "finaleRule1": "Go through the shining door and a different game begins.",
+  "finaleRule1": "Go through the shining door and a different game begins. The order is shuffled every lap.",
   "finaleRule2": "Seven doors and the last board make one lap. Laps 2 and 3 add a new rule.",
   "finaleRule3": "If you get caught, you start again from the same stage. The first 5 seconds are practice.",
   "finaleReached": "Reached lap {lap}, stage {stage}",

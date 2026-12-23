@@ -631,13 +631,13 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get finaleName => '이름 미정';
+  String get finaleName => 'Unknown';
 
   @override
   String get finaleTagline => '문을 지날 때마다 다른 게임이 돼요';
 
   @override
-  String get finaleRule1 => '빛나는 문을 지나면 다른 게임이 시작돼요.';
+  String get finaleRule1 => '빛나는 문을 지나면 다른 게임이 시작돼요. 나오는 순서는 바퀴마다 섞여요.';
 
   @override
   String get finaleRule2 => '문 일곱 개와 마지막 판을 지나면 한 바퀴예요. 2바퀴와 3바퀴에는 새 규칙이 생겨요.';

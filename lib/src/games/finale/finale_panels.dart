@@ -16,13 +16,15 @@ class FinaleHeader extends StatelessWidget {
   const FinaleHeader({
     super.key,
     required this.lap,
-    required this.stage,
+    required this.place,
     required this.dark,
     required this.line,
   });
 
   final int lap;
-  final StageId stage;
+
+  /// 이번 바퀴에서 몇 번째인지(1~7). 마지막 판은 8.
+  final int place;
   final bool dark;
 
   /// 안내 글. null이면 숨긴다.
@@ -37,12 +39,12 @@ class FinaleHeader extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final on = dark ? GameColors.white : GameColors.ink;
     final off = dark ? GameColors.gray(100) : GameColors.gray(205);
-    final done = (stage.index + 1).clamp(1, finaleDoors);
+    final done = place.clamp(1, finaleDoors);
     return Column(
       children: [
         const SizedBox(height: 6),
         Semantics(
-          label: stage == StageId.last
+          label: place > finaleDoors
               ? l.progressStageLast(lap)
               : l.finaleProgress(done, lap),
           child: Row(
@@ -138,9 +140,7 @@ class FinaleFailedPanel extends StatelessWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
-                      run.isLast
-                          ? l.finaleLast
-                          : '${run.stage.index + 1} / $finaleDoors',
+                      run.isLast ? l.finaleLast : '${run.place} / $finaleDoors',
                       style: GameText.finaleBig.copyWith(
                         color: GameColors.white,
                         fontSize: run.isLast ? 40 : 60,

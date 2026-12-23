@@ -11,6 +11,7 @@ import 'package:game/src/games/finale/finale_panels.dart';
 import 'package:game/src/games/finale/finale_run.dart';
 import 'package:game/src/games/finale/finale_scene.dart';
 import 'package:game/src/games/finale/finale_stage.dart';
+import 'package:game/src/games/finale/finale_text.dart';
 import 'package:game/src/games/finale/stage_blocks.dart';
 import 'package:game/src/games/finale/stage_cards.dart';
 import 'package:game/src/games/finale/stage_omok.dart';
@@ -113,14 +114,21 @@ Future<void> catchHero(WidgetTester t) async {
 }
 
 void main() {
-  testWidgets('새로 시작하면 1바퀴 블록, 저장과 가장 멀리 간 기록이 생긴다', (t) async {
+  testWidgets('새로 시작하면 1바퀴 첫 스테이지, 섞은 순서 저장과 가장 멀리 간 기록이 생긴다', (t) async {
     final s = await openFinale(t);
     final p = pageOf(t);
     expect(p.phase, FinalePhase.play);
-    expect(p.stage.id, StageId.blocks);
-    expect(find.text('블록'), findsOneWidget);
-    expect(find.text('화면 왼쪽과 오른쪽을 눌러 움직여요'), findsOneWidget);
-    expect(savedState(s), {'lap': 1, 'stage': 'blocks', 'fails': 0});
+    expect(p.run.order.toSet(), plainOrder.toSet());
+    expect(p.stage.id, p.run.order.first);
+    final l = await AppLocalizations.delegate.load(const Locale('ko'));
+    expect(find.text(stageName(l, p.stage.id)), findsOneWidget);
+    expect(find.text(stageGuide(l, p.stage.id)), findsOneWidget);
+    expect(savedState(s), {
+      'lap': 1,
+      'stage': p.stage.id.name,
+      'fails': 0,
+      'order': [for (final id in p.run.order) id.name],
+    });
     expect(
       GameRecord.parse(s.values['records.finale']).bucket(null).bestScore,
       11,
@@ -128,11 +136,13 @@ void main() {
     await unmount(t);
   });
 
-  testWidgets('문을 지나면 화면이 돌고 다음 스테이지: 여덟 스테이지를 차례로', (t) async {
+  testWidgets('문을 지나면 화면이 돌고 다음 스테이지: 여덟 스테이지를 섞은 순서로', (t) async {
     final s = await openFinale(t);
     final p = pageOf(t);
+    final order = [...p.run.order, StageId.last];
+    expect(order.take(7), isNot(plainOrder), reason: '씨앗 3은 섞인 순서');
     for (var i = 0; i < 7; i++) {
-      expect(p.stage.id, StageId.values[i]);
+      expect(p.stage.id, order[i]);
       p.stage.clear();
       await frames(t, 3);
       expect(p.phase, FinalePhase.door, reason: '$i');
@@ -143,7 +153,7 @@ void main() {
       expect(p.stage.time, 0);
       await frames(t, 60);
       expect(p.phase, FinalePhase.play, reason: '$i');
-      expect(savedState(s)['stage'], StageId.values[i + 1].name);
+      expect(savedState(s)['stage'], order[i + 1].name);
     }
     expect(p.stage.id, StageId.last);
     p.stage.clear();
@@ -152,7 +162,9 @@ void main() {
     expect(find.text('1바퀴를 돌았어요'), findsOneWidget);
     expect(find.text('2바퀴 시작'), findsOneWidget);
     expect(find.text('최고 기록'), findsOneWidget);
-    expect(savedState(s), {'lap': 2, 'stage': 'blocks', 'fails': 0});
+    expect(savedState(s)['lap'], 2);
+    expect(savedState(s)['stage'], p.run.order.first.name);
+    expect(p.run.order.first, isNot(order[6]));
     expect(
       GameRecord.parse(s.values['records.finale']).bucket(null).bestScore,
       18,
@@ -166,7 +178,28 @@ void main() {
     expect(p.run.lap, 2);
     expect(p.stage.lap, 2);
     expect(p.clock.elapsedMs, lessThan(1000));
-    expect(find.text('새 규칙: 블록이 옆에서도 날아와요'), findsOneWidget);
+    final l = await AppLocalizations.delegate.load(const Locale('ko'));
+    expect(find.text(stageLapRule(l, p.stage.id, 2)!), findsOneWidget);
+    await unmount(t);
+  });
+
+  testWidgets('섞인 순서로 하다 나갔다 와도 같은 순서로 이어진다', (t) async {
+    final s = await openFinale(t);
+    final order = pageOf(t).run.order;
+    pageOf(t).stage.clear();
+    await frames(t, 110);
+    await t.tap(find.byTooltip('뒤로'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('1바퀴, 스테이지 2'), findsWidgets);
+    await t.tap(find.byKey(const ValueKey('home-start-finale')));
+    await frames(t, 30);
+    final p = pageOf(t);
+    expect(p.run.order, order);
+    expect(p.stage.id, order[1]);
+    p.stage.clear();
+    await frames(t, 110);
+    expect(p.stage.id, order[2]);
+    expect(savedState(s)['stage'], order[2].name);
     await unmount(t);
   });
 
@@ -354,7 +387,7 @@ void main() {
     expect(p.run.reached, 11);
     expect(p.clock.isRunning, isTrue);
     expect(p.stage.time, greaterThan(0));
-    expect(savedState(s)['stage'], 'blocks');
+    expect(savedState(s)['stage'], p.run.order.first.name);
     await unmount(t);
   });
 
@@ -498,7 +531,7 @@ void main() {
         Offset(x, 600);
 
     testWidgets('블록: 두 엄지를 번갈아 눌러도 나중 손가락을 따르고, 떼면 남은 쪽으로', (t) async {
-      await openFinale(t);
+      await openFinale(t, values: {'save.finale': saveAt(1, StageId.blocks)});
       final s = pageOf(t).stage as BlocksStage;
       final left = await t.startGesture(at(t, 40), pointer: 11);
       await frames(t, 2);

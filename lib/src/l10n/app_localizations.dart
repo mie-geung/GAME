@@ -1184,7 +1184,7 @@ abstract class AppLocalizations {
   /// No description provided for @finaleName.
   ///
   /// In en, this message translates to:
-  /// **'Untitled'**
+  /// **'Unknown'**
   String get finaleName;
 
   /// No description provided for @finaleTagline.
@@ -1196,7 +1196,7 @@ abstract class AppLocalizations {
   /// No description provided for @finaleRule1.
   ///
   /// In en, this message translates to:
-  /// **'Go through the shining door and a different game begins.'**
+  /// **'Go through the shining door and a different game begins. The order is shuffled every lap.'**
   String get finaleRule1;
 
   /// No description provided for @finaleRule2.

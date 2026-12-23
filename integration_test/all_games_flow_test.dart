@@ -5,7 +5,6 @@ import 'package:game/src/core/storage.dart';
 import 'package:game/src/games/blocks/blocks_page.dart';
 import 'package:game/src/games/finale/finale_page.dart';
 import 'package:game/src/games/finale/finale_scene.dart';
-import 'package:game/src/games/finale/finale_stage.dart';
 import 'package:game/src/games/merge/merge_page.dart';
 import 'package:game/src/games/mines/mines_page.dart';
 import 'package:game/src/games/omok/omok_board.dart';
@@ -225,11 +224,12 @@ void main() {
     await pressStart(tester, GameId.finale);
     await run(tester, 800);
     final finale = stateOf<FinalePageState>(tester, FinalePage);
-    expect(finale.stage.id, StageId.blocks);
+    final order = finale.run.order;
+    expect(finale.stage.id, order.first);
     finale.stage.clear();
     await run(tester, 2500);
     expect(finale.phase, FinalePhase.play);
-    expect(finale.stage.id, StageId.sudoku);
+    expect(finale.stage.id, order[1]);
     await backHome(tester, GameId.finale);
 
     // ---- 앱 다시 띄움 ----
@@ -241,10 +241,7 @@ void main() {
     expect(currentHomeGame(tester), GameId.finale);
     await pressStart(tester, GameId.finale);
     await run(tester, 800);
-    expect(
-      stateOf<FinalePageState>(tester, FinalePage).run.stage,
-      StageId.sudoku,
-    );
+    expect(stateOf<FinalePageState>(tester, FinalePage).run.stage, order[1]);
     await backHome(tester, GameId.finale);
     await swipe(tester, next: false);
 
