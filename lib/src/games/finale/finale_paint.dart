@@ -35,14 +35,15 @@ void paintStage(Canvas canvas, Rect view, FinaleStage stage) {
 
 /// 문이 화면 밖이면 그쪽 가장자리에 작은 문과 화살표를 그린다.
 void _doorSign(FinaleDraw d, Offset door) {
-  // 위쪽은 막대 글자에 가리지 않는 곳까지.
-  final room = Rect.fromLTRB(
-    max(d.view.left, 0) + 34,
-    184,
-    min(d.view.right, worldW) - 34,
-    min(d.view.bottom, worldH) - 60,
-  );
-  if (room.inflate(24).contains(door)) return;
+  final left = max(d.view.left, 0);
+  final right = min(d.view.right, worldW);
+  final bottom = min(d.view.bottom, worldH);
+  // 문이 위 막대 아래로 보이면 표지가 문을 가리지 않게 그리지 않는다.
+  if (Rect.fromLTRB(left + 8, 124, right - 8, bottom - 36).contains(door)) {
+    return;
+  }
+  // 위쪽은 막대 글자에 가리지 않는 곳까지, 옆은 화살표가 잘리지 않는 곳까지.
+  final room = Rect.fromLTRB(left + 40, 184, right - 40, bottom - 60);
   final at = Offset(
     clampD(door.dx, room.left, room.right),
     clampD(door.dy, room.top, room.bottom),
