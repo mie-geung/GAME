@@ -4,7 +4,7 @@ description: "GAME — classic games, made by MIE."
 publish_to: 'none'
 
 # 앱 버전. 앞(1.0.0)은 사용자에게 보이는 버전, 뒤(+1)는 빌드 번호.
-version: 1.0.0+4
+version: 1.0.0+5
 
 environment:
   sdk: ^3.14.3
