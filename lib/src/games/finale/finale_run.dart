@@ -10,8 +10,8 @@ import 'stage_omok.dart';
 import 'stage_plane.dart';
 import 'stage_sudoku.dart';
 
-/// 바퀴 수.
-const int finaleLaps = 3;
+/// 이만큼 돌면 스테이지 고르기가 열린다.
+const int finalePickLaps = 3;
 
 /// 위 막대 진행 줄에 보이는 스테이지 수(마지막 판은 빼고 센다).
 const int finaleDoors = 7;
@@ -49,8 +49,9 @@ class FinaleRun {
     this.order = plainOrder,
   });
 
-  /// 1바퀴 처음. 순서를 섞는다.
-  factory FinaleRun.start(Random random) => FinaleRun._lap(1, random, null);
+  /// [lap]바퀴 처음(보통 1바퀴). 순서를 섞는다.
+  factory FinaleRun.start(Random random, [int lap = 1]) =>
+      FinaleRun._lap(lap, random, null);
 
   /// [lap]바퀴 처음. 일곱 스테이지가 한 번씩 나오게 섞고,
   /// 앞 바퀴의 마지막 스테이지([after])로는 시작하지 않는다.

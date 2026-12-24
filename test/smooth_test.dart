@@ -127,7 +127,7 @@ void main() {
     test('지뢰: 걸음이 끝나 갈 때 누른 칸으로 이어서 걷는다', () {
       final s = MinesStage(lap: 1, random: Random(2));
       int safe(int r) => [
-        for (var l = 0; l < MinesStage.lanes; l++)
+        for (var l = 0; l < s.lanes; l++)
           if (s.canStep(l) && !s.isMine(r, l)) l,
       ].first;
       s.walkTo(safe(0));

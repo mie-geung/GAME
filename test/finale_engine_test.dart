@@ -34,16 +34,16 @@ void sane(FinaleStage s, String why) {
   expect(s.ghosts.length, lessThanOrEqualTo(4), reason: why);
   switch (s) {
     case BlocksStage():
-      inside(s.heroX, 0, 10, 'x');
-      inside(s.heroY, -1, 13, 'y');
-      for (var x = 0; x < BlocksStage.cols; x++) {
-        inside(s.heights[x].toDouble(), 0, 12, '칸 높이');
+      inside(s.heroX, 0, s.cols + 0.0, 'x');
+      inside(s.heroY, -1, s.ledgeTop + 1, 'y');
+      for (var x = 0; x < s.cols; x++) {
+        inside(s.heights[x].toDouble(), 0, s.ledgeTop + 0.0, '칸 높이');
         // 밟는 높이와 보이는 모양이 같다.
         for (var y = 0; y < s.heights[x]; y++) {
           expect(s.settled.contains((x, y)), isTrue, reason: '$why 빈틈');
         }
       }
-      for (var x = 0; x + 1 < BlocksStage.dropCols; x++) {
+      for (var x = 0; x + 1 < s.dropCols; x++) {
         expect(
           (s.heights[x] - s.heights[x + 1]).abs(),
           lessThanOrEqualTo(BlocksStage.maxClimb),
@@ -54,8 +54,8 @@ void sane(FinaleStage s, String why) {
       expect(s.isWall(s.at), isFalse, reason: '$why 벽 속');
       inside(s.between, 0, 1.2, '사이');
     case MinesStage():
-      inside(s.lane.toDouble(), 0, 4, '칸');
-      inside(s.detector, 0, 4, '탐지기');
+      inside(s.lane.toDouble(), 0, s.lanes - 1, '칸');
+      inside(s.detector, 0, s.lanes - 1, '탐지기');
       inside(s.row.toDouble(), -1, s.rows.toDouble(), '줄');
     case MergeStage():
       inside(s.x, 0, worldW, 'x');
@@ -93,7 +93,7 @@ void main() {
   group('공통', () {
     test('같은 씨앗과 입력이면 화면 프레임 수가 달라도 결과가 같다', () {
       for (final id in StageId.values) {
-        for (var lap = 1; lap <= 3; lap++) {
+        for (var lap = 1; lap <= finaleLaps; lap++) {
           final a = createStage(id, lap, Random(5));
           final b = createStage(id, lap, Random(5));
           for (var i = 0; i < 1200; i++) {
@@ -151,7 +151,7 @@ void main() {
 
   group('깰 수 있다', () {
     for (final id in StageId.values) {
-      for (var lap = 1; lap <= 3; lap++) {
+      for (var lap = 1; lap <= finaleLaps; lap++) {
         test('${id.name} $lap바퀴: 봇 40판', () {
           var wins = 0;
           final times = <double>[];
@@ -167,13 +167,14 @@ void main() {
           // 블록은 단순한 봇이 자주 깔린다. 그래도 절반은 넘어야 한다. 오목은
           // 바퀴가 오를수록 떨어지기 쉽게 만들었다.
           final least = switch (id) {
-            StageId.blocks => 20,
-            StageId.omok => const [36, 26, 22][lap - 1],
+            // 4·5바퀴는 판이 커서 오래 걸리고 더 자주 깔린다.
+            StageId.blocks => const [20, 20, 20, 12, 7][lap - 1],
+            StageId.omok => const [36, 26, 22, 14, 10][lap - 1],
             _ => 36,
           };
           expect(wins, greaterThanOrEqualTo(least));
           times.sort();
-          expect(times[times.length ~/ 2], inInclusiveRange(8, 70));
+          expect(times[times.length ~/ 2], inInclusiveRange(8, 80));
         });
       }
     }
@@ -318,20 +319,14 @@ void main() {
   group('2. 스도쿠', () {
     test('300판: 문까지 길이 있고, 시작과 문은 길이다', () {
       for (var i = 0; i < 300; i++) {
-        final s = SudokuStage(lap: 1 + i % 3, random: Random(i));
-        expect(s.hintFrom(SudokuStage.start), isNotNull, reason: '$i');
-        expect(s.isWall(SudokuStage.door), isFalse);
-        for (var x = 0; x < SudokuStage.cols; x++) {
-          expect(
-            s.isWall((x, 0)) && s.isWall((x, SudokuStage.rows - 1)),
-            isTrue,
-          );
+        final s = SudokuStage(lap: 1 + i % finaleLaps, random: Random(i));
+        expect(s.hintFrom(s.start), isNotNull, reason: '$i');
+        expect(s.isWall(s.door), isFalse);
+        for (var x = 0; x < s.cols; x++) {
+          expect(s.isWall((x, 0)) && s.isWall((x, s.rows - 1)), isTrue);
         }
-        for (var y = 0; y < SudokuStage.rows; y++) {
-          expect(
-            s.isWall((0, y)) && s.isWall((SudokuStage.cols - 1, y)),
-            isTrue,
-          );
+        for (var y = 0; y < s.rows; y++) {
+          expect(s.isWall((0, y)) && s.isWall((s.cols - 1, y)), isTrue);
           expect(s.digitAt((3, y)), inInclusiveRange(1, 9));
         }
       }
@@ -342,10 +337,10 @@ void main() {
       final blocked = Dir.values.firstWhere((d) => !s.exits(s.at).contains(d));
       s.swipe(blocked);
       run(s, 0.3);
-      expect(s.at, SudokuStage.start);
+      expect(s.at, s.start);
       s.swipe(s.exits(s.at).first);
       run(s, 3);
-      expect(s.at, isNot(SudokuStage.start));
+      expect(s.at, isNot(s.start));
       expect(s.heading, isNull);
       expect(s.exits(s.at).length, isNot(2));
     });
@@ -375,16 +370,16 @@ void main() {
   group('3. 지뢰 찾기', () {
     test('300판: 어느 안전한 칸에서도 다음 안전한 칸이 있다', () {
       for (var i = 0; i < 300; i++) {
-        final s = MinesStage(lap: 1 + i % 3, random: Random(i));
-        expect(s.rows, [12, 18, 24][i % 3]);
+        final s = MinesStage(lap: 1 + i % finaleLaps, random: Random(i));
+        expect(s.rows, [12, 18, 24, 28, 32][i % finaleLaps]);
         for (var r = -1; r < s.rows - 1; r++) {
-          for (var l = 0; l < MinesStage.lanes; l++) {
-            if (r < 0 ? l != 2 : s.isMine(r, l)) continue;
+          for (var l = 0; l < s.lanes; l++) {
+            if (r < 0 ? l != s.middle : s.isMine(r, l)) continue;
             final ok = [
               l - 1,
               l,
               l + 1,
-            ].any((n) => n >= 0 && n < MinesStage.lanes && !s.isMine(r + 1, n));
+            ].any((n) => n >= 0 && n < s.lanes && !s.isMine(r + 1, n));
             expect(ok, isTrue, reason: '판 $i 줄 $r 칸 $l');
           }
         }
@@ -476,8 +471,9 @@ void main() {
 
   group('5. 솔리테어', () {
     test('줄마다 맞는 카드가 정확히 하나', () {
-      for (var i = 0; i < 90; i++) {
-        final s = CardsStage(lap: 1 + i % 3, random: Random(i))..time = 0;
+      for (var i = 0; i < 150; i++) {
+        final s = CardsStage(lap: 1 + i % finaleLaps, random: Random(i))
+          ..time = 0;
         while (s.isPlaying && s.row < s.rows) {
           expect(s.isRight(0), isNot(s.isRight(1)), reason: '$i 줄 ${s.row}');
           final from = s.track[s.row][s.side];
@@ -485,7 +481,8 @@ void main() {
           final to = s.track[s.row + 1][right];
           expect(to.red, isNot(from.red));
           if (s.lap > 1) {
-            expect(to.rank, from.rank == 1 ? 13 : from.rank - 1);
+            // 화살표 방향은 '4·5바퀴' 묶음에서 따로 본다.
+            expect(to.rank, (from.rank + (s.rising ? 0 : 11)) % 13 + 1);
           }
           s.hop(right);
           while (s.hopping && s.isPlaying) {
@@ -564,21 +561,21 @@ void main() {
       expect(s.status, StageStatus.failed);
     });
 
-    test('길이는 30·45·60초', () {
+    test('길이는 30·45·60·65·75초', () {
       expect(
         [
-          for (var lap = 1; lap <= 3; lap++)
+          for (var lap = 1; lap <= finaleLaps; lap++)
             PlaneStage(lap: lap, random: Random(1)).length,
         ],
-        [30, 45, 60],
+        [30, 45, 60, 65, 75],
       );
     });
   });
 
   group('8. 마지막 판', () {
     test('빈칸까지 늘 시간 안에 걸어갈 수 있다', () {
-      for (var i = 0; i < 90; i++) {
-        final s = LastStage(lap: 1 + i % 3, random: Random(i));
+      for (var i = 0; i < 150; i++) {
+        final s = LastStage(lap: 1 + i % finaleLaps, random: Random(i));
         while (s.isPlaying) {
           final (c, r) = s.hole;
           s.walkTo(c + 0.5, r + 0.5);
@@ -604,6 +601,160 @@ void main() {
     });
   });
 
+  group('4·5바퀴', () {
+    test('블록: 판이 커지고 문은 더 멀리, 더 높이 있다', () {
+      final size = [
+        for (var lap = 1; lap <= finaleLaps; lap++)
+          () {
+            final s = BlocksStage(lap: lap, random: Random(1));
+            return (s.cols, s.ledgeTop);
+          }(),
+      ];
+      expect(size, [(10, 12), (10, 12), (10, 12), (16, 18), (22, 24)]);
+    });
+
+    test('블록: 다 쌓이면 어느 칸에서도 문까지 걸어 올라갈 수 있다', () {
+      for (var i = 0; i < 40; i++) {
+        final s = BlocksStage(lap: 4 + i % 2, random: Random(i));
+        // 주인공은 두고 쌓기만 본다(연습 시간이라 잡히지 않게).
+        while (!s.piled) {
+          s
+            ..time = 0
+            ..tick(1 / 60);
+        }
+        for (var x = 0; x + 1 < s.cols; x++) {
+          expect(
+            s.heights[x + 1] - s.heights[x],
+            lessThanOrEqualTo(BlocksStage.maxClimb),
+            reason: '$i $x ${s.heights}',
+          );
+        }
+      }
+    });
+
+    test('큰 판: 화면이 주인공을 따라가고 판 밖은 보여 주지 않는다', () {
+      for (var i = 0; i < 20; i++) {
+        for (final id in const [StageId.blocks, StageId.sudoku]) {
+          final s = createStage(id, 4 + i % 2, Random(i));
+          final bot = FinaleBot(s, i);
+          final (w, h) = switch (s) {
+            BlocksStage() => (
+              s.cols * BlocksStage.cell,
+              s.ledgeTop * BlocksStage.cell,
+            ),
+            SudokuStage() => (
+              s.cols * SudokuStage.cell + 2 * SudokuStage.left,
+              s.rows * SudokuStage.cell,
+            ),
+            _ => (0.0, 0.0),
+          };
+          var wait = 0.0;
+          while (s.isPlaying && s.time < 120) {
+            wait -= 1 / 60;
+            if (wait <= 0) wait = bot.act();
+            s.tick(1 / 60);
+            expect(s.camX, inInclusiveRange(-0.01, w - worldW + 0.01));
+            expect(s.camY.abs(), lessThan(h));
+            final (x, y) = s.heroAt!;
+            expect(x - s.camX, inInclusiveRange(0, worldW), reason: '$id $i');
+            expect(y - s.camY, inInclusiveRange(100, 852), reason: '$id $i');
+          }
+        }
+      }
+    });
+
+    test('1~3바퀴는 화면이 움직이지 않는다', () {
+      for (var lap = 1; lap <= 3; lap++) {
+        for (final id in StageId.values) {
+          final s = createStage(id, lap, Random(1));
+          FinaleBot(s).play(seconds: 20);
+          expect((s.camX, s.camY), (0, 0), reason: '$id $lap');
+        }
+      }
+    });
+
+    test('솔리테어: 화살표가 위면 하나 커지고 아래면 하나 작아진다', () {
+      final ways = <bool>{};
+      for (var i = 0; i < 40; i++) {
+        final s = CardsStage(lap: 4 + i % 2, random: Random(i))..time = 0;
+        while (s.row < s.rows) {
+          final from = s.track[s.row][s.side].rank;
+          final good = s.isRight(0) ? 0 : 1;
+          expect(s.isRight(1 - good), isFalse, reason: '맞는 카드는 하나');
+          final to = s.track[s.row + 1][good].rank;
+          expect(to, s.rising ? from % 13 + 1 : (from + 11) % 13 + 1);
+          ways.add(s.rising);
+          s.hop(good);
+          run(s, 0.3);
+          s.time = 0;
+        }
+      }
+      expect(ways, {true, false});
+    });
+
+    test('지뢰: 5바퀴는 확인한 칸을 잊고, 훑는 동안은 잊지 않는다', () {
+      final s = MinesStage(lap: 5, random: Random(2))..time = -100;
+      final l = s.middle;
+      run(s, 0.5);
+      expect(s.scanned, contains((0, l)));
+      run(s, 4);
+      expect(s.scanned, contains((0, l)), reason: '훑는 동안');
+      s.detector = 0;
+      run(s, MinesStage.memorySeconds + 0.2);
+      expect(s.scanned, isNot(contains((0, l))));
+      final four = MinesStage(lap: 4, random: Random(2))..time = -100;
+      run(four, 0.5);
+      four.detector = 0;
+      run(four, 5);
+      expect(four.scanned, contains((0, four.middle)));
+    });
+
+    test('마지막 판: 어느 빈칸으로 갔어도 닫힌 뒤 남은 칸까지 갈 수 있다', () {
+      for (var i = 0; i < 200; i++) {
+        final s = LastStage(lap: 4 + i % 2, random: Random(i));
+        while (s.isPlaying) {
+          // 닫힐 칸을 믿고 가다가, 닫힌 뒤에야 돌아선다.
+          final (c, r) = s.fake ?? s.hole;
+          s.walkTo(c + 0.5, r + 0.5);
+          s.tick(1 / 60);
+        }
+        expect(s.status, StageStatus.cleared, reason: '$i');
+      }
+    });
+
+    test('비행기: 옆바람은 밀지만 손가락으로 이길 수 있다', () {
+      final s = PlaneStage(lap: 4, random: Random(1));
+      while (s.wind == 0) {
+        s
+          ..time = 1
+          ..tick(1 / 60);
+      }
+      final before = s.x;
+      run(s, 0.5);
+      expect((s.x - before) * s.wind, greaterThan(0.1));
+      for (var i = 0; i < 30; i++) {
+        s
+          ..pointerMove(0, 0, -s.wind * 4, 0)
+          ..tick(1 / 60);
+      }
+      expect((s.x - before) * s.wind, lessThan(0));
+    });
+
+    test('오목: 무거운 돌은 덜 밀린다', () {
+      double pushed({required bool heavy}) {
+        final s = OmokStage(lap: 4, random: Random(1))..stones.clear();
+        final stone = SlideStone(s.x, s.y - 60, heavy: heavy);
+        s.stones.add(stone);
+        final y = stone.y;
+        s.launch((0, 70));
+        run(s, 1);
+        return y - stone.y;
+      }
+
+      expect(pushed(heavy: true), lessThan(pushed(heavy: false) * 0.8));
+    });
+  });
+
   group('이어가기', () {
     test('바퀴마다 섞이고, 일곱 스테이지가 한 번씩, 마지막은 늘 마지막 판', () {
       final firsts = <StageId>{};
@@ -613,7 +764,7 @@ void main() {
         var r = FinaleRun.start(random);
         firsts.add(r.stage);
         StageId? before;
-        for (var lap = 1; lap <= 3; lap++) {
+        for (var lap = 1; lap <= finaleLaps; lap++) {
           orders.add(r.order.join());
           expect(r.stage, isNot(before), reason: '바퀴 사이 같은 스테이지 $seed');
           final seen = <StageId>[];
@@ -662,19 +813,21 @@ void main() {
     test('섞지 않은 순서의 번호와 바퀴', () {
       var r = const FinaleRun();
       final seen = <int>[];
-      for (var i = 0; i < 24; i++) {
+      for (var i = 0; i < finaleLaps * 8; i++) {
         seen.add(r.reached);
-        r = !r.isLast ? r.next(Random(1)) : FinaleRun(lap: min(3, r.lap + 1));
+        r = !r.isLast
+            ? r.next(Random(1))
+            : FinaleRun(lap: min(finaleLaps, r.lap + 1));
       }
       expect(seen, [
-        for (var lap = 1; lap <= 3; lap++)
+        for (var lap = 1; lap <= finaleLaps; lap++)
           for (var s = 1; s <= 8; s++) lap * 10 + s,
       ]);
-      expect(r.lap, 3);
+      expect(r.lap, finaleLaps);
     });
 
     test('저장하고 읽으면 같다', () {
-      for (var lap = 1; lap <= 3; lap++) {
+      for (var lap = 1; lap <= finaleLaps; lap++) {
         for (final id in StageId.values) {
           for (final fails in [0, 1, 7, 5000]) {
             final r = FinaleRun(lap: lap, stage: id, fails: fails);

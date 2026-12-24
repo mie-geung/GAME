@@ -216,7 +216,7 @@ int finaleTrace(StageId id, int lap, int seed) {
           if (!s.hopping && s.slipAt == null) s.hop(s.isRight(0) ? 0 : 1);
         case MinesStage():
           if (!s.stepping) {
-            for (var l = 0; l < MinesStage.lanes; l++) {
+            for (var l = 0; l < s.lanes; l++) {
               if (s.canStep(l) && !s.isMine(s.row + 1, l)) {
                 s.walkTo(l);
                 break;
@@ -772,9 +772,9 @@ void main() {
       }
     });
 
-    test('8스테이지 × 3바퀴 × 화면 6가지: 마구 만져도 값이 말이 된다', () {
+    test('8스테이지 × 5바퀴 × 화면 6가지: 마구 만져도 값이 말이 된다', () {
       for (final id in StageId.values) {
-        for (var lap = 1; lap <= 3; lap++) {
+        for (var lap = 1; lap <= finaleLaps; lap++) {
           for (final hz in _rates) {
             final s = createStage(id, lap, Random(hz));
             final r = Random(hz + lap);
@@ -812,7 +812,7 @@ void main() {
 
   group('⑤ 미리 누르기', () {
     test('카드: 0.046초 뒤부터 받고, 한 번 누르면 꼭 한 번만 뛴다', () {
-      for (var lap = 1; lap <= 3; lap++) {
+      for (var lap = 1; lap <= finaleLaps; lap++) {
         for (var seed = 0; seed < 5; seed++) {
           for (var k = 0; k <= 24; k++) {
             for (final cancel in const [false, true]) {
@@ -841,7 +841,7 @@ void main() {
     });
 
     test('지뢰: 0.077초 뒤부터 받고, 한 번 누르면 꼭 한 걸음', () {
-      for (var lap = 1; lap <= 3; lap++) {
+      for (var lap = 1; lap <= finaleLaps; lap++) {
         for (var seed = 0; seed < 5; seed++) {
           for (var k = 0; k <= 28; k++) {
             for (final cancel in const [false, true]) {
@@ -853,7 +853,7 @@ void main() {
               }
 
               int safe() => [
-                for (var l = 0; l < MinesStage.lanes; l++)
+                for (var l = 0; l < s.lanes; l++)
                   if (s.canStep(l) && !s.isMine(s.row + 1, l)) l,
               ].first;
               final start = s.row;
@@ -873,7 +873,7 @@ void main() {
     });
 
     test('오목: 0.5초 안에 멈추면 날아가고, 아니면 버린다. 취소하면 안 난다', () {
-      for (var lap = 1; lap <= 3; lap++) {
+      for (var lap = 1; lap <= finaleLaps; lap++) {
         for (var v = 60; v <= 900; v += 40) {
           OmokStage make() => OmokStage(lap: lap, random: Random(v))
             ..stones.clear()

@@ -841,11 +841,11 @@ void main() {
               }
               p.stage
                 ..time = graceSeconds + 1
-                ..cue(StageCue.values[lap])
+                ..cue(StageCue.values[lap % StageCue.values.length])
                 ..fail();
             } else {
               p.stage
-                ..cue(StageCue.values[lap])
+                ..cue(StageCue.values[lap % StageCue.values.length])
                 ..clear();
             }
             await t.pump(const Duration(milliseconds: 1));

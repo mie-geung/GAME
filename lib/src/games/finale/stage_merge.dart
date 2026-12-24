@@ -41,13 +41,22 @@ class MergeStage extends FinaleStage {
   double halved = 0;
   final List<NumberTile> tiles = [];
 
-  /// 반으로 줄이는 칸(3바퀴).
-  late final List<(double, double)> halvers = lap == 3
-      ? [(98, 330), (295, 640)]
-      : const [];
+  /// 반으로 줄이는 칸(3바퀴부터). 4바퀴부터는 천천히 돌아다닌다.
+  List<(double, double)> get halvers {
+    if (lap < 3) return const [];
+    if (lap == 3) return const [(98, 330), (295, 640)];
+    final a = time * 0.55;
+    return [
+      (196.5 - 110 * cos(a), 350 + 90 * sin(a)),
+      (196.5 + 110 * cos(a), 650 - 90 * sin(a)),
+    ];
+  }
+
   static const halverSize = 62.0;
 
-  static const doorX = 322.0, doorY = 186.0;
+  /// 문의 자리. 5바퀴에서는 위쪽을 천천히 오간다.
+  double get doorX => lap < 5 ? 322 : 196.5 + 125.5 * cos(time * 0.5);
+  static const doorY = 186.0;
   bool get open => value >= goal;
   double _spawnIn = 0;
 

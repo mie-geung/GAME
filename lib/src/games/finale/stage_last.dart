@@ -12,7 +12,9 @@ class LastStage extends FinaleStage {
 
   /// 바닥 칸(가로 5, 앞뒤 4).
   static const cols = 5, rows = 4;
-  static const rounds = 3;
+
+  /// 판이 내려오는 횟수.
+  late final int rounds = max(3, lap);
   final Random _random;
 
   @override
@@ -29,13 +31,18 @@ class LastStage extends FinaleStage {
   double height = 1;
   double _t = 0;
 
-  /// 빛이 드는 빈칸들. 3바퀴는 둘 가운데 하나([fake])가 닫힌다.
+  /// 빛이 드는 빈칸들. 3바퀴부터는 둘 가운데 하나([fake])가 닫힌다.
   (int, int) hole = (2, 1);
   (int, int)? fake;
+
+  /// 빈칸에 빛이 드는지. 5바퀴에는 내려오는 중에 꺼진다.
+  bool lit = true;
   final Set<StageKey> _keys = {};
 
   /// 이번 판이 내려오는 시간.
-  double get fallTime => [6.2, 4.4, 3.6][round.clamp(0, 2)] - (lap - 1) * 0.25;
+  double get fallTime =>
+      const [6.2, 4.4, 3.6, 3.5, 3.4][round.clamp(0, 4)] -
+      (min(lap, 3) - 1) * 0.25;
 
   double get fallProgress => phase == BoardPhase.falling ? _t / fallTime : 1;
 
@@ -58,11 +65,23 @@ class LastStage extends FinaleStage {
           if ((c - hc).abs() + (r - hr).abs() >= 2 && (c, r) != hole) (c, r),
     ]..shuffle(_random);
     hole = cells[0];
-    fake = lap == 3 ? cells[1] : null;
-    _moved = false;
+    fake = switch (lap) {
+      3 => cells[1],
+      // 옮겨 간 뒤에 닫히므로, 어느 쪽으로 갔어도 늦지 않게 가까이 둔다.
+      >= 4 =>
+        cells
+            .skip(1)
+            .firstWhere(
+              (p) => (p.$1 - hole.$1).abs() + (p.$2 - hole.$2).abs() <= 2,
+              orElse: () => cells[1],
+            ),
+      _ => null,
+    };
+    _moved = _closed = false;
+    lit = true;
   }
 
-  bool _moved = false;
+  bool _moved = false, _closed = false;
 
   @override
   void step(double dt) {
@@ -73,11 +92,16 @@ class LastStage extends FinaleStage {
         final p = _t / fallTime;
         // 처음엔 천천히, 갈수록 빠르게.
         height = clampD(1 - pow(p, 1.8).toDouble(), 0, 1);
-        if (!_moved && p > 0.45) {
+        if (!_moved && p > (lap >= 4 ? 0.34 : 0.45)) {
           _moved = true;
-          if (lap == 2) _slideHole();
-          if (lap == 3) {
-            fake = null;
+          if (lap == 2 || lap == 4) _slideHole();
+          if (lap == 3 || lap == 5) _close();
+        }
+        if (!_closed && p > 0.54) {
+          _closed = true;
+          if (lap == 4) _close();
+          if (lap == 5) {
+            lit = false;
             cue(StageCue.danger);
           }
         }
@@ -118,19 +142,32 @@ class LastStage extends FinaleStage {
     cue(StageCue.place);
   }
 
-  /// 2바퀴: 내려오는 중에 빈칸이 옆 칸으로 옮겨 간다.
+  /// 가짜 빈칸이 닫힌다.
+  void _close() {
+    fake = null;
+    cue(StageCue.danger);
+  }
+
+  /// 2·4바퀴: 내려오는 중에 빈칸이 옆 칸으로 옮겨 간다.
   void _slideHole() {
-    final (c, r) = hole;
+    hole = _beside(hole);
+    final f = fake;
+    if (f != null) fake = _beside(f);
+    cue(StageCue.danger);
+  }
+
+  (int, int) _beside((int, int) from) {
+    final (c, r) = from;
     final next = [
       for (final d in Dir.values)
         if (c + d.dx >= 0 &&
             c + d.dx < cols &&
             r + d.dy >= 0 &&
-            r + d.dy < rows)
+            r + d.dy < rows &&
+            !isOpen(c + d.dx, r + d.dy))
           (c + d.dx, r + d.dy),
     ];
-    hole = next[_random.nextInt(next.length)];
-    cue(StageCue.danger);
+    return next[_random.nextInt(next.length)];
   }
 
   static const _speed = 3.4;

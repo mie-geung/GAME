@@ -84,7 +84,7 @@ int inputTrace(StageId id, int lap, int seed) {
           s.hop(r.nextDouble() < 0.985 ? good : 1 - good);
         case MinesStage():
           final can = [
-            for (var l = 0; l < MinesStage.lanes; l++)
+            for (var l = 0; l < s.lanes; l++)
               if (s.canStep(l) &&
                   (!s.isMine(s.row + 1, l) || r.nextDouble() < 0.03))
                 l,

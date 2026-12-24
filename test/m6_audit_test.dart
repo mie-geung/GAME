@@ -11,16 +11,16 @@ import 'package:material_ui/material_ui.dart';
 
 import 'finale_engine_test.dart' show run, sane;
 
-/// M6 검정: 스테이지 8 × 바퀴 3 × 씨앗 25 = 600 상황을 저마다 여섯 관점으로 본다
-/// (3,600 관점). 관점마다 확인이 하나 이상이고, 수는 끝에서 센다.
+/// M6 검정: 스테이지 8 × 바퀴 5 × 씨앗 25 = 1,000 상황을 저마다 여섯 관점으로 본다
+/// (6,000 관점). 관점마다 확인이 하나 이상이고, 수는 끝에서 센다.
 void main() {
   var views = 0;
   const seeds = 25;
 
   void eachCase(String name, void Function(StageId id, int lap, int seed) f) {
     for (final id in StageId.values) {
-      test('$name: ${id.name} (바퀴 3 × 씨앗 $seeds)', () {
-        for (var lap = 1; lap <= 3; lap++) {
+      test('$name: ${id.name} (바퀴 5 × 씨앗 $seeds)', () {
+        for (var lap = 1; lap <= finaleLaps; lap++) {
           for (var seed = 0; seed < seeds; seed++) {
             f(id, lap, seed);
             views++;
@@ -44,7 +44,7 @@ void main() {
     final s = createStage(id, lap, Random(seed + 500));
     run(s, 200);
     // 기운 오목판은 돌이 저절로 떨어져 문이 열릴 수 있다.
-    if (s is OmokStage && s.lap == 3 && s.open) return;
+    if (s is OmokStage && s.tilting && s.open) return;
     expect(s.status, StageStatus.failed, reason: '$lap $seed');
   });
 
@@ -101,9 +101,9 @@ void main() {
     Size(800, 600),
   ];
   for (final id in StageId.values) {
-    testWidgets('⑥ 그림: ${id.name} (바퀴 3 × 씨앗 $seeds, 화면 5가지)', (t) async {
+    testWidgets('⑥ 그림: ${id.name} (바퀴 5 × 씨앗 $seeds, 화면 5가지)', (t) async {
       await t.runAsync(() async {
-        for (var lap = 1; lap <= 3; lap++) {
+        for (var lap = 1; lap <= finaleLaps; lap++) {
           for (var seed = 0; seed < seeds; seed++) {
             final s = createStage(id, lap, Random(seed));
             final r = Random(seed);
