@@ -82,7 +82,14 @@ String saveAt(int lap, StageId stage, {int fails = 0, int ms = 60000}) =>
       state: {'lap': lap, 'stage': stage.name, 'fails': fails},
     );
 
-String records({int? lap1, int? lap2, int? lap3, int? far}) {
+String records({
+  int? lap1,
+  int? lap2,
+  int? lap3,
+  int? lap4,
+  int? lap5,
+  int? far,
+}) {
   Map<String, Object?> b({int? ms, int? score}) => RecordBucket(
     played: 1,
     wins: ms == null ? 0 : 1,
@@ -96,6 +103,8 @@ String records({int? lap1, int? lap2, int? lap3, int? far}) {
       if (lap1 != null) 'easy': b(ms: lap1),
       if (lap2 != null) 'normal': b(ms: lap2),
       if (lap3 != null) 'hard': b(ms: lap3),
+      if (lap4 != null) 'lap4': b(ms: lap4),
+      if (lap5 != null) 'lap5': b(ms: lap5),
       if (far != null) 'all': b(score: far),
     },
   });
@@ -274,18 +283,24 @@ void main() {
     await unmount(t);
   });
 
-  testWidgets('3바퀴를 끝내면 저장이 지워지고 스테이지 고르기가 열린다', (t) async {
+  testWidgets('5바퀴를 끝내면 저장이 지워지고 스테이지 고르기가 열린다', (t) async {
     final s = await openFinale(
       t,
       values: {
-        'save.finale': saveAt(3, StageId.last),
-        'records.finale': records(lap1: 400000, lap2: 500000, far: 38),
+        'save.finale': saveAt(5, StageId.last),
+        'records.finale': records(
+          lap1: 400000,
+          lap2: 500000,
+          lap3: 600000,
+          lap4: 700000,
+          far: 58,
+        ),
       },
     );
     final p = pageOf(t);
     p.stage.clear();
     await frames(t, 5);
-    expect(find.text('3바퀴를 돌았어요'), findsOneWidget);
+    expect(find.text('5바퀴를 돌았어요'), findsOneWidget);
     expect(find.text('이제 스테이지를 골라서 할 수 있어요'), findsOneWidget);
     expect(s.values.containsKey('save.finale'), isFalse);
     await t.tap(find.byKey(const ValueKey('finale-next')));
@@ -315,6 +330,59 @@ void main() {
     await unmount(t);
   });
 
+  testWidgets('3바퀴까지 끝낸 기록만 있으면 4바퀴로 이어 간다', (t) async {
+    // 바퀴가 셋이던 때에 다 끝낸 사람도 새 바퀴로 바로 갈 수 있어야 한다.
+    final s = await openFinale(t, values: {'records.finale': records(lap3: 9)});
+    final p = pageOf(t);
+    expect(p.phase, FinalePhase.pick);
+    expect(find.byKey(const ValueKey('finale-lap-3')), findsOneWidget);
+    expect(find.byKey(const ValueKey('finale-lap-4')), findsNothing);
+    await t.tap(find.text('4바퀴 시작'));
+    await frames(t, 4);
+    expect(p.phase, FinalePhase.play);
+    expect(p.practice, isFalse);
+    expect((p.run.lap, p.run.place), (4, 1));
+    expect(savedState(s)['lap'], 4);
+    await unmount(t);
+  });
+
+  testWidgets('3바퀴를 끝내면 4바퀴로 이어지고, 4바퀴 기록은 새 칸에 남는다', (t) async {
+    final s = await openFinale(
+      t,
+      values: {'save.finale': saveAt(3, StageId.last)},
+    );
+    final p = pageOf(t);
+    p.stage.clear();
+    await frames(t, 5);
+    expect(find.text('4바퀴 시작'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('finale-next')));
+    await frames(t, 5);
+    expect((p.run.lap, p.phase), (4, FinalePhase.play));
+    p.run = const FinaleRun(lap: 4, stage: StageId.last);
+    p.stage.clear();
+    await frames(t, 5);
+    final r = GameRecord.parse(s.values['records.finale']);
+    expect(r.named('hard').wins, 1);
+    expect(r.named('lap4').wins, 1);
+    expect(r.named('lap4').bestMs, isNotNull);
+    await unmount(t);
+  });
+
+  testWidgets('다섯 바퀴를 다 끝냈으면 다섯 바퀴를 모두 고를 수 있다', (t) async {
+    await openFinale(
+      t,
+      values: {'records.finale': records(lap3: 9, lap4: 9, lap5: 9)},
+    );
+    expect(find.byKey(const ValueKey('finale-next-lap')), findsNothing);
+    await t.tap(find.byKey(const ValueKey('finale-lap-5')));
+    await t.pump();
+    expect(find.text('새 규칙: 가장 큰 미로에서 내 둘레만 보여요'), findsOneWidget);
+    await t.tap(find.byKey(const ValueKey('finale-pick-blocks')));
+    await frames(t, 4);
+    expect((pageOf(t).stage as BlocksStage).cols, 22);
+    await unmount(t);
+  });
+
   testWidgets('3바퀴 기록이 있으면 START가 고르기를 열고, 1바퀴부터도 할 수 있다', (t) async {
     final s = await openFinale(t, values: {'records.finale': records(lap3: 9)});
     final p = pageOf(t);
@@ -332,7 +400,7 @@ void main() {
     for (final state in <Map<String, Object?>>[
       {},
       {'lap': 0, 'stage': 'blocks', 'fails': 0},
-      {'lap': 4, 'stage': 'blocks', 'fails': 0},
+      {'lap': 6, 'stage': 'blocks', 'fails': 0},
       {'lap': 1, 'stage': 'nope', 'fails': 0},
       {'lap': 1, 'stage': 'omok', 'fails': -1},
       {'lap': '1', 'stage': 'omok', 'fails': 0},
@@ -496,7 +564,7 @@ void main() {
           final p = pageOf(t);
           for (final id in StageId.values) {
             p
-              ..run = FinaleRun(lap: 3, stage: id)
+              ..run = FinaleRun(lap: finaleLaps, stage: id)
               // ignore: invalid_use_of_protected_member
               ..setState(() {});
             await frames(t, 2);

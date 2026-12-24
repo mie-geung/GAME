@@ -22,7 +22,7 @@ class EnemyJet {
   double? down;
 }
 
-/// 뒤에서 쫓아오는 큰 비행기의 조준(3바퀴).
+/// 뒤에서 쫓아오는 큰 비행기의 조준(3·5바퀴).
 class ChaserLock {
   ChaserLock(this.x, this.y);
   double x, y;
@@ -40,7 +40,22 @@ class PlaneStage extends FinaleStage {
   StageId get id => StageId.plane;
 
   /// 문까지 걸리는 시간(초).
-  late final double length = 15.0 + lap * 15;
+  late final double length = switch (lap) {
+    4 => 65,
+    5 => 75,
+    _ => 15.0 + lap * 15,
+  };
+
+  /// 적의 수와 빠르기를 정하는 값. 4바퀴부터는 천천히 오른다.
+  late final double _heat = lap <= 3 ? lap + 0.0 : 3 + (lap - 3) * 0.3;
+
+  /// 큰 비행기가 쫓아오는지. 5바퀴에는 쉬지 않고 쫓아온다.
+  bool get chased => lap == 3 || lap == 5;
+
+  /// 옆바람(4바퀴부터). -1이면 왼쪽, 1이면 오른쪽으로 민다. 0이면 잔잔하다.
+  double wind = 0;
+  double _windIn = 5;
+  static const _windPush = 0.55;
 
   /// 비행기 자리(-1~1).
   double x = 0, y = 0;
@@ -76,6 +91,7 @@ class PlaneStage extends FinaleStage {
 
   @override
   void step(double dt) {
+    if (lap >= 4) _blow(dt);
     _steer(dt);
     safe = max(0, safe - dt);
     if (time >= length) {
@@ -84,7 +100,23 @@ class PlaneStage extends FinaleStage {
     }
     _fly(dt);
     _shots(dt);
-    if (isPlaying && lap == 3) _chase(dt);
+    if (isPlaying && chased) _chase(dt);
+  }
+
+  /// 1.8초 불고 3초쯤 쉰다.
+  void _blow(double dt) {
+    _windIn -= dt;
+    if (_windIn <= 0) {
+      if (wind == 0) {
+        wind = _random.nextBool() ? 1 : -1;
+        _windIn = 1.8;
+        cue(StageCue.place);
+      } else {
+        wind = 0;
+        _windIn = 2.4 + _random.nextDouble() * 1.4;
+      }
+    }
+    _tx = clampD(_tx + wind * _windPush * dt, -1, 1);
   }
 
   void _steer(double dt) {
@@ -104,8 +136,8 @@ class PlaneStage extends FinaleStage {
 
   void _fly(double dt) {
     _jetIn -= dt;
-    if (_jetIn <= 0 && jets.length < 1 + lap && _remaining > 4) {
-      _jetIn = 2.4 - lap * 0.25;
+    if (_jetIn <= 0 && jets.length < 1 + _heat.floor() && _remaining > 4) {
+      _jetIn = 2.4 - _heat * 0.25;
       jets.add(
         EnemyJet(
           _random.nextDouble() * 1.7 - 0.85,
@@ -144,14 +176,14 @@ class PlaneStage extends FinaleStage {
       }
       j.fireIn -= dt;
       if (j.fireIn <= 0 && time > 2.5 && _remaining > 2) {
-        j.fireIn = 2.1 - lap * 0.22 + _random.nextDouble() * 0.6;
+        j.fireIn = 2.1 - _heat * 0.22 + _random.nextDouble() * 0.6;
         _fire(j);
       }
     }
   }
 
   void _fire(EnemyJet j) {
-    final flight = 1.75 - lap * 0.08;
+    final flight = 1.75 - _heat * 0.08;
     void shoot(double tx, double ty) => bullets.add(
       Bullet(j.x, j.y, clampD(tx, -1.2, 1.2), clampD(ty, -1.2, 1.2), flight),
     );
@@ -202,7 +234,7 @@ class PlaneStage extends FinaleStage {
     if (c == null) {
       _chaserIn -= dt;
       if (_chaserIn > 0 || _remaining < 4) return;
-      _chaserIn = 3.4;
+      _chaserIn = lap == 5 ? 1.2 : 3.4;
       chaser = ChaserLock(x, y);
       return;
     }

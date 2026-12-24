@@ -164,7 +164,7 @@ class FinaleDraw {
       text(
         label,
         Offset(0, w * 0.12),
-        w * (label.length > 2 ? 0.36 : 0.44),
+        w * (label.length > 3 ? 0.3 : (label.length > 2 ? 0.36 : 0.44)),
         GameColors.white,
       );
     }

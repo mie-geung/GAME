@@ -11,6 +11,9 @@ const double worldH = 852;
 /// 한 걸음(초).
 const double stepSeconds = 1 / 120;
 
+/// 바퀴 수.
+const int finaleLaps = 5;
+
 /// 처음 연습 시간(초). 이 동안은 잡히지 않는다.
 const double graceSeconds = 5;
 
@@ -56,9 +59,9 @@ enum Dir {
 
 /// 스테이지 하나.
 abstract class FinaleStage {
-  FinaleStage({required this.lap}) : assert(lap >= 1 && lap <= 3);
+  FinaleStage({required this.lap}) : assert(lap >= 1 && lap <= finaleLaps);
 
-  /// 몇 바퀴째인지(1~3). 규칙이 바퀴마다 하나씩 늘어난다.
+  /// 몇 바퀴째인지(1~[finaleLaps]). 규칙이 바퀴마다 하나씩 늘어난다.
   final int lap;
 
   StageId get id;
@@ -88,7 +91,21 @@ abstract class FinaleStage {
   /// 주인공의 화면 높이. 잡혔을 때 이 근처를 보여 준다.
   double get focusY;
 
-  /// 주인공의 화면 자리(잔상용). 1인칭이면 null.
+  /// 화면보다 큰 판에서 화면이 옮겨 간 만큼(세계 px). 판의 자리에서 빼면
+  /// 화면 자리가 된다. 판이 화면에 다 들어오면 (0, 0).
+  double camX = 0, camY = 0;
+
+  /// 화면이 주인공을 부드럽게 따라가게 한다.
+  void follow(double x, double y, double dt) {
+    final k = clampD(6 * dt, 0, 1);
+    camX = lerpD(camX, x, k);
+    camY = lerpD(camY, y, k);
+  }
+
+  /// 화면보다 큰 판에서 문이 있는 판 위 자리. 화면 밖이면 가장자리에 알린다.
+  (double, double)? get doorAt => null;
+
+  /// 주인공의 판 위 자리(잔상용). 1인칭이면 null.
   (double, double)? get heroAt => null;
 
   /// 조금 전 주인공 자리 넷(앞이 가장 최근). 잔상을 그린다.

@@ -647,7 +647,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get finaleRule1 => '빛나는 문을 지나면 다른 게임이 시작돼요. 나오는 순서는 바퀴마다 섞여요.';
 
   @override
-  String get finaleRule2 => '문 일곱 개와 마지막 판을 지나면 한 바퀴예요. 2바퀴와 3바퀴에는 새 규칙이 생겨요.';
+  String get finaleRule2 =>
+      '문 일곱 개와 마지막 판을 지나면 한 바퀴예요. 모두 다섯 바퀴이고, 바퀴마다 새 규칙이 생겨요.';
 
   @override
   String get finaleRule3 => '잡히면 그 스테이지부터 다시 해요. 처음 5초는 연습이라 잡히지 않아요.';
@@ -742,10 +743,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get finaleBlocksLap3 => '새 규칙: 화면 왼쪽과 오른쪽이 이어져요';
 
   @override
+  String get finaleBlocksLap4 => '새 규칙: 판이 커져요. 문은 더 멀리, 더 높이 있어요';
+
+  @override
+  String get finaleBlocksLap5 => '새 규칙: 가장 큰 판이에요. 블록이 더 많이 떨어져요';
+
+  @override
   String get finaleSudokuLap2 => '새 규칙: 벽이 움직여 길이 바뀌어요';
 
   @override
   String get finaleSudokuLap3 => '새 규칙: 내 둘레만 보여요';
+
+  @override
+  String get finaleSudokuLap4 => '새 규칙: 미로가 화면보다 커져요';
+
+  @override
+  String get finaleSudokuLap5 => '새 규칙: 가장 큰 미로에서 내 둘레만 보여요';
 
   @override
   String get finaleMinesLap2 => '새 규칙: 18칸, 안개가 끼어요';
@@ -754,10 +767,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get finaleMinesLap3 => '새 규칙: 24칸, 지뢰가 걸어 다녀요';
 
   @override
+  String get finaleMinesLap4 => '새 규칙: 28칸, 길이 일곱 줄로 넓어져요';
+
+  @override
+  String get finaleMinesLap5 => '새 규칙: 32칸, 확인한 칸을 곧 잊어요';
+
+  @override
   String get finaleMergeLap2 => '새 규칙: 128을 만들어요. 큰 숫자끼리도 합쳐요';
 
   @override
   String get finaleMergeLap3 => '새 규칙: 256을 만들어요. 반으로 줄이는 칸이 있어요';
+
+  @override
+  String get finaleMergeLap4 => '새 규칙: 512를 만들어요. 반으로 줄이는 칸이 움직여요';
+
+  @override
+  String get finaleMergeLap5 => '새 규칙: 1024를 만들어요. 문이 옮겨 다녀요';
 
   @override
   String get finaleCardsLap2 => '새 규칙: 숫자도 하나씩 작아져야 해요';
@@ -766,10 +791,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get finaleCardsLap3 => '새 규칙: 위아래 둘이 함께 움직여요';
 
   @override
+  String get finaleCardsLap4 => '새 규칙: 화살표가 위면 하나씩 커져야 해요';
+
+  @override
+  String get finaleCardsLap5 => '새 규칙: 위아래 둘이 화살표를 따라가요';
+
+  @override
   String get finaleOmokLap2 => '새 규칙: 돌 12개, 두 개씩 놓여요';
 
   @override
   String get finaleOmokLap3 => '새 규칙: 돌 16개, 판이 기울어요';
+
+  @override
+  String get finaleOmokLap4 => '새 규칙: 돌 20개, 검은 돌은 무거워요';
+
+  @override
+  String get finaleOmokLap5 => '새 규칙: 돌 24개, 돌이 쉬지 않고 달려들어요';
 
   @override
   String get finaleOmokFive => '돌 다섯 개가 한 줄로 이어져도 끝나요.';
@@ -781,10 +818,22 @@ class AppLocalizationsKo extends AppLocalizations {
   String get finalePlaneLap3 => '새 규칙: 60초, 빨간 원에서 벗어나요';
 
   @override
+  String get finalePlaneLap4 => '새 규칙: 65초, 옆바람이 불어요';
+
+  @override
+  String get finalePlaneLap5 => '새 규칙: 75초, 빨간 원이 쉬지 않고 쫓아와요';
+
+  @override
   String get finaleLastLap2 => '새 규칙: 빈칸이 옮겨 가요';
 
   @override
   String get finaleLastLap3 => '새 규칙: 빈칸 둘 가운데 하나가 닫혀요';
+
+  @override
+  String get finaleLastLap4 => '새 규칙: 네 번 내려와요. 옮겨 간 뒤 하나가 닫혀요';
+
+  @override
+  String get finaleLastLap5 => '새 규칙: 다섯 번 내려와요. 빛이 꺼지면 자리를 기억해요';
 
   @override
   String get finaleBlocksStatus => '쌓인 블록을 타고 오른쪽 위 문으로';

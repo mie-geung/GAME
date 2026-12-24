@@ -34,7 +34,7 @@ final Map<String, int> views = {};
 
 void saw(String what, [int n = 1]) => views[what] = (views[what] ?? 0) + n;
 
-const _laps = [1, 2, 3];
+const _laps = [1, 2, 3, 4, 5];
 
 bool onBoard(double x, double y, [double gap = 0]) =>
     x >= OmokStage.left + gap &&
@@ -296,7 +296,7 @@ void main() {
               lap: lap,
               x: 180,
               y: 460,
-              tilt: lap == 3 ? q * 1.3 : null,
+              tilt: lap == 3 || lap == 5 ? q * 1.3 : null,
             );
             final to = s.landing((cos(a) * p, sin(a) * p));
             s.launch((cos(a) * p, sin(a) * p));
@@ -448,7 +448,7 @@ void main() {
               lap: lap,
               x: hx,
               y: hy,
-              tilt: lap == 3 ? r.nextDouble() * 2 * pi : null,
+              tilt: lap == 3 || lap == 5 ? r.nextDouble() * 2 * pi : null,
             );
             hunt(s, left);
             if (survives(s)) continue;
@@ -531,7 +531,7 @@ void main() {
           final s = board(
             [(196.5 + cos(a) * 150, 480 + sin(a) * 150)],
             lap: lap,
-            tilt: lap == 3 ? q * 0.7 : null,
+            tilt: lap == 3 || lap == 5 ? q * 0.7 : null,
           );
           final st = s.stones.first;
           hunt(s, 0.05);
@@ -852,7 +852,11 @@ void main() {
     for (final lap in _laps) {
       for (var q = 0; q < 16; q++) {
         final a = q * pi / 8;
-        final s = board([(196.5, 230)], lap: lap, tilt: lap == 3 ? a : null);
+        final s = board(
+          [(196.5, 230)],
+          lap: lap,
+          tilt: lap == 3 || lap == 5 ? a : null,
+        );
         s.launch((-cos(a) * 120, -sin(a) * 120));
         run(s, 3);
         if (!s.fell) continue; // 돌에 맞고 멈춘 방향

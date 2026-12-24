@@ -2,7 +2,7 @@ import 'dart:math';
 
 import 'finale_stage.dart';
 
-/// 지뢰가 옆 칸으로 걸어가는 중(3바퀴).
+/// 지뢰가 옆 칸으로 걸어가는 중(3바퀴부터).
 class WalkingMine {
   WalkingMine(this.row, this.from, this.to);
   final int row, from, to;
@@ -15,7 +15,11 @@ class MinesStage extends FinaleStage {
     _lay();
   }
 
-  static const lanes = 5;
+  /// 가로 칸 수. 4바퀴부터 판이 넓어진다.
+  late final int lanes = lap >= 4 ? 7 : 5;
+
+  /// 출발하는 가운데 칸. 문도 이 칸 끝에 있다.
+  late final int middle = lanes ~/ 2;
   final Random _random;
 
   @override
@@ -25,7 +29,9 @@ class MinesStage extends FinaleStage {
   late final int rows = switch (lap) {
     1 => 12,
     2 => 18,
-    _ => 24,
+    3 => 24,
+    4 => 28,
+    _ => 32,
   };
 
   /// 줄마다 지뢰가 있는 칸.
@@ -34,16 +40,24 @@ class MinesStage extends FinaleStage {
   /// 확인한 칸.
   final Set<(int, int)> scanned = {};
 
+  /// 5바퀴: 확인한 칸을 잊기까지 남은 시간.
+  final Map<(int, int), double> _memory = {};
+  static const memorySeconds = 2.5;
+
+  /// 그 칸을 얼마나 또렷이 기억하는지(1 → 0). 5바퀴가 아니면 늘 1.
+  double memoryOf(int r, int l) =>
+      lap < 5 ? 1 : clampD((_memory[(r, l)] ?? 0) / memorySeconds, 0, 1);
+
   /// 지금 서 있는 칸. row -1이 출발선.
   int row = -1;
-  int lane = 2;
+  late int lane = middle;
 
   /// 화면이 따라가는 자리(부드럽게).
   double viewRow = -1;
-  double viewLane = 2;
+  late double viewLane = middle.toDouble();
 
   /// 탐지기의 가로 자리(칸).
-  double detector = 2;
+  late double detector = middle.toDouble();
   double _dwell = 0;
 
   /// 폭발이 온 줄.
@@ -104,14 +118,14 @@ class MinesStage extends FinaleStage {
       (_) => List.generate(lanes, (_) => _random.nextDouble() < 0.46),
     );
     // 안전한 길 하나를 먼저 남긴다.
-    var l = 2;
+    var l = middle;
     for (var r = 0; r < rows; r++) {
       l = (l + _random.nextInt(3) - 1).clamp(0, lanes - 1);
       mines[r][l] = false;
     }
     _pruneDeadEnds();
     // 첫 줄은 연습: 지뢰 하나만.
-    if (rows > 1 && mines[0].every((m) => !m)) mines[0][4] = true;
+    if (rows > 1 && mines[0].every((m) => !m)) mines[0][lanes - 1] = true;
   }
 
   /// 안전한 칸에서는 늘 다음 안전한 칸으로 갈 수 있게, 막다른 칸은 지뢰로 바꾼다.
@@ -150,9 +164,19 @@ class MinesStage extends FinaleStage {
       if (row - blast > 6) blast += 0.3 * dt;
       if (blast >= row - 0.4 && fail()) return;
     }
+    if (lap >= 5) _forget(dt);
     _scan(dt);
-    if (lap == 3) _walk(dt);
+    if (lap >= 3) _walk(dt);
     if (row >= rows && !stepping) clear();
+  }
+
+  void _forget(double dt) {
+    _memory.updateAll((_, left) => left - dt);
+    _memory.removeWhere((c, left) {
+      if (left > 0) return false;
+      scanned.remove(c);
+      return true;
+    });
   }
 
   void _scan(double dt) {
@@ -165,6 +189,8 @@ class MinesStage extends FinaleStage {
       cue(StageCue.tap);
     }
     if ((detector - l).abs() > 0.42 || scanned.contains((r, l))) {
+      // 훑고 있는 동안에는 잊지 않는다.
+      if ((detector - l).abs() <= 0.42) _memory[(r, l)] = memorySeconds;
       _dwell = 0;
       return;
     }
@@ -172,6 +198,7 @@ class MinesStage extends FinaleStage {
     if (_dwell < 0.12) return;
     _dwell = 0;
     scanned.add((r, l));
+    _memory[(r, l)] = memorySeconds;
     if (isMine(r, l)) cue(StageCue.danger);
   }
 
@@ -231,6 +258,7 @@ class MinesStage extends FinaleStage {
     if (!fail()) {
       // 연습 시간: 한 걸음 물러나고 그 칸을 알려 준다.
       scanned.add((r, l));
+      _memory[(r, l)] = memorySeconds;
       row = r - 1;
       lane = _before;
       viewRow = row + 0.5;

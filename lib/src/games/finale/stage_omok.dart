@@ -3,7 +3,10 @@ import 'dart:math';
 import 'finale_stage.dart';
 
 class SlideStone {
-  SlideStone(this.x, this.y);
+  SlideStone(this.x, this.y, {this.heavy = false});
+
+  /// 무거운 돌(4바퀴부터). 덜 밀리고, 부딪히면 내가 더 밀린다.
+  final bool heavy;
   double x, y;
   double vx = 0, vy = 0;
 
@@ -21,8 +24,9 @@ class SlideStone {
 
 /// 곧 돌이 놓일 자리.
 class StoneTarget {
-  StoneTarget(this.x, this.y, this.left);
+  StoneTarget(this.x, this.y, this.left, {this.heavy = false});
   final double x, y;
+  final bool heavy;
   double left;
 }
 
@@ -51,7 +55,7 @@ class OmokStage extends FinaleStage {
       (5, 14),
       (2, 2),
     ]) {
-      stones.add(SlideStone(px(c), py(r))..age = 1);
+      stones.add(SlideStone(px(c), py(r), heavy: _nextHeavy())..age = 1);
     }
   }
 
@@ -73,6 +77,13 @@ class OmokStage extends FinaleStage {
   StageId get id => StageId.omok;
 
   late final int goal = 4 + lap * 4;
+
+  /// 판이 기우는지(3·5바퀴).
+  bool get tilting => lap == 3 || lap == 5;
+
+  /// 4바퀴부터는 세 개에 하나가 무거운 돌이다.
+  bool _nextHeavy() => lap >= 4 && ++_made % 3 == 0;
+  int _made = 0;
   int knocked = 0;
   final List<SlideStone> stones = [];
   final List<StoneTarget> targets = [];
@@ -87,7 +98,7 @@ class OmokStage extends FinaleStage {
   /// 다섯 개가 이어진 줄(잡혔을 때).
   List<(double, double)> line = const [];
 
-  /// 판이 기우는 방향(3바퀴).
+  /// 판이 기우는 방향(3·5바퀴).
   double tiltX = 0, tiltY = 0;
   double _tiltIn = 6;
   double _placeIn = 1.5;
@@ -104,7 +115,7 @@ class OmokStage extends FinaleStage {
   static const lockTime = 0.35;
 
   /// 내게 닿을 때의 빠르기. 바퀴가 오를수록 멀리 밀린다.
-  late final double hitSpeed = 370 + lap * 20.0;
+  late final double hitSpeed = 370 + min(lap, 3) * 20.0;
 
   /// 판 밖으로 떨어졌는지(다섯 개가 이어진 것과 다르다).
   bool fell = false;
@@ -159,7 +170,7 @@ class OmokStage extends FinaleStage {
         _queued = null;
       }
     }
-    if (lap == 3) _tilt(dt);
+    if (tilting) _tilt(dt);
     _slide(dt);
     _bump();
     _leave(dt);
@@ -235,6 +246,7 @@ class OmokStage extends FinaleStage {
     _aimFor = 0;
     _aimIn = switch (lap) {
       1 => 2.6,
+      5 => 1.0,
       _ => 2.4,
     };
   }
@@ -289,7 +301,7 @@ class OmokStage extends FinaleStage {
     if (t == null) return null;
     final dx = t.x - t.stone.x, dy = t.y - t.stone.y;
     final d = max(1.0, sqrt(dx * dx + dy * dy));
-    final v = hitSpeed * _hitShare;
+    final v = hitSpeed * _shareOf(t.stone);
     return stopAt(t.x, t.y, dx / d * v, dy / d * v);
   }
 
@@ -410,7 +422,11 @@ class OmokStage extends FinaleStage {
   }
 
   /// 달려든 돌의 빠르기 가운데 내가 받는 몫.
-  static const _hitShare = 0.95;
+  static double _shareOf(SlideStone s) => s.heavy ? 1.05 : 0.95;
+
+  /// 내가 부딪혔을 때 돌이 받는 몫과 내가 잃는 몫.
+  static double pushOf(SlideStone s) => s.heavy ? 0.74 : 1.02;
+  static double recoilOf(SlideStone s) => s.heavy ? 0.75 : 0.55;
 
   void _bump() {
     for (final s in stones) {
@@ -428,9 +444,9 @@ class OmokStage extends FinaleStage {
       // 돌의 빠르기만큼 내가 밀린다. 마주 받아치면 돌이 튕겨 나간다.
       final hit = s.charging ? clampD(-(s.vx * nx + s.vy * ny), 0, rel) : 0.0;
       s.charging = false;
-      s.vx += nx * rel * 1.02;
-      s.vy += ny * rel * 1.02;
-      final back = (rel - hit) * 0.55 + hit * _hitShare;
+      s.vx += nx * rel * pushOf(s);
+      s.vy += ny * rel * pushOf(s);
+      final back = (rel - hit) * recoilOf(s) + hit * _shareOf(s);
       vx -= nx * back;
       vy -= ny * back;
       if (rel > 60) {
@@ -457,10 +473,13 @@ class OmokStage extends FinaleStage {
         final rel = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
         if (rel <= 0) continue;
         a.charging = b.charging = false;
-        a.vx -= nx * rel * 0.95;
-        a.vy -= ny * rel * 0.95;
-        b.vx += nx * rel * 0.95;
-        b.vy += ny * rel * 0.95;
+        // 무거운 돌은 덜 움직이고 가벼운 돌을 더 민다.
+        final ma = a.heavy ? 1.6 : 1.0, mb = b.heavy ? 1.6 : 1.0;
+        final ka = 1.9 * mb / (ma + mb), kb = 1.9 * ma / (ma + mb);
+        a.vx -= nx * rel * ka;
+        a.vy -= ny * rel * ka;
+        b.vx += nx * rel * kb;
+        b.vy += ny * rel * kb;
       }
     }
   }
@@ -494,7 +513,7 @@ class OmokStage extends FinaleStage {
                 (s.y - t.y).abs() < stoneR,
           );
       if (!blocked) {
-        stones.add(SlideStone(t.x, t.y));
+        stones.add(SlideStone(t.x, t.y, heavy: t.heavy));
         bump(0, 2);
         cue(StageCue.place);
       }
@@ -504,13 +523,18 @@ class OmokStage extends FinaleStage {
     _placeIn = switch (lap) {
       1 => 2.3,
       2 => 4.4,
-      _ => 4.2,
+      3 => 4.2,
+      _ => 3.8,
     };
     final n = lap == 1 ? 1 : 2;
     for (var i = 0; i < n; i++) {
       if (stones.length + targets.length >= 18) return;
       final spot = _choose();
-      if (spot != null) targets.add(StoneTarget(spot.$1, spot.$2, warnTime));
+      if (spot != null) {
+        targets.add(
+          StoneTarget(spot.$1, spot.$2, warnTime, heavy: _nextHeavy()),
+        );
+      }
     }
   }
 

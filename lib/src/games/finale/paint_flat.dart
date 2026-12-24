@@ -51,10 +51,10 @@ void paintBlocks(FinaleDraw d, BlocksStage s) {
   }
   // 문과 빛
   final doorR = Rect.fromLTRB(
-    8.62 * c,
-    sy(BlocksStage.ledgeTop + 1.86),
-    9.55 * c,
-    sy(BlocksStage.ledgeTop.toDouble()),
+    (s.cols - 1.38) * c,
+    sy(s.ledgeTop + 1.86),
+    (s.cols - 0.45) * c,
+    sy(s.ledgeTop.toDouble()),
   );
   d.light(
     [
@@ -68,6 +68,9 @@ void paintBlocks(FinaleDraw d, BlocksStage s) {
   );
   // 쌓인 칸: 아래로 갈수록 짙게
   for (final (x, y) in s.settled) {
+    // 큰 판에서는 보이는 칸만 그린다.
+    if ((x + 1) * c < view.left || x * c > view.right) continue;
+    if (sy(y + 1.0) > view.bottom || sy(y + 0.0) < view.top) continue;
     final g = (178 + y * 5.0).clamp(178, 224).toInt();
     cell(x.toDouble(), y.toDouble(), GameColors.gray(g));
   }
@@ -128,12 +131,7 @@ void paintBlocks(FinaleDraw d, BlocksStage s) {
       canvas
         ..save()
         ..clipRect(
-          Rect.fromLTRB(
-            view.left,
-            view.top,
-            BlocksStage.dropCols * c,
-            view.bottom,
-          ),
+          Rect.fromLTRB(view.left, view.top, s.dropCols * c, view.bottom),
         );
       d.shade(
         tail,
@@ -152,7 +150,7 @@ void paintBlocks(FinaleDraw d, BlocksStage s) {
   final lean = s.moving ? (air ? -0.38 : 0.12) * s.facing : 0.0;
   for (final off in s.lap == 3 ? const [-1, 0, 1] : const [0]) {
     d.heroSide(
-      hx + off * BlocksStage.cols * c,
+      hx + off * s.cols * c,
       hy,
       w,
       facing: s.facing,
@@ -191,15 +189,9 @@ void paintSudoku(FinaleDraw d, SudokuStage s) {
     cached?.$2.dispose();
     final recorder = ui.PictureRecorder();
     final p = FinaleDraw(Canvas(recorder), view);
-    p.rect(
-      left,
-      top,
-      left + SudokuStage.cols * c,
-      top + SudokuStage.rows * c,
-      GameColors.white,
-    );
-    for (var y = 0; y < SudokuStage.rows; y++) {
-      for (var x = 0; x < SudokuStage.cols; x++) {
+    p.rect(left, top, left + s.cols * c, top + s.rows * c, GameColors.white);
+    for (var y = 0; y < s.rows; y++) {
+      for (var x = 0; x < s.cols; x++) {
         if (!s.isWall((x, y))) continue;
         final r = cellRect((x, y));
         p.canvas.drawRRect(
@@ -220,7 +212,7 @@ void paintSudoku(FinaleDraw d, SudokuStage s) {
   }
   canvas.drawPicture(cached.$2);
   // 아래로 갈수록 어둑하게
-  d.shade(Rect.fromLTRB(view.left, 430, view.right, view.bottom), [
+  d.shade(Rect.fromLTRB(view.left, 430 + s.camY, view.right, view.bottom), [
     GameColors.gray(60, 0),
     GameColors.gray(60, 0.42),
   ]);
@@ -240,6 +232,7 @@ void paintSudoku(FinaleDraw d, SudokuStage s) {
   }
   // 메워진 길
   for (final p in s.dark) {
+    if (!view.overlaps(cellRect(p))) continue;
     canvas.drawRect(cellRect(p).inflate(0.3), d.fill(GameColors.night));
     d.text(
       '${s.digitAt(p)}',
@@ -286,7 +279,7 @@ void paintSudoku(FinaleDraw d, SudokuStage s) {
   }
   final (hx, hy) = s.heroAt;
   void drawDoor() {
-    final r = cellRect(SudokuStage.door);
+    final r = cellRect(s.door);
     d.door(Rect.fromLTRB(r.left + 1, r.top - 12, r.right - 1, r.bottom));
   }
 
@@ -330,7 +323,7 @@ void paintMerge(FinaleDraw d, MergeStage s) {
     canvas.drawLine(Offset(view.left, y), Offset(view.right, y), grid);
   }
   final door = Rect.fromCenter(
-    center: const Offset(MergeStage.doorX, MergeStage.doorY),
+    center: Offset(s.doorX, MergeStage.doorY),
     width: 45,
     height: 73,
   );
@@ -381,7 +374,12 @@ void paintMerge(FinaleDraw d, MergeStage s) {
       canvas
         ..drawRect(r, d.fill(GameColors.white))
         ..drawRect(r, d.line(GameColors.ink, 2));
-      d.text('${t.value}', Offset.zero, size * 0.42, GameColors.ink);
+      d.text(
+        '${t.value}',
+        Offset.zero,
+        size * (t.value > 999 ? 0.34 : 0.42),
+        GameColors.ink,
+      );
     } else {
       canvas
         ..drawRect(
@@ -413,7 +411,7 @@ void paintMerge(FinaleDraw d, MergeStage s) {
       d.text(
         '${t.value}',
         Offset.zero,
-        size * (digits > 2 ? 0.42 : 0.56),
+        size * (digits > 3 ? 0.36 : (digits > 2 ? 0.42 : 0.56)),
         GameColors.gray(240),
       );
     }
@@ -435,7 +433,7 @@ void paintOmok(FinaleDraw d, OmokStage s) {
     OmokStage.bottom,
   );
   canvas.save();
-  if (s.lap == 3) {
+  if (s.tilting) {
     // 기운 판은 살짝 비스듬하게 보인다(닿는 자리는 거의 그대로).
     canvas
       ..translate(board.center.dx, board.center.dy)
@@ -514,6 +512,7 @@ void paintOmok(FinaleDraw d, OmokStage s) {
       at - Offset(0, (1 - k) * 90),
       OmokStage.stoneR * (1.9 - k * 0.9),
       0.25 + k * 0.6,
+      heavy: t.heavy,
     );
   }
   final hunt = s.threat;
@@ -539,6 +538,7 @@ void paintOmok(FinaleDraw d, OmokStage s) {
       OmokStage.stoneR * (1 - o * 0.7) * (1 + max(0, 0.12 - st.age) * 2),
       1 - o * 1.2,
       red: red,
+      heavy: st.heavy,
     );
   }
   if (s.line.isNotEmpty) {
@@ -666,6 +666,7 @@ void _stone(
   double r,
   double alpha, {
   bool red = false,
+  bool heavy = false,
 }) {
   if (alpha <= 0 || r <= 0) return;
   final a = min(1.0, alpha);
@@ -683,7 +684,9 @@ void _stone(
         ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [GameColors.gray(255, a), GameColors.gray(222, a)],
+          colors: heavy
+              ? [GameColors.gray(112, a), GameColors.gray(62, a)]
+              : [GameColors.gray(255, a), GameColors.gray(222, a)],
         ).createShader(box),
     )
     ..drawCircle(

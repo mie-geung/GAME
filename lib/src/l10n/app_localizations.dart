@@ -1214,7 +1214,7 @@ abstract class AppLocalizations {
   /// No description provided for @finaleRule2.
   ///
   /// In en, this message translates to:
-  /// **'Seven doors and the last board make one lap. Laps 2 and 3 add a new rule.'**
+  /// **'Seven doors and the last board make one lap. There are five laps, and each adds a new rule.'**
   String get finaleRule2;
 
   /// No description provided for @finaleRule3.
@@ -1373,6 +1373,18 @@ abstract class AppLocalizations {
   /// **'New rule: the left and right edges connect'**
   String get finaleBlocksLap3;
 
+  /// No description provided for @finaleBlocksLap4.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: a bigger board, a farther door'**
+  String get finaleBlocksLap4;
+
+  /// No description provided for @finaleBlocksLap5.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: the biggest board, more blocks at once'**
+  String get finaleBlocksLap5;
+
   /// No description provided for @finaleSudokuLap2.
   ///
   /// In en, this message translates to:
@@ -1384,6 +1396,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New rule: you only see around you'**
   String get finaleSudokuLap3;
+
+  /// No description provided for @finaleSudokuLap4.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: the maze is bigger than the screen'**
+  String get finaleSudokuLap4;
+
+  /// No description provided for @finaleSudokuLap5.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: the biggest maze, seen only around you'**
+  String get finaleSudokuLap5;
 
   /// No description provided for @finaleMinesLap2.
   ///
@@ -1397,6 +1421,18 @@ abstract class AppLocalizations {
   /// **'New rule: 24 squares, and mines walk'**
   String get finaleMinesLap3;
 
+  /// No description provided for @finaleMinesLap4.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 28 squares, seven lanes wide'**
+  String get finaleMinesLap4;
+
+  /// No description provided for @finaleMinesLap5.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 32 squares, and what you scan fades'**
+  String get finaleMinesLap5;
+
   /// No description provided for @finaleMergeLap2.
   ///
   /// In en, this message translates to:
@@ -1408,6 +1444,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New rule: make 256. Some squares halve you'**
   String get finaleMergeLap3;
+
+  /// No description provided for @finaleMergeLap4.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: make 512. The halving squares move'**
+  String get finaleMergeLap4;
+
+  /// No description provided for @finaleMergeLap5.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: make 1024. The door moves'**
+  String get finaleMergeLap5;
 
   /// No description provided for @finaleCardsLap2.
   ///
@@ -1421,6 +1469,18 @@ abstract class AppLocalizations {
   /// **'New rule: two walk together, floor and ceiling'**
   String get finaleCardsLap3;
 
+  /// No description provided for @finaleCardsLap4.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: when the arrow points up, go up by one'**
+  String get finaleCardsLap4;
+
+  /// No description provided for @finaleCardsLap5.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: two walk together, following the arrow'**
+  String get finaleCardsLap5;
+
   /// No description provided for @finaleOmokLap2.
   ///
   /// In en, this message translates to:
@@ -1432,6 +1492,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New rule: 16 stones on a tilting board'**
   String get finaleOmokLap3;
+
+  /// No description provided for @finaleOmokLap4.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 20 stones, and dark ones are heavy'**
+  String get finaleOmokLap4;
+
+  /// No description provided for @finaleOmokLap5.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 24 stones that charge without rest'**
+  String get finaleOmokLap5;
 
   /// No description provided for @finaleOmokFive.
   ///
@@ -1451,6 +1523,18 @@ abstract class AppLocalizations {
   /// **'New rule: 60 seconds. Leave the red circle'**
   String get finalePlaneLap3;
 
+  /// No description provided for @finalePlaneLap4.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 65 seconds, with side winds'**
+  String get finalePlaneLap4;
+
+  /// No description provided for @finalePlaneLap5.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: 75 seconds. The red circle never rests'**
+  String get finalePlaneLap5;
+
   /// No description provided for @finaleLastLap2.
   ///
   /// In en, this message translates to:
@@ -1462,6 +1546,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New rule: one of two squares closes'**
   String get finaleLastLap3;
+
+  /// No description provided for @finaleLastLap4.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: four falls. They move, then one closes'**
+  String get finaleLastLap4;
+
+  /// No description provided for @finaleLastLap5.
+  ///
+  /// In en, this message translates to:
+  /// **'New rule: five falls. The light goes out, so remember'**
+  String get finaleLastLap5;
 
   /// No description provided for @finaleBlocksStatus.
   ///

@@ -686,7 +686,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get finaleRule2 =>
-      'Seven doors and the last board make one lap. Laps 2 and 3 add a new rule.';
+      'Seven doors and the last board make one lap. There are five laps, and each adds a new rule.';
 
   @override
   String get finaleRule3 =>
@@ -783,10 +783,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finaleBlocksLap3 => 'New rule: the left and right edges connect';
 
   @override
+  String get finaleBlocksLap4 => 'New rule: a bigger board, a farther door';
+
+  @override
+  String get finaleBlocksLap5 =>
+      'New rule: the biggest board, more blocks at once';
+
+  @override
   String get finaleSudokuLap2 => 'New rule: walls move and paths change';
 
   @override
   String get finaleSudokuLap3 => 'New rule: you only see around you';
+
+  @override
+  String get finaleSudokuLap4 => 'New rule: the maze is bigger than the screen';
+
+  @override
+  String get finaleSudokuLap5 =>
+      'New rule: the biggest maze, seen only around you';
 
   @override
   String get finaleMinesLap2 => 'New rule: 18 squares, in the fog';
@@ -795,10 +809,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finaleMinesLap3 => 'New rule: 24 squares, and mines walk';
 
   @override
+  String get finaleMinesLap4 => 'New rule: 28 squares, seven lanes wide';
+
+  @override
+  String get finaleMinesLap5 => 'New rule: 32 squares, and what you scan fades';
+
+  @override
   String get finaleMergeLap2 => 'New rule: make 128. Big numbers merge too';
 
   @override
   String get finaleMergeLap3 => 'New rule: make 256. Some squares halve you';
+
+  @override
+  String get finaleMergeLap4 => 'New rule: make 512. The halving squares move';
+
+  @override
+  String get finaleMergeLap5 => 'New rule: make 1024. The door moves';
 
   @override
   String get finaleCardsLap2 => 'New rule: numbers must go down by one';
@@ -808,10 +834,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'New rule: two walk together, floor and ceiling';
 
   @override
+  String get finaleCardsLap4 =>
+      'New rule: when the arrow points up, go up by one';
+
+  @override
+  String get finaleCardsLap5 =>
+      'New rule: two walk together, following the arrow';
+
+  @override
   String get finaleOmokLap2 => 'New rule: 12 stones, two at a time';
 
   @override
   String get finaleOmokLap3 => 'New rule: 16 stones on a tilting board';
+
+  @override
+  String get finaleOmokLap4 => 'New rule: 20 stones, and dark ones are heavy';
+
+  @override
+  String get finaleOmokLap5 => 'New rule: 24 stones that charge without rest';
 
   @override
   String get finaleOmokFive => 'Five stones in a row also end it.';
@@ -823,10 +863,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get finalePlaneLap3 => 'New rule: 60 seconds. Leave the red circle';
 
   @override
+  String get finalePlaneLap4 => 'New rule: 65 seconds, with side winds';
+
+  @override
+  String get finalePlaneLap5 =>
+      'New rule: 75 seconds. The red circle never rests';
+
+  @override
   String get finaleLastLap2 => 'New rule: the empty square moves';
 
   @override
   String get finaleLastLap3 => 'New rule: one of two squares closes';
+
+  @override
+  String get finaleLastLap4 =>
+      'New rule: four falls. They move, then one closes';
+
+  @override
+  String get finaleLastLap5 =>
+      'New rule: five falls. The light goes out, so remember';
 
   @override
   String get finaleBlocksStatus => 'Climb to the door at the top right';

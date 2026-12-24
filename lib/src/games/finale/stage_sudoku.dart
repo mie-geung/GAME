@@ -20,7 +20,8 @@ class SudokuStage extends FinaleStage {
     // 여러 판을 만들어 문까지 가장 먼 미로를 고른다.
     Set<Cell> best = const {};
     var far = -1;
-    for (var i = 0; i < 8; i++) {
+    // 큰 미로는 만드는 데 오래 걸려 덜 만든다.
+    for (var i = 0; i < (big ? 3 : 8); i++) {
       _path.clear();
       _carve();
       final d = _distance(start)[door]!;
@@ -33,15 +34,30 @@ class SudokuStage extends FinaleStage {
       ..clear()
       ..addAll(best);
     trail.add(start);
+    _follow(1);
   }
 
-  static const cols = 21;
-  static const rows = 33;
+  /// 화면에 한 번에 들어오는 칸 수. 1~3바퀴는 이만한 판이다.
+  static const viewCols = 21, viewRows = 33;
+
+  /// 판이 화면보다 큰 바퀴인지(4바퀴부터).
+  bool get big => lap >= 4;
+
+  late final int cols = switch (lap) {
+    4 => 29,
+    5 => 35,
+    _ => viewCols,
+  };
+  late final int rows = switch (lap) {
+    4 => 45,
+    5 => 53,
+    _ => viewRows,
+  };
   static const cell = 18.5;
-  static const left = (worldW - cols * cell) / 2;
+  static const left = (worldW - viewCols * cell) / 2;
   static const top = 146.0;
-  static const start = (1, rows - 2);
-  static const door = (cols - 2, 1);
+  late final Cell start = (1, rows - 2);
+  late final Cell door = (cols - 2, 1);
 
   final Random _random;
   final Set<Cell> _path = {};
@@ -58,7 +74,7 @@ class SudokuStage extends FinaleStage {
   /// 어둠의 앞(걸은 순서의 자리, 소수).
   double front = -8;
 
-  Cell at = start;
+  late Cell at = start;
   Dir? heading;
 
   /// 미리 민 방향(다음 갈림길에서 쓴다).
@@ -81,17 +97,33 @@ class SudokuStage extends FinaleStage {
       left + (at.$1 + (heading?.dx ?? 0) * between + 0.5) * cell;
   double get heroY => top + (at.$2 + (heading?.dy ?? 0) * between + 0.5) * cell;
 
-  /// 3바퀴는 둘레만 보인다(칸).
-  double? get sight => lap == 3 ? 5.5 : null;
+  /// 3·5바퀴는 둘레만 보인다(칸).
+  double? get sight => switch (lap) {
+    3 => 5.5,
+    5 => 7,
+    _ => null,
+  };
+
+  /// 주인공을 화면 가운데쯤에 두되, 판 밖은 보여 주지 않는다.
+  void _follow(double dt) => follow(
+    clampD(heroX - worldW / 2, 0, (cols - viewCols) * cell),
+    clampD(heroY - 470, 0, (rows - viewRows) * cell),
+    dt,
+  );
 
   @override
   double get progress {
     final d = _distance(door)[at];
-    return d == null ? 0 : clampD(1 - d / 120, 0, 1);
+    return d == null ? 0 : clampD(1 - d / (big ? 240 : 120), 0, 1);
   }
 
   @override
-  double get focusY => heroY;
+  double get focusY => heroY - camY;
+
+  @override
+  (double, double)? get doorAt => big
+      ? (left + (door.$1 + 0.5) * cell, top + (door.$2 + 0.5) * cell)
+      : null;
 
   @override
   (double, double) get heroAt => (heroX, heroY);
@@ -102,7 +134,7 @@ class SudokuStage extends FinaleStage {
   static Cell _to(Cell c, Dir d, [int n = 1]) =>
       (c.$1 + d.dx * n, c.$2 + d.dy * n);
 
-  static bool _inside(Cell c) =>
+  bool _inside(Cell c) =>
       c.$1 > 0 && c.$2 > 0 && c.$1 < cols - 1 && c.$2 < rows - 1;
 
   void _carve() {
@@ -181,7 +213,9 @@ class SudokuStage extends FinaleStage {
   double get _darkSpeed => switch (lap) {
     1 => 2.6,
     2 => 2.5,
-    _ => 1.9,
+    3 => 1.9,
+    4 => 2.6,
+    _ => 2.1,
   };
 
   bool _cutOff = false;
@@ -189,6 +223,7 @@ class SudokuStage extends FinaleStage {
   @override
   void step(double dt) {
     _run(dt);
+    if (big) _follow(dt);
     if (!isPlaying) return;
     if (!inGrace) _chase(dt);
     if (lap >= 2 && isPlaying) _shiftWalls(dt);

@@ -264,29 +264,37 @@ class FinaleLapPanel extends StatelessWidget {
   }
 }
 
-/// 3바퀴를 끝낸 뒤: 원하는 바퀴의 스테이지를 골라서 한다.
+/// 3바퀴를 끝낸 뒤: 원하는 바퀴의 스테이지를 골라서 하거나, 다음 바퀴로 간다.
 class FinalePicker extends StatefulWidget {
   const FinalePicker({
     super.key,
+    required this.laps,
+    required this.nextLap,
     required this.initialLap,
     required this.onPick,
-    required this.onFromStart,
+    required this.onStart,
   });
 
+  /// 고를 수 있는 바퀴 수.
+  final int laps;
+
+  /// 아직 끝내지 않은 다음 바퀴. 다 끝냈으면 null.
+  final int? nextLap;
   final int initialLap;
   final void Function(int lap, StageId stage) onPick;
-  final VoidCallback onFromStart;
+  final ValueChanged<int> onStart;
 
   @override
   State<FinalePicker> createState() => _FinalePickerState();
 }
 
 class _FinalePickerState extends State<FinalePicker> {
-  late int _lap = widget.initialLap;
+  late int _lap = min(widget.initialLap, widget.laps);
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    final next = widget.nextLap;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -294,7 +302,7 @@ class _FinalePickerState extends State<FinalePicker> {
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Row(
             children: [
-              for (var lap = 1; lap <= finaleLaps; lap++)
+              for (var lap = 1; lap <= widget.laps; lap++)
                 Expanded(
                   child: Semantics(
                     selected: lap == _lap,
@@ -306,22 +314,27 @@ class _FinalePickerState extends State<FinalePicker> {
                       ),
                       style: TextButton.styleFrom(
                         minimumSize: const Size(48, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
                         foregroundColor: lap == _lap
                             ? GameColors.white
                             : GameColors.nightSub,
                         textStyle: GameText.option,
                         shape: const RoundedRectangleBorder(),
                       ),
-                      child: Text(
-                        l.finalePickLap(lap),
-                        maxLines: 1,
-                        style: lap == _lap
-                            ? const TextStyle(
-                                decoration: TextDecoration.underline,
-                                decorationColor: GameColors.white,
-                                decorationThickness: 1.5,
-                              )
-                            : null,
+                      // 다섯 바퀴가 좁은 화면에 다 들어오게 줄인다.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          l.finalePickLap(lap),
+                          maxLines: 1,
+                          style: lap == _lap
+                              ? const TextStyle(
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: GameColors.white,
+                                  decorationThickness: 1.5,
+                                )
+                              : null,
+                        ),
                       ),
                     ),
                   ),
@@ -378,11 +391,25 @@ class _FinalePickerState extends State<FinalePicker> {
             32,
             MediaQuery.viewPaddingOf(context).bottom + 20,
           ),
-          child: PillButton(
-            key: const ValueKey('finale-from-start'),
-            label: l.finaleFromStart,
-            style: PillStyle.light,
-            onPressed: widget.onFromStart,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (next != null) ...[
+                PillButton(
+                  key: const ValueKey('finale-next-lap'),
+                  label: l.finaleStartLap(next),
+                  style: PillStyle.light,
+                  onPressed: () => widget.onStart(next),
+                ),
+                const SizedBox(height: 8),
+              ],
+              PillButton(
+                key: const ValueKey('finale-from-start'),
+                label: l.finaleFromStart,
+                style: next == null ? PillStyle.light : PillStyle.lightText,
+                onPressed: () => widget.onStart(1),
+              ),
+            ],
           ),
         ),
       ],

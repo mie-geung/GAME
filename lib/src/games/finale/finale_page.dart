@@ -80,6 +80,7 @@ class FinalePageState extends State<FinalePage>
   bool get _over => phase != FinalePhase.play && phase != FinalePhase.door;
 
   AppScope get _scope => AppScope.of(context);
+  GameRecord get _record => _scope.records.of(GameId.finale);
 
   @override
   void initState() {
@@ -126,12 +127,9 @@ class FinalePageState extends State<FinalePage>
     super.dispose();
   }
 
-  /// 3바퀴를 끝낸 적이 있으면 고르기부터, 아니면 1바퀴부터.
+  /// [finalePickLaps]바퀴를 끝낸 적이 있으면 고르기부터, 아니면 1바퀴부터.
   void _open() {
-    final done = _scope.records
-        .of(GameId.finale)
-        .bucket(lapBucket(finaleLaps))
-        .bestMs;
+    final done = _record.named(lapBucket(finalePickLaps)).bestMs;
     if (done != null) {
       stage = createStage(StageId.blocks, 1, _random);
       scene
@@ -185,9 +183,10 @@ class FinalePageState extends State<FinalePage>
     old.dispose();
   }
 
-  void _fromStart() {
+  /// 고르기 화면에서 [lap]바퀴를 처음부터 시작한다.
+  void _startLap(int lap) {
     practice = false;
-    run = FinaleRun.start(_random);
+    run = FinaleRun.start(_random, lap);
     final old = clock;
     setState(() {
       clock = GameClock();
@@ -404,7 +403,7 @@ class FinalePageState extends State<FinalePage>
     final update = await scope.records.submit(
       GameResult(
         game: GameId.finale,
-        difficulty: lapBucket(lap),
+        bucket: lapBucket(lap),
         outcome: GameOutcome.won,
         elapsedMs: ms,
       ),
@@ -624,6 +623,7 @@ class FinalePageState extends State<FinalePage>
   int get _lapShown => _busy ? run.lap : _lapJustDone;
 
   Widget _board(BuildContext context, BoxConstraints box) {
+    final nextLap = nextNewLap(_record);
     final l = AppLocalizations.of(context);
     final size = box.biggest;
     final header =
@@ -686,9 +686,12 @@ class FinalePageState extends State<FinalePage>
               top: MediaQuery.viewPaddingOf(context).top + 56,
             ),
             child: FinalePicker(
+              // 아직 끝내지 않은 바퀴는 고르지 않고 처음부터 돈다.
+              laps: nextLap == null ? finaleLaps : nextLap - 1,
+              nextLap: nextLap,
               initialLap: run.lap,
               onPick: _pick,
-              onFromStart: _fromStart,
+              onStart: _startLap,
             ),
           ),
       ],

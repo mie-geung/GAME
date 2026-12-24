@@ -44,8 +44,8 @@ class FinaleBot {
   };
 
   double _blocks(BlocksStage s) {
-    final danger = List.filled(BlocksStage.cols, 0.0);
-    final etas = List.filled(BlocksStage.cols, 99.0);
+    final danger = List.filled(s.cols, 0.0);
+    final etas = List.filled(s.cols, 99.0);
     for (final p in s.falling) {
       for (final (cx, cy) in p.cells) {
         final eta = (p.bottom + cy - s.heroY - 0.7) / 7;
@@ -59,7 +59,7 @@ class FinaleBot {
     bool bad(double x, double y) {
       for (final o in [x - 0.32, x + 0.32]) {
         final c = o.floor();
-        if (c >= 0 && c < BlocksStage.cols && danger[c] > 0) return true;
+        if (c >= 0 && c < s.cols && danger[c] > 0) return true;
       }
       if (side != null && (y - side.row).abs() < 0.9 && side.warn < 1) {
         final ahead = (x - side.x) * side.dir > -2.4;
@@ -67,7 +67,7 @@ class FinaleBot {
         var blocked = false;
         for (
           var c = x.floor() - side.dir;
-          c >= 0 && c < BlocksStage.cols;
+          c >= 0 && c < s.cols;
           c -= side.dir
         ) {
           if ((c + 0.5 - side.x) * side.dir < 0) break;
@@ -85,13 +85,16 @@ class FinaleBot {
       var risk = 0.0;
       for (var k = 0; k < 10; k++) {
         final c = s.heroX.floor() + dir * k;
-        if (c < 0 || c >= BlocksStage.cols) break;
-        final f = k == 0 ? s.heroY.round() : s.floorFor(c, h);
+        if (c < 0 || c >= s.cols) break;
+        // 지금 칸은 곧 내려앉을 높이로 본다(떨어지는 중에 망설이지 않게).
+        final f = k == 0
+            ? (s.big ? s.heights[c] : s.heroY.round())
+            : s.floorFor(c, h);
         if (f == null) break;
-        h = max(f.toDouble(), k == 0 ? s.heroY : 0);
+        h = max(f.toDouble(), k == 0 && !s.big ? s.heroY : 0);
         final x = c + 0.5;
-        var v = h * 2.0 - k * 0.7 + (c >= 5 ? 0.6 : 0);
-        if (c == 9 && s.heroY >= BlocksStage.ledgeTop - 2.4) {
+        var v = h * 2.0 - k * 0.7 + (s.big ? c * 0.35 : (c >= 5 ? 0.6 : 0));
+        if (c == s.cols - 1 && s.heroY >= s.ledgeTop - 2.4) {
           v += 40 - k.toDouble();
         }
         if (bad(x, h)) v -= 60 - k * 2;
@@ -132,7 +135,7 @@ class FinaleBot {
       return 0.2;
     }
     final reach = [
-      for (var l = 0; l < MinesStage.lanes; l++)
+      for (var l = 0; l < s.lanes; l++)
         if (s.canStep(l)) l,
     ];
     final open = [
@@ -159,7 +162,7 @@ class FinaleBot {
   }
 
   double _merge(MergeStage s) {
-    final goalX = MergeStage.doorX, goalY = MergeStage.doorY;
+    final goalX = s.doorX, goalY = MergeStage.doorY;
     final mates = [
       for (final t in s.tiles)
         if (t.value == s.value) t,
@@ -225,12 +228,13 @@ class FinaleBot {
       final n = v * v - 2 * 620 * gap;
       if (n < 60 * 60) continue;
       final c = sqrt(n);
-      if (_onBoard(s.stopAt(t.x, t.y, ux * c, uy * c))) continue;
+      final push = OmokStage.pushOf(t) / 1.02;
+      if (_onBoard(s.stopAt(t.x, t.y, ux * c * push, uy * c * push))) continue;
       final me = s.stopAt(
         s.x + ux * gap,
         s.y + uy * gap,
-        ux * c * 0.45,
-        uy * c * 0.45,
+        ux * c * (1 - OmokStage.recoilOf(t)),
+        uy * c * (1 - OmokStage.recoilOf(t)),
       );
       if (_onBoard(me, 12)) return p;
     }
